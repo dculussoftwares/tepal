@@ -65,6 +65,7 @@ fun ViewerScreen(
     onBack: () -> Unit,
     onEdit: ((MediaItem) -> Unit)?,
     onAddToAlbum: ((MediaItem) -> Unit)?,
+    video: VideoActions? = null,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val launcher = rememberMediaRequestLauncher()
@@ -78,11 +79,11 @@ fun ViewerScreen(
 
     TepalTheme(darkTheme = true) {
         CompositionLocalProvider(LocalContentColor provides TepalColors.OnDark) {
-            ViewerContent(model, state, onBack, onEdit)
+            ViewerContent(model, state, onBack, onEdit, video)
         }
     }
     // Sheets follow the phone's theme: white in light, as designed.
-    ViewerSheets(model, state, onAddToAlbum)
+    ViewerSheets(model, state, onAddToAlbum, video)
 }
 
 /** Light icons while the viewer is open, and no system bars at all while the controls are hidden. */
@@ -111,6 +112,7 @@ private fun ViewerContent(
     state: ViewerState,
     onBack: () -> Unit,
     onEdit: ((MediaItem) -> Unit)?,
+    video: VideoActions?,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -138,6 +140,8 @@ private fun ViewerContent(
                     onFavourite = model::toggleFavourite,
                     onDetails = model::showDetails,
                     town = current?.let { state.places[it.id] }?.place?.town,
+                    // A video's bottom bar is taken by Trim and Save frame, so More moves up here.
+                    onMore = if (current?.isVideo == true && video != null) model::showMore else null,
                 )
             }
             Box(
@@ -187,6 +191,15 @@ private fun ViewerContent(
                     },
                     onDelete = model::delete,
                     onMore = model::showMore,
+                    videoTools = video?.takeIf { current.isVideo }?.let { actions ->
+                        // Nothing to cut or save from a video that will not play.
+                        val playable = playback?.takeIf { !it.failed }
+                        VideoTools(
+                            onTrim = { actions.onTrim(current) },
+                            onSaveFrame = { playable?.let { actions.onSaveFrame(current, it.pauseOnFrame()) } },
+                            enabled = playable != null,
+                        )
+                    },
                     compact = compact,
                 )
             }

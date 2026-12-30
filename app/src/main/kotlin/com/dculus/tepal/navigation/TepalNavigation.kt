@@ -64,6 +64,11 @@ import com.dculus.tepal.feature.select.SelectionScaffold
 import com.dculus.tepal.feature.select.SelectionViewModel
 import com.dculus.tepal.feature.settings.openSettings
 import com.dculus.tepal.feature.settings.settingsScreens
+import com.dculus.tepal.feature.video.SmallerRoute
+import com.dculus.tepal.feature.video.TrimRoute
+import com.dculus.tepal.feature.video.rememberSaveFrame
+import com.dculus.tepal.feature.video.videoScreens
+import com.dculus.tepal.feature.viewer.VideoActions
 import com.dculus.tepal.feature.viewer.ViewerRoute
 import com.dculus.tepal.feature.viewer.ViewerSource
 import com.dculus.tepal.feature.viewer.viewerScreen
@@ -88,6 +93,12 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
     val cardBelow = page != null && !page.destination.hasRoute<TabsRoute>() &&
         !page.destination.hasRoute<EditorRoute>() && transferCardShown()
     val copyMove = rememberCopyMove(navController)
+    val saveFrame = rememberSaveFrame()
+    val videoActions = VideoActions(
+        onTrim = { navController.navigate(TrimRoute(it.id)) { launchSingleTop = true } },
+        onSaveFrame = saveFrame,
+        onMakeSmaller = { navController.navigate(SmallerRoute(it.id)) { launchSingleTop = true } },
+    )
     val openBin = { navController.navigate(BinRoute) { launchSingleTop = true } }
     val places = hiltViewModel<PlacesViewModel>()
     val placeIndex = places.index.collectAsStateWithLifecycle()
@@ -157,7 +168,9 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                         onAddToAlbum = { item -> copyMove(listOf(item), null) },
                         showWhatsApp = { settings.settings.value?.whatsAppInPhotos ?: false },
                         places = places.repository,
+                        video = videoActions,
                     )
+                    videoScreens(onClose = { navController.popBackStack() })
                     settingsScreens(navController, openBin)
                     editorScreen(
                         onClose = { navController.popBackStack<EditorRoute>(inclusive = true) },

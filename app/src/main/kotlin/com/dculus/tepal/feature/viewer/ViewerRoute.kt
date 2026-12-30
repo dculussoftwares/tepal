@@ -75,6 +75,14 @@ data class ViewerRoute(
     }
 }
 
+/** What can be done with a video. The work itself is another feature's, so the app's navigation provides it. */
+class VideoActions(
+    val onTrim: (MediaItem) -> Unit,
+    /** The second value is the time of the frame on screen, in microseconds. */
+    val onSaveFrame: (MediaItem, Long) -> Unit,
+    val onMakeSmaller: (MediaItem) -> Unit,
+)
+
 private const val CLOSE_SCALE = 0.9f
 
 /**
@@ -90,6 +98,7 @@ fun NavGraphBuilder.viewerScreen(
     onAddToAlbum: ((MediaItem) -> Unit)? = null,
     showWhatsApp: () -> Boolean = { true },
     places: PlaceRepository? = null,
+    video: VideoActions? = null,
 ) {
     composable<ViewerRoute>(
         enterTransition = { fadeIn() },
@@ -115,6 +124,6 @@ fun NavGraphBuilder.viewerScreen(
                 }
             },
         )
-        ViewerScreen(model, onBack, onEdit, onAddToAlbum)
+        ViewerScreen(model, onBack, onEdit, onAddToAlbum, video)
     }
 }

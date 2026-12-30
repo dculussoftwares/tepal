@@ -454,3 +454,16 @@ object TepalSelectionSizes {
     val BinBarTop = 14.dp
     val BinBarBottom = 14.dp
 }
+
+/** Trimming a video and making a smaller copy. */
+object TepalVideoSizes {
+    val StripHeight = 64.dp
+    val HandleTarget = 48.dp
+    val HandleWidth = 16.dp
+    val HandleRadius = 8.dp
+    val GripHeight = 20.dp
+    val Frame = 3.dp
+    /** The player keeps at least this much height, also with large text. */
+    val PlayerMinHeight = 200.dp
+    const val DIM_ALPHA = 0.7f
+}

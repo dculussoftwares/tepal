@@ -22,6 +22,8 @@ import com.dculus.tepal.feature.cleanup.CleanUpRoute
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.places.PlacesRoute
 import com.dculus.tepal.feature.settings.SettingsRoute
+import com.dculus.tepal.feature.video.SmallerRoute
+import com.dculus.tepal.feature.video.TrimRoute
 import com.dculus.tepal.feature.viewer.ViewerRoute
 
 /** Counts each destination of [navController] as it opens. Only which screen, never what is on it. */
@@ -47,6 +49,7 @@ private fun NavDestination.screen(): Screen? = when {
     hasRoute<CopyMoveRoute>() -> Screen.CopyMove
     hasRoute<ViewerRoute>() -> Screen.Viewer
     hasRoute<EditorRoute>() -> Screen.Editor
+    hasRoute<TrimRoute>() || hasRoute<SmallerRoute>() -> Screen.VideoEditor
     hasRoute<BinRoute>() -> Screen.Bin
     hasRoute<PlacesRoute>() -> Screen.Places
     hasRoute<SettingsRoute>() -> Screen.Settings

@@ -132,6 +132,10 @@ released on its own from its tag.
 - Filters and text join Crop and Adjust. Video gets trim, save a frame, and make smaller. All of them save a copy.
 - Filters and text are built. Colours are changed by Adjust, then the filter. Text is measured on the upright photo as
   opened, so it turns and is cropped with the picture, and it keeps its own colour.
+- Video (`feature/video`, Media3 Transformer): **built and tested on an emulator; not yet tried on a real phone**
+  (HDR, HEVC, 4K60, slow motion, very large files). A trim that starts at the beginning copies the picture as it is.
+  A later start is encoded again, so it begins on exactly the frame shown, not on the key frame before it. If the phone
+  cannot encode the full size, the result is thrown away and the person is told.
 - **Done when:** the original's bytes are identical before and after every edit
 
 ### Phase 14: Search

@@ -44,9 +44,10 @@ fun MoreSheet(
     onPrint: () -> Unit,
     onUseAs: () -> Unit,
     onRename: () -> Unit,
+    onMakeSmaller: (() -> Unit)? = null,
 ) {
     TepalSheet(onDismiss, scrim = Color.Transparent, overMedia = true) {
-        MoreActions(item, onDismiss, onAlbum, onPrint, onUseAs, onRename)
+        MoreActions(item, onDismiss, onAlbum, onPrint, onUseAs, onRename, onMakeSmaller)
     }
 }
 
@@ -58,6 +59,7 @@ fun ColumnScope.MoreActions(
     onPrint: () -> Unit,
     onUseAs: () -> Unit,
     onRename: () -> Unit,
+    onMakeSmaller: (() -> Unit)? = null,
 ) {
     Text(
         text = stringResource(R.string.viewer_what_next),
@@ -86,6 +88,15 @@ fun ColumnScope.MoreActions(
             title = stringResource(R.string.viewer_use_as),
             subtitle = stringResource(R.string.viewer_use_as_hint),
             onClick = onUseAs,
+        )
+        HorizontalDivider()
+    }
+    if (onMakeSmaller != null) {
+        SheetRow(
+            icon = R.drawable.ic_video_smaller,
+            title = stringResource(R.string.video_smaller_title),
+            subtitle = stringResource(R.string.video_smaller_hint),
+            onClick = onMakeSmaller,
         )
         HorizontalDivider()
     }

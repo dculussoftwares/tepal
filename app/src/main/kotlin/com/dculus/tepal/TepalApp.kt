@@ -9,6 +9,7 @@ import com.dculus.tepal.core.media.changes.startFileRecovery
 import com.dculus.tepal.core.stats.ConsentController
 import com.dculus.tepal.core.ui.ThumbnailFetcher
 import com.dculus.tepal.core.ui.ThumbnailKeyer
+import com.dculus.tepal.feature.video.clearVideoLeftovers
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -23,6 +24,7 @@ class TepalApp :
         // First, so that a crash in anything below is reported if the person agreed to that.
         consent.start()
         startFileRecovery(this)
+        clearVideoLeftovers(cacheDir)
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

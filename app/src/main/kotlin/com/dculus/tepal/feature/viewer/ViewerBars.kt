@@ -46,6 +46,7 @@ fun ViewerTopBar(
     onDetails: () -> Unit,
     modifier: Modifier = Modifier,
     town: String? = null,
+    onMore: (() -> Unit)? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -73,6 +74,9 @@ fun ViewerTopBar(
                 ),
                 onClick = onDetails,
             )
+            if (onMore != null) {
+                TopIconButton(R.drawable.ic_viewer_more, stringResource(R.string.viewer_more), onMore)
+            }
         }
     }
 }
@@ -118,6 +122,9 @@ private fun TopIconButton(
 
 private const val LARGE_FONT = 1.5f
 
+/** A video's own buttons, in place of Edit and More. */
+class VideoTools(val onTrim: () -> Unit, val onSaveFrame: () -> Unit, val enabled: Boolean)
+
 /** Edit appears only for photos, and only when the app can open an editor. */
 @Composable
 fun ViewerBottomBar(
@@ -128,6 +135,7 @@ fun ViewerBottomBar(
     onMore: () -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    videoTools: VideoTools? = null,
 ) {
     // With large text each worded button gets its own line, or the words would break apart. Where there is width for
     // one line, as in landscape, it is kept: stacked buttons would leave the photo almost no height.
@@ -154,16 +162,39 @@ fun ViewerBottomBar(
                 modifier = pill,
             )
         }
-        PillButton(
-            text = stringResource(R.string.viewer_share),
-            icon = R.drawable.ic_viewer_share,
-            onClick = onShare,
-            colors = PillButtonColors.of(TepalColors.OnDark),
-            border = outline(),
-            modifier = pill,
-        )
+        if (videoTools != null) {
+            PillButton(
+                text = stringResource(R.string.video_trim),
+                icon = R.drawable.ic_editor_crop,
+                onClick = videoTools.onTrim,
+                enabled = videoTools.enabled,
+                colors = PillButtonColors.of(TepalColors.Ink, container = TepalColors.Background),
+                modifier = if (large && narrow) pill else Modifier,
+            )
+            PillButton(
+                text = stringResource(R.string.video_save_frame),
+                icon = R.drawable.ic_viewer_image,
+                onClick = videoTools.onSaveFrame,
+                enabled = videoTools.enabled,
+                colors = PillButtonColors.of(TepalColors.OnDark),
+                border = outline(),
+                modifier = pill,
+            )
+            CircleButton(R.drawable.ic_viewer_share, stringResource(R.string.viewer_share), onShare)
+        } else {
+            PillButton(
+                text = stringResource(R.string.viewer_share),
+                icon = R.drawable.ic_viewer_share,
+                onClick = onShare,
+                colors = PillButtonColors.of(TepalColors.OnDark),
+                border = outline(),
+                modifier = pill,
+            )
+        }
         CircleButton(R.drawable.ic_viewer_delete, stringResource(R.string.viewer_delete), onDelete)
-        CircleButton(R.drawable.ic_viewer_more, stringResource(R.string.viewer_more), onMore)
+        if (videoTools == null) {
+            CircleButton(R.drawable.ic_viewer_more, stringResource(R.string.viewer_more), onMore)
+        }
     }
 }
 
