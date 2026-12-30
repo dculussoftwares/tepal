@@ -61,6 +61,34 @@ class SelectionViewModelTest {
     private fun SelectionViewModel.refuse() = this.requests.answer(false)
 
     @Test
+    fun `a check just before the bin can hold items back`() {
+        val model = model()
+        model.select(1, 3)
+
+        model.delete { items -> items.filter { it.id != 3L } }
+
+        assertEquals(listOf(1L), changes.asked.single().ids)
+        assertEquals(setOf(1L), model.selection.ids)
+        assertEquals(SelectMessage.Changed(1), model.state.value.message)
+    }
+
+    @Test
+    fun `the check runs after our own question, not before`() {
+        changes.skipsConfirmation = true
+        val model = model()
+        model.select(1)
+        var checks = 0
+        val check: suspend (List<MediaItem>) -> List<MediaItem> = { checks++; emptyList() }
+
+        model.delete(check)
+        assertEquals(0, checks)
+        model.confirmDelete(check)
+
+        assertEquals(1, checks)
+        assertTrue(changes.asked.isEmpty())
+    }
+
+    @Test
     fun `without media management Android's dialog is the only question`() {
         val model = model()
         model.select(1, 3)

@@ -44,7 +44,7 @@ import com.dculus.tepal.core.ui.TepalSizes
  * [aboveBar] stays above either of them.
  *
  * The screen itself shows what is selected, through [SelectionViewModel.selection]. A null [onAddToAlbum] leaves that
- * action out.
+ * action out. [beforeDelete] can hold items back just before they go to the bin.
  */
 @Composable
 fun SelectionScaffold(
@@ -52,6 +52,7 @@ fun SelectionScaffold(
     aboveBar: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     onAddToAlbum: ((List<MediaItem>) -> Unit)? = null,
+    beforeDelete: (suspend (List<MediaItem>) -> List<MediaItem>)? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
@@ -95,7 +96,7 @@ fun SelectionScaffold(
                         if (empty) {
                             notice?.invoke()
                         } else {
-                            Actions(model, onAddToAlbum)
+                            Actions(model, onAddToAlbum, beforeDelete)
                         }
                     }
                 }
@@ -112,11 +113,15 @@ fun SelectionScaffold(
         BackHandler(enabled = selection.active, onBack = selection::stop)
     }
 
-    state.confirm?.let { items -> ConfirmBin(items, model::confirmDelete, model::dismissConfirm) }
+    state.confirm?.let { items -> ConfirmBin(items, { model.confirmDelete(beforeDelete) }, model::dismissConfirm) }
 }
 
 @Composable
-private fun Actions(model: SelectionViewModel, onAddToAlbum: ((List<MediaItem>) -> Unit)?) {
+private fun Actions(
+    model: SelectionViewModel,
+    onAddToAlbum: ((List<MediaItem>) -> Unit)?,
+    beforeDelete: (suspend (List<MediaItem>) -> List<MediaItem>)?,
+) {
     val library by model.library.collectAsStateWithLifecycle()
     val favourite by remember(model, library) {
         derivedStateOf {
@@ -130,7 +135,7 @@ private fun Actions(model: SelectionViewModel, onAddToAlbum: ((List<MediaItem>) 
         onShare = model::share,
         onFavourite = model::toggleFavourite,
         onAlbum = onAddToAlbum?.let { add -> { add(model.selectedItems()) } },
-        onDelete = model::delete,
+        onDelete = { model.delete(beforeDelete) },
     )
 }
 
@@ -163,6 +168,7 @@ private fun text(message: SelectMessage): String = when (message) {
     SelectMessage.Failed -> stringResource(R.string.select_failed)
     SelectMessage.TooManyToShare -> pluralStringResource(R.plurals.select_share_limit, SHARE_LIMIT, SHARE_LIMIT)
     SelectMessage.NoApp -> stringResource(R.string.select_no_app)
+    is SelectMessage.Changed -> pluralStringResource(R.plurals.select_changed, message.count, message.count)
     is SelectMessage.Favourited ->
         pluralStringResource(R.plurals.select_favourited, message.count, message.count)
     is SelectMessage.Unfavourited ->

@@ -34,11 +34,15 @@ sealed interface ViewerSource {
 
     @Serializable
     data class Place(val id: Int) : ViewerSource
+
+    /** A handful of items picked out by another screen, to compare them. */
+    @Serializable
+    data class Group(val ids: List<Long>) : ViewerSource
 }
 
 @Keep
 @Serializable
-enum class ViewerSourceKind { Library, Favourites, Album, Place }
+enum class ViewerSourceKind { Library, Favourites, Album, Place, Group }
 
 /** Flat, because type-safe navigation only takes simple values. Build it with [ViewerRoute.of]. */
 @Serializable
@@ -48,6 +52,7 @@ data class ViewerRoute(
     val volume: String = "",
     val relativePath: String = "",
     val placeId: Int = 0,
+    val ids: List<Long> = emptyList(),
 ) {
     val source: ViewerSource
         get() = when (kind) {
@@ -55,6 +60,7 @@ data class ViewerRoute(
             ViewerSourceKind.Favourites -> ViewerSource.Favourites
             ViewerSourceKind.Album -> ViewerSource.Album(AlbumKey(volume, relativePath))
             ViewerSourceKind.Place -> ViewerSource.Place(placeId)
+            ViewerSourceKind.Group -> ViewerSource.Group(ids)
         }
 
     companion object {
@@ -64,6 +70,7 @@ data class ViewerRoute(
             is ViewerSource.Album ->
                 ViewerRoute(startId, ViewerSourceKind.Album, source.key.volume, source.key.relativePath)
             is ViewerSource.Place -> ViewerRoute(startId, ViewerSourceKind.Place, placeId = source.id)
+            is ViewerSource.Group -> ViewerRoute(startId, ViewerSourceKind.Group, ids = source.ids)
         }
     }
 }

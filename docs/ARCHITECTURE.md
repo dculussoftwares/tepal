@@ -70,6 +70,9 @@ on screen, and can be deleted at any time without losing anything. None of it le
 
 ## Delete and undo
 
+- A screen may hand `SelectionScaffold` a `beforeDelete` check that holds items back just before Android is asked.
+  Clean up uses it to read copies again.
+
 - Without media management access, Android's own confirmation is the only one shown.
 - With it, we show our confirmation sheet (screen 08), because Android shows none.
 
