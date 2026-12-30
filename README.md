@@ -1,15 +1,24 @@
 # Tepal
 
-Tepal is going to be a free, private photo gallery for Android that works on the device.
+Tepal is a free, private photo gallery for Android. It shows the photos and videos on your phone by day, month and year
+and in albums, and it has a viewer, a video player, crop and adjust, and a bin that keeps deleted photos for 30 days.
 
-**Status: early development. It is not released, and it is not ready to use.**
+<p>
+<img src="docs/play/graphics/1-photos.png" width="180" alt="Photos by day">
+<img src="docs/play/graphics/2-viewer.png" width="180" alt="One photo, with edit, share and delete">
+<img src="docs/play/graphics/4-albums.png" width="180" alt="Albums">
+<img src="docs/play/graphics/6-dark.png" width="180" alt="Photos in the dark theme">
+</p>
+
+**Status: version 1 is built and not released yet.** It has been tested on emulators with Android 11 to 17, and still
+needs testing on real phones.
 
 The [plan](docs/PLAN.md) lists what comes first and what may come later. Stability comes before features: the app must never lose a photo.
 
 ## Privacy
 
 - Your photos never leave your phone.
-- Today the app does not request the internet permission.
+- The internet is only used for the two choices below. Before you turn one on, nothing is sent.
 - Usage statistics and crash reports are optional and off until you turn them on. [What they contain](docs/ANALYTICS.md).
 
 ## Build
@@ -29,6 +38,8 @@ You need:
 - [Implementation plan](docs/PLAN.md)
 - [Research](docs/RESEARCH.md)
 - [Reuse rules and register](docs/REUSE.md)
+- [Statistics and crash reports](docs/ANALYTICS.md)
+- [Releasing](docs/RELEASING.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 

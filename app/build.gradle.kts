@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
     alias(libs.plugins.aboutlibraries)
+    alias(libs.plugins.baselineprofile)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
 }
@@ -91,7 +92,7 @@ android {
     }
 }
 
-// The manifest guard test reads what actually ships, so it needs every variant's merged manifest.
+// The manifest guard test reads what actually ships, so it needs those variants' merged manifests.
 abstract class MergedManifestArguments : CommandLineArgumentProvider {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
@@ -104,8 +105,9 @@ abstract class MergedManifestArguments : CommandLineArgumentProvider {
 val mergedManifests = objects.fileCollection()
 
 androidComponents {
+    // Not the two variants the baseline profile tool adds for its own use.
     onVariants { variant ->
-        mergedManifests.from(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+        if (variant.name in setOf("debug", "release")) mergedManifests.from(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
     }
 }
 
@@ -149,6 +151,8 @@ dependencies {
         // Annotations only. Firebase brings 2.28, the device tests need 2.30, and both must get the same.
         implementation(libs.errorprone.annotations)
     }
+    implementation(libs.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)

@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Tepal"
 include(":app")
+include(":baselineprofile")
