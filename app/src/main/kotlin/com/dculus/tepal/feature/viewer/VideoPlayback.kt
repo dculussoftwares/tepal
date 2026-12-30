@@ -1,6 +1,7 @@
 package com.dculus.tepal.feature.viewer
 
 import androidx.activity.compose.LocalActivity
+import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -19,6 +20,7 @@ import androidx.media3.common.MediaItem as PlayerItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.dculus.tepal.core.media.MediaItem
 import kotlinx.coroutines.delay
@@ -26,6 +28,7 @@ import kotlinx.coroutines.delay
 private const val POSITION_EVERY_MILLIS = 200L
 
 /** The one player, and what the controls need to know about it. */
+@OptIn(UnstableApi::class)
 @Stable
 class VideoPlayback(
     val id: Long,
@@ -47,7 +50,12 @@ class VideoPlayback(
     var speed by mutableFloatStateOf(model.speed)
         private set
 
+    /** The time of the frame last put on screen, so that exactly that one can be saved. */
+    @Volatile
+    private var frameMicros: Long? = null
+
     init {
+        player.setVideoFrameMetadataListener { micros, _, _, _ -> frameMicros = micros }
         player.volume = if (muted) 0f else 1f
         player.setPlaybackSpeed(speed)
     }
@@ -61,7 +69,15 @@ class VideoPlayback(
         }
     }
 
+    /** Pauses, and says when the frame left on screen is. */
+    fun pauseOnFrame(): Long {
+        player.pause()
+        return frameMicros ?: (player.currentPosition * 1_000)
+    }
+
     fun seekTo(millis: Long) {
+        // Until the new frame is drawn, the position is the better guess.
+        frameMicros = null
         player.seekTo(millis)
         positionMillis = millis
     }

@@ -42,6 +42,8 @@ and merged into `takenAtMillis`. Nothing is written to MediaStore or the file.
 - **Move:** copy and verify, record it in the journal, then ask to bin the original. If that is refused or fails, both
   files stay and the person is told. The bin request for a move comes only from `originalsToBinRequests`, which checks
   each copy and original again just before asking.
+- **New videos** (trim, make smaller) and saved frames are written to `cache/video`, checked there (opens, length,
+  size, sound), and only then saved through `saveCopy`. The cache is emptied after every try and at app start.
 - **Journal:** each step is written to Room before it happens. On start, unfinished pending copies are removed and
   finished copies are reported. Recovery never touches an original.
 - Work runs in an application-wide scope, not a screen's, with progress and cancel. No foreground service in version 1.
