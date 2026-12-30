@@ -5,6 +5,8 @@ import android.graphics.BitmapFactory
 import android.graphics.ColorSpace
 import android.graphics.ImageDecoder
 import androidx.exifinterface.media.ExifInterface
+import java.io.DataInputStream
+import java.io.EOFException
 import java.io.IOException
 import java.io.InputStream
 import java.nio.ByteBuffer
@@ -79,8 +81,12 @@ data class SourceImage(
         /** An animated WebP says so in the flags of its first chunk. */
         private fun isAnimatedWebp(source: ByteSource): Boolean {
             val header = ByteArray(21)
-            val read = source.open().use { it.readNBytes(header, 0, header.size) }
-            return read == header.size && String(header, 12, 4, Charsets.US_ASCII) == "VP8X" &&
+            try {
+                DataInputStream(source.open()).use { it.readFully(header) }
+            } catch (_: EOFException) {
+                return false
+            }
+            return String(header, 12, 4, Charsets.US_ASCII) == "VP8X" &&
                 header[20].toInt() and 0x02 != 0
         }
 

@@ -14,6 +14,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.core.graphics.createBitmap
 import java.io.File
 import java.io.IOException
 import kotlin.coroutines.CoroutineContext
@@ -99,7 +100,7 @@ fun render(
 }
 
 private fun blank(size: OutputSize, hasAlpha: Boolean, colorSpace: ColorSpace): Bitmap =
-    Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888, hasAlpha, colorSpace)
+    createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888, hasAlpha, colorSpace)
         .apply { density = Bitmap.DENSITY_NONE }
 
 private fun renderStrips(

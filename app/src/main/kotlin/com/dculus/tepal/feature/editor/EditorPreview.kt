@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.core.graphics.withTranslation
 import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalEditorSizes
@@ -134,12 +135,11 @@ private fun DrawScope.drawPicture(bitmap: Bitmap, turn: Orientation, shown: Rect
     clipRect(target.left, target.top, target.right, target.bottom) {
         drawIntoCanvas {
             val canvas = it.nativeCanvas
-            val restore = canvas.save()
-            canvas.translate(target.left, target.top)
-            canvas.scale(target.width / shown.width, target.height / shown.height)
-            canvas.translate(-shown.left, -shown.top)
-            canvas.drawBitmap(bitmap, turn.matrix(bitmap.width, bitmap.height), paint)
-            canvas.restoreToCount(restore)
+            canvas.withTranslation(target.left, target.top) {
+                scale(target.width / shown.width, target.height / shown.height)
+                translate(-shown.left, -shown.top)
+                drawBitmap(bitmap, turn.matrix(bitmap.width, bitmap.height), paint)
+            }
         }
     }
 }

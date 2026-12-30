@@ -41,6 +41,8 @@ import com.dculus.tepal.feature.editor.edit.maxOutputPixels
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.security.MessageDigest
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
@@ -280,6 +282,26 @@ class EditorDeviceTest {
 
         assertEquals(128, Color.alpha(saved.getPixel(0, 0)))
         assertEquals(0, Color.alpha(saved.getPixel(50, 30)))
+    }
+
+    @Test
+    fun webpAndBmpPhotosOpenAndSave() {
+        @Suppress("DEPRECATION") // The newer lossy and lossless names need no particular behaviour here.
+        val webp = quadrants().encode(Bitmap.CompressFormat.WEBP)
+        val bmp = ByteBuffer.allocate(70).order(ByteOrder.LITTLE_ENDIAN).apply {
+            put("BM".toByteArray()).putInt(70).putInt(0).putInt(54)
+            putInt(40).putInt(2).putInt(2).putShort(1).putShort(24).putInt(0).putInt(16)
+            putInt(2835).putInt(2835).putInt(0).putInt(0)
+            repeat(2) { put(byteArrayOf(0, 0, -1, 0, 0, -1, 0, 0)) }
+        }.array()
+        for ((type, content) in listOf("image/webp" to webp, "image/bmp" to bmp)) {
+            val item = create("picture.${type.substringAfter('/')}", type, content)
+            assertTrue(type, runBlocking { saver.load(item, 1_000_000) } is LoadResult.Loaded)
+
+            val saved = decode(save(item, EditParams(turns = 1)))
+
+            assertNear(if (type == "image/bmp") Color.RED else Color.BLUE, saved.getPixel(0, 0), 40, type)
+        }
     }
 
     @Test
