@@ -34,7 +34,8 @@ Each feature has its own strings file, `strings_<feature>.xml`, and exposes one 
 - **Location:** with `ACCESS_MEDIA_LOCATION`, read the original bytes. Without it, Android hides the location, so say so
   before a move.
 - **Move:** copy and verify, record it in the journal, then ask to bin the original. If that is refused or fails, both
-  files stay and the person is told.
+  files stay and the person is told. The bin request for a move comes only from `originalsToBinRequests`, which checks
+  each copy and original again just before asking.
 - **Journal:** each step is written to Room before it happens. On start, unfinished pending copies are removed and
   finished copies are reported. Recovery never touches an original.
 - Work runs in an application-wide scope, not a screen's, with progress and cancel. No foreground service in version 1.
