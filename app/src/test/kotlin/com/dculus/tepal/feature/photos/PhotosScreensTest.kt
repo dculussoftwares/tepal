@@ -1,0 +1,203 @@
+package com.dculus.tepal.feature.photos
+
+import android.app.Application
+import android.content.ComponentName
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import com.dculus.tepal.R
+import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.media.item
+import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.TepalTheme
+import java.time.ZoneOffset
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.rules.ExternalResource
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w400dp-h900dp")
+class PhotosScreensTest {
+    // A bare activity to draw into; the app's manifest does not declare one.
+    @get:Rule(order = 0)
+    val activity = object : ExternalResource() {
+        override fun before() {
+            val app = ApplicationProvider.getApplicationContext<Application>()
+            shadowOf(app.packageManager)
+                .addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
+        }
+    }
+
+    @get:Rule(order = 1)
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val pressed = mutableListOf<String>()
+    private val opened = mutableListOf<MediaItem>()
+
+    private fun actions(camera: Boolean = true) = PhotosActions(
+        onOpen = { opened += it },
+        onAskAccess = { pressed += "ask" },
+        onAllowAll = { pressed += "allowAll" },
+        onOpenSettings = { pressed += "settings" },
+        onRetry = { pressed += "retry" },
+        onOpenCamera = if (camera) ({ pressed += "camera" }) else null,
+    )
+
+    private fun show(content: @Composable () -> Unit) = compose.setContent { TepalTheme { content() } }
+
+    private fun screen(
+        state: PhotosUiState,
+        canAskAgain: Boolean = false,
+        canChooseSome: Boolean = true,
+        actions: PhotosActions = actions(),
+    ) = show { PhotosContent(state, canAskAgain, canChooseSome, actions) }
+
+    private fun text(id: Int) = compose.activity.getString(id)
+
+    private fun button(id: Int) = compose.onNode(hasClickAction() and hasText(text(id)))
+
+    private fun tap(id: Int) {
+        button(id).performScrollTo().assertHeightIsAtLeast(TepalSizes.MinTouchTarget).performClick()
+    }
+
+    private val library = Timeline.of((1L..9L).map { item(it, video = it == 2L) }, ZoneOffset.UTC)
+
+    @Test
+    fun `welcome makes three promises and offers both choices`() {
+        show { WelcomeContent(canChooseSome = true, onAsk = { pressed += "ask" }) }
+
+        for (promise in listOf(R.string.welcome_uploaded, R.string.welcome_originals, R.string.welcome_undo)) {
+            compose.onNode(hasText(text(promise), substring = true)).assertExists()
+        }
+        tap(R.string.welcome_allow)
+        tap(R.string.photos_choose_some)
+        assertEquals(listOf("ask", "ask"), pressed)
+    }
+
+    @Test
+    fun `welcome hides choosing some where Android cannot do it`() {
+        show { WelcomeContent(canChooseSome = false, onAsk = {}) }
+
+        button(R.string.photos_choose_some).assertDoesNotExist()
+    }
+
+    @Test
+    fun `refused for good sends the person to settings`() {
+        screen(PhotosUiState.NoAccess, canAskAgain = false)
+
+        compose.onNode(isHeading() and hasText(text(R.string.photos_no_access_title))).assertExists()
+        button(R.string.welcome_allow).assertDoesNotExist()
+        tap(R.string.photos_open_settings)
+        tap(R.string.photos_choose_some)
+        assertEquals(listOf("settings", "ask"), pressed)
+    }
+
+    @Test
+    fun `refused once can still ask, and versions without a choice do not offer one`() {
+        screen(PhotosUiState.NoAccess, canAskAgain = true, canChooseSome = false)
+
+        button(R.string.photos_open_settings).assertDoesNotExist()
+        button(R.string.photos_choose_some).assertDoesNotExist()
+        tap(R.string.welcome_allow)
+        assertEquals(listOf("ask"), pressed)
+    }
+
+    @Test
+    fun `an empty library offers the camera`() {
+        screen(PhotosUiState.Empty(partial = false))
+
+        tap(R.string.photos_open_camera)
+        button(R.string.photos_allow_all).assertDoesNotExist()
+        assertEquals(listOf("camera"), pressed)
+    }
+
+    @Test
+    fun `without a camera app there is no camera button`() {
+        screen(PhotosUiState.Empty(partial = false), actions = actions(camera = false))
+
+        button(R.string.photos_open_camera).assertDoesNotExist()
+    }
+
+    @Test
+    fun `nothing shared yet still offers to share more`() {
+        screen(PhotosUiState.Empty(partial = true))
+
+        tap(R.string.photos_add_more)
+        tap(R.string.photos_allow_all)
+        assertEquals(listOf("ask", "allowAll"), pressed)
+    }
+
+    @Test
+    fun `a failed read can be retried`() {
+        screen(PhotosUiState.Failed)
+
+        tap(R.string.photos_try_again)
+        assertEquals(listOf("retry"), pressed)
+    }
+
+    @Test
+    fun `shared photos show how many, with add more and allow all`() {
+        screen(PhotosUiState.Content(library, partial = true))
+
+        compose.onNode(hasText("9") and hasText("items shared with Tepal.", substring = true)).assertExists()
+        tap(R.string.photos_add_more)
+        tap(R.string.photos_allow_all)
+        assertEquals(listOf("ask", "allowAll"), pressed)
+    }
+
+    @Test
+    fun `full access shows no banner, and a tile opens its item`() {
+        screen(PhotosUiState.Content(library, partial = false))
+
+        button(R.string.photos_allow_all).assertDoesNotExist()
+        compose.onAllNodesWithContentDescription("Photo,", substring = true)[0].performClick()
+        compose.onNode(hasContentDescription("length 0:23", substring = true)).performClick()
+
+        assertEquals(listOf(1L, 2L), opened.map { it.id })
+    }
+
+    @Test
+    fun `the screen follows access as it changes`() {
+        var state by mutableStateOf<PhotosUiState>(PhotosUiState.Content(library, partial = false))
+        show { PhotosContent(state, false, true, actions()) }
+
+        state = PhotosUiState.NoAccess
+        compose.onNode(hasText(text(R.string.photos_no_access_title))).assertExists()
+        button(R.string.photos_days).assertDoesNotExist()
+
+        state = PhotosUiState.Content(library, partial = true)
+        button(R.string.photos_add_more).assertExists()
+    }
+
+    @Test
+    fun `tapping a year goes to its months, and a month to its days`() {
+        // Enough of each that both days cannot be on screen at once.
+        val items = (1L..60L).map { item(it, takenAt = 1_750_000_000_000 - it) } +
+            (61L..120L).map { item(it, takenAt = 1_600_000_000_000 - it) }
+        screen(PhotosUiState.Content(Timeline.of(items, ZoneOffset.UTC), partial = false))
+
+        button(R.string.photos_years).performClick()
+        compose.onNode(hasClickAction() and hasText("2020", substring = true)).performClick()
+        compose.onNode(hasClickAction() and hasText("September 2020", substring = true)).performClick()
+
+        compose.onNode(isHeading() and hasText("September 2020", substring = true)).assertExists()
+        compose.onNode(isHeading() and hasText("June 2025", substring = true)).assertDoesNotExist()
+    }
+}
