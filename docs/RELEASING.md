@@ -8,6 +8,11 @@
 
 `v1.2.3-rc4` becomes version code 1020304, and `v1.2.3` becomes 1020399 (`ci/version.sh`).
 
+Now and then, and after big changes to the start or to Photos, record the baseline profile again, so that Android compiles
+the right code when the app is installed: `./gradlew :app:generateReleaseBaselineProfile`, with one emulator with Android
+13 or later that has a few hundred photos. It takes about a quarter of an hour. Commit what changes in
+`app/src/release/generated`.
+
 ## Set up once
 
 **Signing (done).** The upload key and its passwords are kept outside the repository. The GitHub environment `release`,

@@ -41,14 +41,14 @@ Permissions, and why Tepal asks
 • Photos and videos: to show and organise them
 • Places in photos: so that a photo keeps its place when you copy or move it, and shows it in the details
 • Media management (optional): so that Android does not ask again for every delete or restore
-• Internet: only for the statistics and crash reports you agreed to
+• Internet: only for the statistics and crash reports you agreed to, and to delete their ID when you turn them off
 
 ## Graphics
 
-Made from real builds with pictures we may publish. Never use the private design files.
+In `docs/play/graphics/`, made from a release build with pictures drawn for this purpose. Never use the private design files.
 
 | Asset | Size |
 |---|---|
-| Icon | 512 × 512 PNG |
-| Feature graphic | 1024 × 500 PNG or JPEG, no transparency |
-| Phone screenshots | 2 to 8, 9:16 |
+| `icon-512.png` | 512 × 512 |
+| `feature-1024x500.png` | 1024 × 500, no transparency |
+| `1-photos.png` to `6-dark.png` | 1080 × 1920. Play takes 2 to 8 |

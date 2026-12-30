@@ -1,6 +1,7 @@
 # Tepal: implementation plan
 
-Status: **approved**, phase 0 in progress. Written 2026-12-30.
+Status: **version 1 is built** (phases 0 to 10), except for what needs a real phone or Play Console. Written 2026-12-30.
+Phases 11 to 18 are not started.
 
 - [RESEARCH.md](RESEARCH.md): what we looked at for each feature, and what we picked
 - [ARCHITECTURE.md](ARCHITECTURE.md): shared contracts between parts
@@ -12,13 +13,13 @@ Status: **approved**, phase 0 in progress. Written 2026-12-30.
 |---|---|---|
 | Name | Tepal | Agreed |
 | App ID | `com.dculus.tepal` (permanent after the first Play upload) | Agreed with the name |
-| Repo | `dculussoftwares/tepal`, public | Agreed, not created yet |
+| Repo | `dculussoftwares/tepal`, public | Done |
 | Licence | Apache 2.0 | Agreed: open, not strict |
 | Firebase | Analytics and Crashlytics, off until the person agrees, switch in Settings | Agreed |
-| Builds | One app. A build without `google-services.json` works, with no Firebase | Proposed |
+| Builds | One app. `google-services.json` is in the repository; debug builds never send anything | Done |
 | `design/` folder | Kept out of the public repo | Agreed |
 | Trademark check on "Tepal" | Before the first Play upload | **You** |
-| Play account type | Personal or organisation | **You**, before phase 10 |
+| Play account | An existing account from 2020, so no closed test with 12 testers is needed | Agreed |
 
 This replaces the earlier GPL-3.0 and two-build (`play` and `foss`) proposal.
 
@@ -67,7 +68,7 @@ This replaces the earlier GPL-3.0 and two-build (`play` and `foss`) proposal.
 ### Phase 5: select, delete, undo and bin
 - Drag to select, select all, confirm, undo, bin with days left, restore, empty bin
 - Never two confirmations for one delete; optional "media management" access on Android 12+
-- Reuse: `dragselect` 4.0.0
+- Reuse: none; our own drag to select, so it works with the fast scroller and TalkBack
 - **Done when:** delete, undo and restore work with and without media management
 
 ### Phase 6: albums
@@ -77,7 +78,7 @@ This replaces the earlier GPL-3.0 and two-build (`play` and `foss`) proposal.
 
 ### Phase 7: editor
 - Crop, rotate, brightness, contrast, warmth, colour; always saves a copy; unsaved changes warning
-- Reuse: ReFra `libs/cropper` and `libs/gesture`; the colour maths in Lumen Photos
+- Reuse: none copied in the end; [REUSE.md](REUSE.md) says why
 - **Done when:** the original file's bytes are identical before and after every edit
 
 ### Phase 8: settings, dark theme and accessibility
