@@ -224,3 +224,76 @@ fun TepalTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable 
         content = content,
     )
 }
+
+/** The viewer is dark in both themes, as designed. */
+object TepalViewerColors {
+    val FavouriteOn = Color(0xFF8FE09A)
+    val Scrim = TepalColors.MediaBackground.copy(alpha = 0.62f)
+    val SliderTrack = TepalColors.OnDark
+}
+
+object TepalViewerSizes {
+    val FrameMargin = 16.dp
+    val FrameTopGap = 16.dp
+    val PageSpacing = 16.dp
+
+    val TopBarStart = 4.dp
+    val TopBarEnd = 12.dp
+    val TopBarTop = 12.dp
+    val TitleText = 15.sp
+    val TitleLineHeight = 20.sp
+    val SubtitleText = 13.sp
+    val SubtitleLineHeight = 17.sp
+
+    val TopIcon = 22.dp
+    val PillIcon = 18.dp
+    val CircleIcon = 20.dp
+    val PillHorizontalPadding = 16.dp
+    val PillIconGap = 8.dp
+    val PillTextSize = 15.sp
+    val SmallPillHeight = 44.dp
+    val SmallPillTextSize = 14.sp
+    val ButtonStroke = 1.5.dp
+    val ButtonGap = 10.dp
+    val BottomBarMargin = 20.dp
+    val BottomBarBottom = 28.dp
+
+    val StripHeight = 64.dp
+    val StripGap = 6.dp
+    val StripItemWidth = 34.dp
+    val StripItemHeight = 46.dp
+    val StripItemRadius = 8.dp
+    val StripCurrentWidth = 48.dp
+    val StripCurrentHeight = 58.dp
+    val StripCurrentRadius = 12.dp
+    val StripRing = 3.dp
+
+    val PlayButton = 72.dp
+    val PlayIcon = 28.dp
+
+    val SheetHandleWidth = 40.dp
+    val SheetHandleHeight = 4.dp
+    val SheetHandleTop = 10.dp
+    val SheetHandleBottom = 14.dp
+    val SheetPadding = 20.dp
+    val SheetBottom = 28.dp
+    val SheetButtonGap = 18.dp
+    val SheetTitleText = 20.sp
+    val SheetTitleLineHeight = 26.sp
+    val RowMinHeight = 60.dp
+    val RowGap = 12.dp
+    val RowIconCircle = 44.dp
+    val ActionCircle = 52.dp
+    val CardRadius = 22.dp
+    val CardPadding = 14.dp
+    val HistogramHeight = 44.dp
+    val DetailsBackdropHeight = 180.dp
+    val MoreBackdropHeight = 226.dp
+
+    val NoticeMinHeight = 56.dp
+    val NoticeMargin = 16.dp
+    val NoticeBottom = 24.dp
+
+    /** Below this height there is no room for the film strip, as in landscape. */
+    val CompactHeight = 560.dp
+}
