@@ -143,6 +143,8 @@ internal fun TextTools(state: EditorState, viewModel: EditorViewModel) {
     Choices {
         Choice(R.string.editor_text_smaller) { viewModel.changeText { scaled(1 / SIZE_STEP) } }
         Choice(R.string.editor_text_bigger) { viewModel.changeText { scaled(SIZE_STEP) } }
+    }
+    Choices {
         Choice(R.string.editor_text_turn_left) { viewModel.changeText { turned(-TURN_STEP) } }
         Choice(R.string.editor_text_turn_right) { viewModel.changeText { turned(TURN_STEP) } }
     }

@@ -278,8 +278,9 @@ class ScreenTest {
         press(R.string.editor_text_turn_right)
         press(R.string.editor_text_move_left)
         press(R.string.editor_text_move_down)
-        press(R.string.editor_colour_red)
+        // The colours scroll sideways by themselves; the button above them brings their row into the panel.
         button(R.string.editor_text_background).performScrollTo().performClick()
+        press(R.string.editor_colour_red)
         compose.waitForIdle()
 
         val changed = model.state.value.selectedText!!
