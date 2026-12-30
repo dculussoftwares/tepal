@@ -6,6 +6,11 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.room)
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 android {
@@ -22,6 +27,7 @@ android {
         minSdk = 30
         targetSdk = 37
         versionCode = providers.gradleProperty("versionCode").map(String::toInt).getOrElse(1)
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionName = providers.gradleProperty("versionName").getOrElse("0.1.0")
     }
 
@@ -90,9 +96,30 @@ dependencies {
     ksp(libs.hilt.compiler)
     // Hilt 2.61 ships a metadata reader that stops at Kotlin 2.4.
     ksp(libs.kotlin.metadata.jvm)
+    implementation(libs.coroutines.android)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.coil.compose)
+    implementation(libs.telephoto.coil)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui.compose)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
+    implementation(libs.datastore.preferences)
+    implementation(libs.exifinterface)
+    implementation(libs.print)
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.turbine)
+    testImplementation(libs.room.testing)
+
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.coroutines.test)
 }
