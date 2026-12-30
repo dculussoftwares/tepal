@@ -1,5 +1,5 @@
-@font-face { font-family: Jakarta; src: url(/fonts/jakarta_medium.ttf); font-weight: 500; font-display: swap; }
-@font-face { font-family: Jakarta; src: url(/fonts/jakarta_bold.ttf); font-weight: 700; font-display: swap; }
+@font-face { font-family: Jakarta; src: url(fonts/jakarta_medium.ttf); font-weight: 500; font-display: swap; }
+@font-face { font-family: Jakarta; src: url(fonts/jakarta_bold.ttf); font-weight: 700; font-display: swap; }
 :root { color-scheme: light dark; --bg: #EDEDEB; --card: #FFFFFF; --ink: #163D22; --muted: #56604F; --link: #1F7A33; --line: #D3D4D6; }
 @media (prefers-color-scheme: dark) { :root { --bg: #0E2415; --card: #163D22; --ink: #FFFFFF; --muted: #A9C2B0; --link: #8FD69A; --line: #35573F; } }
 * { box-sizing: border-box; }

@@ -1,6 +1,7 @@
 name: site
 
-# The website, tepal.dculus.com: plain files from site/, plus the app's own font. Its DNS record is in dculus-infra.
+# The website with the privacy policy: plain files from site/, plus the app's own font. Links are relative, so that it also
+# works on its own domain, tepal.dculus.com, once that is connected (DNS record in dculus-infra).
 
 on:
   push:
