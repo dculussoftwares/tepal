@@ -1,0 +1,51 @@
+# Tepal: architecture
+
+Shared decisions, so separate parts can be built at the same time. Change this file before changing a contract.
+
+## Layers
+
+- `core/media`: reads MediaStore, photo access, and the only code that changes files
+- `core/data`: Room (move journal, empty albums) and DataStore (settings)
+- `core/ui`: theme tokens and shared components
+- `feature/*`: one package per feature, each with its screen, view model and route. Features never import each other;
+  they meet only in the app's navigation graph.
+
+Each feature has its own strings file, `strings_<feature>.xml`, and exposes one `NavGraphBuilder` function.
+
+## Reading
+
+- `MediaItem` is a small immutable value: id, URI, name, type, folder, storage volume, dates, size, dimensions, length,
+  favourite, and bin expiry. No bitmaps.
+- `MediaRepository` exposes the library, albums and bin as flows. One query off the main thread, held in memory.
+  A `ContentObserver`, a change of access and returning to the app all refresh it, with bursts merged.
+- `PhotoAccess` is `All`, `Partial` or `None`. It is re-read every time the app returns to the front.
+- An item can vanish at any time. Every screen must handle that without crashing.
+
+## Changing files
+
+- Only `core/media` may insert, update or delete. Features ask for an operation and show its result.
+- Bin, restore, favourite and permanent delete use MediaStore requests, at most 2,000 items each. The screen launches the
+  system request. A refused request changes nothing and is not an error.
+- Permanent delete is accepted only for items already in the bin.
+- **One exception to "never delete directly":** we may remove a file Tepal itself created that is still `IS_PENDING`,
+  meaning an unfinished copy that was never visible.
+- **Copy:** check free space, insert as pending, copy, flush, compare byte count and SHA-256 with the source, check it
+  opens, then publish. Keep the name, date taken and favourite where Android allows it.
+- **Location:** with `ACCESS_MEDIA_LOCATION`, read the original bytes. Without it, Android hides the location, so say so
+  before a move.
+- **Move:** copy and verify, record it in the journal, then ask to bin the original. If that is refused or fails, both
+  files stay and the person is told.
+- **Journal:** each step is written to Room before it happens. On start, unfinished pending copies are removed and
+  finished copies are reported. Recovery never touches an original.
+- Work runs in an application-wide scope, not a screen's, with progress and cancel. No foreground service in version 1.
+
+## Delete and undo
+
+- Without media management access, Android's own confirmation is the only one shown.
+- With it, we show our confirmation sheet (screen 08), because Android shows none.
+
+## Testing
+
+- File rules sit behind a small gateway interface, so tests can fail any single step.
+- Unit tests use a fake gateway; device tests repeat the main cases against the real MediaStore, using only files the test
+  created itself.

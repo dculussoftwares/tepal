@@ -1,0 +1,120 @@
+# Tepal: implementation plan
+
+Status: **approved**, phase 0 in progress. Written 2026-12-30.
+
+- [RESEARCH.md](RESEARCH.md): what we looked at for each feature, and what we picked
+- [ARCHITECTURE.md](ARCHITECTURE.md): shared contracts between parts
+- [REUSE.md](REUSE.md): licence rules, and the register of borrowed code and models
+
+## Decisions
+
+| Topic | Decision | State |
+|---|---|---|
+| Name | Tepal | Agreed |
+| App ID | `com.dculus.tepal` (permanent after the first Play upload) | Agreed with the name |
+| Repo | `dculussoftwares/tepal`, public | Agreed, not created yet |
+| Licence | Apache 2.0 | Agreed: open, not strict |
+| Firebase | Analytics and Crashlytics, off until the person agrees, switch in Settings | Agreed |
+| Builds | One app. A build without `google-services.json` works, with no Firebase | Proposed |
+| `design/` folder | Kept out of the public repo | Agreed |
+| Trademark check on "Tepal" | Before the first Play upload | **You** |
+| Play account type | Personal or organisation | **You**, before phase 10 |
+
+This replaces the earlier GPL-3.0 and two-build (`play` and `foss`) proposal.
+
+## How we work
+
+- One phase at a time: branch, pull request, checks pass, merge to `main`. Version 1 runs without
+  stopping between phases; the phone check comes at the end.
+- Look for reuse first: library, then adapted Apache/MIT/BSD code, then our own code.
+- Stable versions only. Look up current versions and docs again at the start of each phase.
+- Every borrowed file or model goes in [REUSE.md](REUSE.md) in the same pull request.
+- Every phase runs `./gradlew assembleDebug testDebugUnitTest lintDebug`.
+
+## Version 1
+
+### Phase 0: base
+- Build: Android project, version catalog, one theme file with all design tokens, Plus Jakarta Sans, empty Photos and Albums tabs
+- Open source files: `LICENSE`, `NOTICE`, `README`, `CONTRIBUTING`, `SECURITY`
+- Pipeline: pull request checks for build, unit tests and lint
+- Reuse: workflow files from our own `dculussoftwares/lumen` (MIT)
+- **Done when:** the app opens on your phone and the checks pass on `main`
+
+### Phase 1: photo access
+- All, some or refused; access that changes while the app is open; welcome, limited, refused and empty screens
+- Reuse: Android permission APIs only
+- **Done when:** all three access states work on Android 11, 14 and the latest version
+
+### Phase 2: Photos
+- MediaStore reader, days/months/years, fast scroller, thumbnails at tile size, video length badge
+- Reuse: Coil; ideas and parts of the scrollers in ReFra and Lumen Photos
+- Test: 20,000 generated items; measure opening time and dropped frames
+- **Done when:** scrolling has no visible stutter on a mid-range phone
+
+### Phase 3: safe file operations (tests first, no screens)
+- Bin, restore, copy, move, save a copy, permanent delete from the bin only
+- A Room journal of running moves, so a killed app can finish or undo them safely
+- Reuse: the copy flow in ReFra and Lumen Photos, with the fixes listed in RESEARCH.md section 5
+- Test: full disk, removed SD card, source changed midway, app killed at each step, name clash, more than 2,000 items
+- **Done when:** no test can lose a photo, a file name, a date or a location
+
+### Phase 4: viewer
+- Swipe, zoom, film strip, favourites, share, details with histogram, video player
+- More actions: album, print, wallpaper, contact photo, rename
+- Reuse: Telephoto, Media3, ExifInterface, AndroidX Print
+- **Done when:** a very large photo zooms sharply without running out of memory
+
+### Phase 5: select, delete, undo and bin
+- Drag to select, select all, confirm, undo, bin with days left, restore, empty bin
+- Never two confirmations for one delete; optional "media management" access on Android 12+
+- Reuse: `dragselect` 4.0.0
+- **Done when:** delete, undo and restore work with and without media management
+
+### Phase 6: albums
+- Albums, all albums, album page, new album, copy and move sheet
+- Uses phase 3 for every file change
+- **Done when:** photos can be copied and moved between phone and SD card
+
+### Phase 7: editor
+- Crop, rotate, brightness, contrast, warmth, colour; always saves a copy; unsaved changes warning
+- Reuse: ReFra `libs/cropper` and `libs/gesture`; the colour maths in Lumen Photos
+- **Done when:** the original file's bytes are identical before and after every edit
+
+### Phase 8: settings, dark theme and accessibility
+- Settings, licences screen, dark theme, TalkBack, large text
+- Reuse: AboutLibraries, DataStore
+- **Done when:** every screen works with TalkBack and at 200% text size
+
+### Phase 9: Firebase
+- Firebase project, consent screen, Settings switch, Analytics and Crashlytics
+- Allowed events: screen opened, feature used, error type, counts in ranges
+- Never sent: photos, file names, album names, paths, locations, camera details, advertising ID
+- **Done when:** a test proves nothing is sent before consent or after switching off
+
+### Phase 10: release
+- Baseline profile, R8, signing, tag → signed bundle → Play internal track, privacy policy, store listing
+- Reuse: the release workflow of `dculussoftwares/lumen` (keyless Google login)
+- You: create the Play app, upload the first bundle, invite the upload account, complete the photo permission and data safety forms
+- **Done when:** an internal test build installs from Play
+
+## Later versions
+
+Order is by value against risk. Each needs its own short plan and your OK.
+
+| Phase | Feature | Main reuse | Main risk |
+|---|---|---|---|
+| 11 | Clean up: look-alikes, old screenshots, large videos | Our own image hash, Media3 Transformer | Suggesting the wrong photo to delete |
+| 12 | Places and map | Lumen Photos' offline place lookup, MapLibre | Map tiles need internet |
+| 13 | Locked | Android Keystore, Tink, Biometric | A forgotten code means lost photos |
+| 14 | Search by text and description | PP-OCRv6 or Tesseract, SigLIP 2 | Download size, battery, older phones |
+| 15 | People and For you | YuNet, SFace | Face data rules differ by country |
+| 16 | Scan | ML Kit document scanner | Needs Google Play services |
+| 17 | Editor: filters, erase, text, video trim | MI-GAN, Media3 Transformer | Quality on large photos |
+| 18 | Tepal Plus (paid) | Play Billing | Decide what stays free first |
+
+## Biggest risks
+
+1. **Losing a photo.** Phase 3 comes before every screen that changes files.
+2. **Play rejects broad photo access.** Google allows it for galleries, but it needs a declaration.
+3. **Phone differences.** The emulator doesn't show how Samsung, Xiaomi and others handle the bin and SD cards.
+4. **Borrowed code changes upstream.** We pin exact versions and own what we copy.
