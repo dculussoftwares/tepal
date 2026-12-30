@@ -55,4 +55,7 @@ internal fun librariesIn(json: String): List<Licence> =
 private val licenceTexts = mapOf(
     "Apache-2.0" to R.raw.licence_apache_2_0,
     "BSD-3-Clause" to R.raw.licence_bsd_3_protobuf,
+    // Only the Checker Framework annotations; the text names their authors.
+    "MIT" to R.raw.licence_mit_checker,
+    "ASDKL" to R.raw.licence_android_sdk,
 )

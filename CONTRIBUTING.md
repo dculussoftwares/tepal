@@ -25,7 +25,7 @@ A change that breaks one of these will not be merged.
 3. Editing always saves a copy. The original is never changed.
 4. Write with `IS_PENDING`, so half-written files never appear.
 5. Handle a full disk, a removed SD card, a file changed by another app, and the app being killed midway.
-6. Do not request `MANAGE_EXTERNAL_STORAGE` or `INTERNET`. The planned Firebase phase will need internet; that change happens there and nowhere else.
+6. Do not request `MANAGE_EXTERNAL_STORAGE`. `INTERNET` is only for the optional Firebase statistics and crash reports: nothing else may use it, and nothing is sent before the person agrees. See `docs/ANALYTICS.md`.
 7. Photo access can be all, partial or refused, and can change while the app is open.
 
 Changes to delete, restore, copy, move or save-a-copy need tests.

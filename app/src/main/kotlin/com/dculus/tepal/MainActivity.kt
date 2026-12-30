@@ -18,6 +18,7 @@ import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.ui.TepalTheme
 import com.dculus.tepal.core.ui.applyNightMode
 import com.dculus.tepal.core.ui.isDark
+import com.dculus.tepal.core.ui.setThemeBarIcons
 import com.dculus.tepal.feature.photos.RootViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -54,6 +55,7 @@ class MainActivity : ComponentActivity() {
                     navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
                 )
                 window.isNavigationBarContrastEnforced = false
+                window.setThemeBarIcons(dark = !dark)
             }
             TepalTheme(darkTheme = dark) {
                 TepalRoot(root, repository, changes, settings)

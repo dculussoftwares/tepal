@@ -11,6 +11,7 @@ import com.dculus.tepal.core.data.SettingsStore
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.ui.SystemBarIcons
+import com.dculus.tepal.feature.consent.ConsentGate
 import com.dculus.tepal.feature.photos.RootViewModel
 import com.dculus.tepal.feature.photos.WelcomeScreen
 import com.dculus.tepal.navigation.TepalNavigation
@@ -29,7 +30,7 @@ fun TepalRoot(
             SystemBarIcons(darkStatus = false, darkNavigation = false)
             WelcomeScreen(onAnswer = viewModel::onWelcomeAnswered)
         }
-        false -> TepalNavigation(repository, changes, settings)
+        false -> ConsentGate { TepalNavigation(repository, changes, settings) }
         null -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
     }
 }

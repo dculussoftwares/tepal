@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "535270038355",
+    "project_id": "tepal-gallery-e42e",
+    "storage_bucket": "tepal-gallery-e42e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:535270038355:android:6db5975387c2893ff6dfa6",
+        "android_client_info": {
+          "package_name": "com.dculus.tepal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAJlPjne2NjwysqY7yuYyB2hB8uNA_6fZE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

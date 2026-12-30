@@ -10,6 +10,10 @@ import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.PhotoAccess
+import com.dculus.tepal.core.stats.CountRange
+import com.dculus.tepal.core.stats.Feature
+import com.dculus.tepal.core.stats.Stats
+import com.dculus.tepal.core.stats.StatsEvent
 import com.dculus.tepal.core.ui.selection.SelectionState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -87,7 +91,10 @@ class BinViewModel(
     fun restore() {
         val items = targets()
         if (items.isEmpty()) return
-        change(items, changes::restoreRequests) { BinMessage.Restored(it) }
+        change(items, changes::restoreRequests) {
+            Stats.log(StatsEvent.FeatureUsed(Feature.Restore, CountRange.of(it)))
+            BinMessage.Restored(it)
+        }
     }
 
     /** Exactly one confirmation: ours when Android shows none, otherwise only Android's. */

@@ -33,6 +33,9 @@ import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaRepository
+import com.dculus.tepal.core.stats.Feature
+import com.dculus.tepal.core.stats.Stats
+import com.dculus.tepal.core.stats.StatsEvent
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TransferCard
 import com.dculus.tepal.core.ui.TransferRequests
@@ -81,6 +84,7 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
     val openBin = { navController.navigate(BinRoute) { launchSingleTop = true } }
 
     TransferRequests()
+    TrackScreens(navController)
     // The viewer is dark in both themes, and so must be what is around the card below it.
     val overMedia = page?.destination?.hasRoute<ViewerRoute>() == true
     Surface(color = if (overMedia) TepalColors.MediaBackground else MaterialTheme.colorScheme.background) {
@@ -132,7 +136,10 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                     settingsScreens(navController, openBin)
                     editorScreen(
                         onClose = { navController.popBackStack<EditorRoute>(inclusive = true) },
-                        onSaved = { Toast.makeText(context, R.string.editor_saved, Toast.LENGTH_SHORT).show() },
+                        onSaved = {
+                            Stats.log(StatsEvent.FeatureUsed(Feature.EditSaved))
+                            Toast.makeText(context, R.string.editor_saved, Toast.LENGTH_SHORT).show()
+                        },
                     )
                 }
             }
@@ -170,6 +177,7 @@ private fun Tabs(
     val selected = TopLevelTab.entries.firstOrNull { tab ->
         entry?.destination?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
     } ?: TopLevelTab.Photos
+    TrackScreens(navController)
 
     val selecting = hiltViewModel<SelectionViewModel>()
 

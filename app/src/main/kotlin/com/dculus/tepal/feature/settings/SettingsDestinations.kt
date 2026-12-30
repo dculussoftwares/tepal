@@ -24,7 +24,6 @@ fun NavHostController.openSettings() = navigate(SettingsRoute) { launchSingleTop
 fun NavGraphBuilder.settingsScreens(
     navController: NavHostController,
     onOpenBin: () -> Unit,
-    privacyChoices: @Composable () -> Unit = {},
 ) {
     composable<SettingsRoute> {
         Page {
@@ -32,7 +31,6 @@ fun NavGraphBuilder.settingsScreens(
                 onBack = { navController.popBackStack<SettingsRoute>(inclusive = true) },
                 onOpenBin = onOpenBin,
                 onLicences = { navController.navigate(LicencesRoute) { launchSingleTop = true } },
-                privacyChoices = privacyChoices,
             )
         }
     }

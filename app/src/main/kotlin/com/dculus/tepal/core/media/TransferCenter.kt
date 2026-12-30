@@ -2,6 +2,7 @@ package com.dculus.tepal.core.media
 
 import android.content.IntentSender
 import android.net.Uri
+import com.dculus.tepal.core.stats.Stats
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -222,6 +223,7 @@ class TransferCenter(
             cancelled = result.cancelled,
             favouritesNotKept = result.favouritesNotKept,
         )
+        report.statsEvents().forEach(Stats::log)
         _state.update { it.copy(reports = it.reports + report) }
     }
 

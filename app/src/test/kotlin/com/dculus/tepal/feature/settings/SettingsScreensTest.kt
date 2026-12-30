@@ -66,6 +66,8 @@ class SettingsScreensTest {
                     onOpenBin = { done += "bin" },
                     onManageMedia = { done += "manage" },
                     onTheme = { done += "theme $it" },
+                    onStatistics = { done += "statistics $it" },
+                    onCrashReports = { done += "crashes $it" },
                     onSource = { done += "source" },
                     onPrivacy = { done += "privacy" },
                     onLicences = { done += "licences" },
@@ -77,6 +79,16 @@ class SettingsScreensTest {
     private fun text(id: Int) = compose.activity.getString(id)
 
     private fun node(id: Int) = compose.onNode(hasText(text(id)) and (hasClickAction() or isToggleable()))
+
+    @Test
+    fun `statistics and crash reports are off and change one at a time`() {
+        show()
+
+        node(R.string.consent_statistics).performScrollTo().assertIsOff().performClick()
+        node(R.string.consent_crashes).performScrollTo().assertIsOff().performClick()
+
+        assertEquals(listOf("statistics true", "crashes true"), done)
+    }
 
     @Test
     fun `the bin row opens the bin`() {

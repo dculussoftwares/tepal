@@ -10,7 +10,7 @@ The [plan](docs/PLAN.md) lists what comes first and what may come later. Stabili
 
 - Your photos never leave your phone.
 - Today the app does not request the internet permission.
-- Later, optional analytics and crash reports through Firebase are planned. They will be off until you agree.
+- Usage statistics and crash reports are optional and off until you turn them on. [What they contain](docs/ANALYTICS.md).
 
 ## Build
 

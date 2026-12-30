@@ -10,7 +10,7 @@ import java.util.WeakHashMap
 
 private class BarIcons(val darkStatus: Boolean, val darkNavigation: Boolean)
 
-/** What each screen on show asks for, oldest first. The first entry is how the window was before. Main thread only. */
+/** What each screen on show asks for, oldest first. The first entry is the theme's. Main thread only. */
 private val asked = WeakHashMap<Window, MutableList<BarIcons>>()
 
 /**
@@ -39,6 +39,15 @@ fun SystemBarIcons(darkStatus: Boolean, darkNavigation: Boolean, key: Any? = nul
             if (all.size == 1) asked.remove(window)
         }
     }
+}
+
+/** What the app's theme needs. A screen on show that asked for something else keeps it until it leaves. */
+fun Window.setThemeBarIcons(dark: Boolean) {
+    val controller = WindowCompat.getInsetsController(this, decorView)
+    val theme = BarIcons(darkStatus = dark, darkNavigation = dark)
+    val all = asked[this]
+    all?.set(0, theme)
+    controller.show(all?.last() ?: theme)
 }
 
 private fun WindowInsetsControllerCompat.show(icons: BarIcons) {
