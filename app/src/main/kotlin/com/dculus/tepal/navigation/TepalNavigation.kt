@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -53,6 +54,9 @@ import com.dculus.tepal.feature.bin.binDestination
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.editor.editorScreen
 import com.dculus.tepal.feature.photos.photosDestination
+import com.dculus.tepal.feature.places.PlacesRoute
+import com.dculus.tepal.feature.places.PlacesViewModel
+import com.dculus.tepal.feature.places.placesScreens
 import com.dculus.tepal.feature.select.SelectionScaffold
 import com.dculus.tepal.feature.select.SelectionViewModel
 import com.dculus.tepal.feature.settings.openSettings
@@ -82,6 +86,8 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
         !page.destination.hasRoute<EditorRoute>() && transferCardShown()
     val copyMove = rememberCopyMove(navController)
     val openBin = { navController.navigate(BinRoute) { launchSingleTop = true } }
+    val places = hiltViewModel<PlacesViewModel>()
+    val placeIndex = places.index.collectAsStateWithLifecycle()
 
     TransferRequests()
     TrackScreens(navController)
@@ -108,6 +114,8 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             onOpenAlbum = navController::openAlbum,
                             onSeeAll = navController::openAllAlbums,
                             onOpenBin = openBin,
+                            onOpenPlaces = { navController.navigate(PlacesRoute) { launchSingleTop = true } },
+                            hasPlaces = { placeIndex.value.places.isNotEmpty() },
                             onAddToAlbum = { copyMove(it, null) },
                             onSettings = navController::openSettings,
                         )
@@ -118,6 +126,11 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             navController.view(album?.let(ViewerSource::Album) ?: ViewerSource.Favourites, item)
                         },
                         copyMove = copyMove,
+                        selectable = { content -> Selectable(onAddToAlbum = { copyMove(it, null) }, content) },
+                    )
+                    placesScreens(
+                        navController,
+                        onOpen = { item, place -> navController.view(ViewerSource.Place(place), item) },
                         selectable = { content -> Selectable(onAddToAlbum = { copyMove(it, null) }, content) },
                     )
                     binDestination(
@@ -132,6 +145,7 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                         onEdit = { item -> navController.navigate(EditorRoute(item.id)) { launchSingleTop = true } },
                         onAddToAlbum = { item -> copyMove(listOf(item), null) },
                         showWhatsApp = { settings.settings.value?.whatsAppInPhotos ?: false },
+                        places = places.repository,
                     )
                     settingsScreens(navController, openBin)
                     editorScreen(
@@ -169,6 +183,8 @@ private fun Tabs(
     onOpenAlbum: (AlbumKey?) -> Unit,
     onSeeAll: (AlbumFilter) -> Unit,
     onOpenBin: () -> Unit,
+    onOpenPlaces: () -> Unit,
+    hasPlaces: () -> Boolean,
     onAddToAlbum: (List<MediaItem>) -> Unit,
     onSettings: () -> Unit,
 ) {
@@ -195,7 +211,7 @@ private fun Tabs(
             modifier = Modifier.padding(padding),
         ) {
             photosDestination(selecting.selection, onOpen, onSettings)
-            albumsTab(onOpenAlbum, onSeeAll, onOpenBin, onSettings)
+            albumsTab(onOpenAlbum, onSeeAll, onOpenBin, onSettings, onOpenPlaces, hasPlaces)
         }
     }
 }

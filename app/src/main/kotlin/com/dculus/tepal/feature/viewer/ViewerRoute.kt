@@ -17,6 +17,7 @@ import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaRepository
+import com.dculus.tepal.core.places.PlaceRepository
 import kotlinx.serialization.Serializable
 
 /** What the viewer swipes through. */
@@ -30,11 +31,14 @@ sealed interface ViewerSource {
 
     @Serializable
     data class Album(val key: AlbumKey) : ViewerSource
+
+    @Serializable
+    data class Place(val id: Int) : ViewerSource
 }
 
 @Keep
 @Serializable
-enum class ViewerSourceKind { Library, Favourites, Album }
+enum class ViewerSourceKind { Library, Favourites, Album, Place }
 
 /** Flat, because type-safe navigation only takes simple values. Build it with [ViewerRoute.of]. */
 @Serializable
@@ -43,12 +47,14 @@ data class ViewerRoute(
     val kind: ViewerSourceKind,
     val volume: String = "",
     val relativePath: String = "",
+    val placeId: Int = 0,
 ) {
     val source: ViewerSource
         get() = when (kind) {
             ViewerSourceKind.Library -> ViewerSource.Library
             ViewerSourceKind.Favourites -> ViewerSource.Favourites
             ViewerSourceKind.Album -> ViewerSource.Album(AlbumKey(volume, relativePath))
+            ViewerSourceKind.Place -> ViewerSource.Place(placeId)
         }
 
     companion object {
@@ -57,6 +63,7 @@ data class ViewerRoute(
             ViewerSource.Favourites -> ViewerRoute(startId, ViewerSourceKind.Favourites)
             is ViewerSource.Album ->
                 ViewerRoute(startId, ViewerSourceKind.Album, source.key.volume, source.key.relativePath)
+            is ViewerSource.Place -> ViewerRoute(startId, ViewerSourceKind.Place, placeId = source.id)
         }
     }
 }
@@ -75,6 +82,7 @@ fun NavGraphBuilder.viewerScreen(
     onEdit: ((MediaItem) -> Unit)? = null,
     onAddToAlbum: ((MediaItem) -> Unit)? = null,
     showWhatsApp: () -> Boolean = { true },
+    places: PlaceRepository? = null,
 ) {
     composable<ViewerRoute>(
         enterTransition = { fadeIn() },
@@ -95,6 +103,7 @@ fun NavGraphBuilder.viewerScreen(
                         startId = route.startId,
                         saved = createSavedStateHandle(),
                         showWhatsApp = showWhatsApp(),
+                        places = places,
                     )
                 }
             },

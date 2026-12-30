@@ -25,6 +25,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
+import com.dculus.tepal.core.places.PlaceName
+import com.dculus.tepal.core.places.commonPlace
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -56,6 +61,7 @@ internal fun DaysGrid(
     selection: SelectionState,
     onOpen: (MediaItem) -> Unit,
     modifier: Modifier = Modifier,
+    placeNames: () -> Map<Long, PlaceName> = { emptyMap() },
 ) {
     val noDate = stringResource(R.string.photos_no_date)
     val days = timeline.days
@@ -90,7 +96,7 @@ internal fun DaysGrid(
                 // Worded only for what is on screen: a large library has thousands of days.
                 val date = { day.date?.let(labels::date) ?: noDate }
                 item(key = "day ${day.date}", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
-                    DayHeader(day, labels, selection)
+                    DayHeader(day, labels, selection, placeNames)
                 }
                 var tiles = day.items
                 if (number == index.mosaicDay) {
@@ -124,7 +130,12 @@ internal fun DaysGrid(
 }
 
 @Composable
-private fun DayHeader(day: DayGroup, labels: DateLabels, selection: SelectionState) {
+private fun DayHeader(
+    day: DayGroup,
+    labels: DateLabels,
+    selection: SelectionState,
+    placeNames: () -> Map<Long, PlaceName>,
+) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val date = day.date
     val selectDay: @Composable () -> Unit = {
@@ -157,9 +168,7 @@ private fun DayHeader(day: DayGroup, labels: DateLabels, selection: SelectionSta
                     date?.let(labels::weekday) ?: stringResource(R.string.photos_no_date),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                if (date != null) {
-                    Text(labels.monthOfDay(date), style = MaterialTheme.typography.bodySmall, color = muted)
-                }
+                if (date != null) UnderWeekday(day, labels.monthOfDay(date), placeNames)
             }
         }
         if (selection.active) {
@@ -169,6 +178,37 @@ private fun DayHeader(day: DayGroup, labels: DateLabels, selection: SelectionSta
                 pluralStringResource(R.plurals.photos_items, day.items.size, day.items.size),
                 style = MaterialTheme.typography.bodyMedium,
                 color = muted,
+            )
+        }
+    }
+}
+
+/**
+ * The month, or the day's place once it is known. The month keeps its room either way, so that a name arriving
+ * moves nothing.
+ */
+@Composable
+private fun UnderWeekday(day: DayGroup, month: String, placeNames: () -> Map<Long, PlaceName>) {
+    val place by remember(day, placeNames) {
+        derivedStateOf { commonPlace(day.items.asSequence().map { it.id }, placeNames()) }
+    }
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    // As wide as the column, not as the month: a place name is usually longer.
+    Box(Modifier.fillMaxWidth()) {
+        Text(
+            month,
+            style = MaterialTheme.typography.bodySmall,
+            color = muted,
+            modifier = if (place == null) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+        )
+        place?.let {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.matchParentSize(),
             )
         }
     }

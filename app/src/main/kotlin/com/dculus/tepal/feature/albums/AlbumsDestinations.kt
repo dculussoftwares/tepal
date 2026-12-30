@@ -65,8 +65,18 @@ fun NavGraphBuilder.albumsTab(
     onSeeAll: (AlbumFilter) -> Unit,
     onOpenBin: () -> Unit,
     onSettings: () -> Unit,
+    onOpenPlaces: () -> Unit = {},
+    hasPlaces: () -> Boolean = { false },
 ) {
-    composable<AlbumsRoute> { AlbumsScreen(onOpenAlbum, onSeeAll, onOpenBin, onSettings) }
+    composable<AlbumsRoute> {
+        AlbumsScreen(
+            onOpenAlbum,
+            onSeeAll,
+            onOpenBin,
+            onSettings,
+            onOpenPlaces = onOpenPlaces.takeIf { hasPlaces() },
+        )
+    }
 }
 
 fun NavHostController.openAlbum(key: AlbumKey?) = navigate(AlbumRoute(key?.volume, key?.relativePath))

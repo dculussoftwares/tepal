@@ -132,7 +132,13 @@ private fun ViewerContent(
         val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
         Column(Modifier.fillMaxSize().then(if (controls) Modifier.windowInsetsPadding(bars) else Modifier)) {
             if (controls) {
-                ViewerTopBar(current, onBack, onFavourite = model::toggleFavourite, onDetails = model::showDetails)
+                ViewerTopBar(
+                    current,
+                    onBack,
+                    onFavourite = model::toggleFavourite,
+                    onDetails = model::showDetails,
+                    town = current?.let { state.places[it.id] }?.place?.town,
+                )
             }
             Box(
                 Modifier

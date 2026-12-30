@@ -2,6 +2,7 @@
 <resources>
     <string name="albums_new">New album</string>
     <string name="albums_bin">Bin</string>
+    <string name="albums_places">Places</string>
     <string name="albums_mine">My albums</string>
     <string name="albums_from_apps">From apps</string>
     <string name="albums_see_all">See all</string>

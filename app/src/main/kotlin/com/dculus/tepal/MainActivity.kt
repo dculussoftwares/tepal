@@ -13,6 +13,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.core.data.SettingsStore
 import com.dculus.tepal.core.media.AppVisibility
+import com.dculus.tepal.core.media.LocationPermission
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.ui.TepalTheme
@@ -32,6 +33,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var settings: SettingsStore
 
     @Inject lateinit var visibility: AppVisibility
+
+    @Inject lateinit var location: LocationPermission
 
     private val root: RootViewModel by viewModels()
 
@@ -77,5 +80,6 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Access may have changed in Android's settings or a dialog while we were not in front.
         repository.onAccessMayHaveChanged()
+        location.refresh()
     }
 }

@@ -1,5 +1,11 @@
 package com.dculus.tepal.feature.viewer
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import com.dculus.tepal.core.places.PlaceRepository
+import com.dculus.tepal.core.places.PlaceName
+import com.dculus.tepal.core.places.PlaceIndex
+import com.dculus.tepal.core.places.PlaceGroup
+import com.dculus.tepal.core.places.Place
 import androidx.lifecycle.SavedStateHandle
 import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.FailureReason
@@ -413,5 +419,33 @@ class ViewerViewModelTest {
         changes.locationNeeded = true
 
         assertTrue(model.needsLocationAccess())
+    }
+
+    @Test
+    fun `swiping from a place shows only its photos`() {
+        repository = FakeRepository(item(1), item(2), item(3))
+        val places = object : PlaceRepository {
+            val town = PlaceName.of(Place(7, "Munnar", "Kerala", "IN", "India"), setOf("IN"))
+            override val index = MutableStateFlow(PlaceIndex())
+
+            override suspend fun nameAt(at: Coordinates) = town
+        }
+        val model = ViewerViewModel(
+            repository, changes, NoDetails, FakeLocationRemover(), ViewerSource.Place(7), startId = 3,
+            SavedStateHandle(), places = places,
+        )
+        assertFalse("waits until the place is known", model.state.value.loaded)
+
+        val items = listOf(item(1), item(3))
+        places.index.value = PlaceIndex(
+            names = items.associate { it.id to places.town },
+            places = listOf(PlaceGroup(places.town, items)),
+            ready = true,
+        )
+
+        assertEquals(listOf(1L, 3L), model.ids)
+        assertEquals(3, model.shown)
+        assertEquals("Munnar", model.state.value.places.getValue(3).place.town)
+        assertFalse(model.state.value.closed)
     }
 }
