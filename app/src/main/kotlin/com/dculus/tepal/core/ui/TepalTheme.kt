@@ -1,6 +1,7 @@
 package com.dculus.tepal.core.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -298,4 +299,33 @@ object TepalViewerSizes {
 
     /** Below this height there is no room for the film strip, as in landscape. */
     val CompactHeight = 560.dp
+}
+
+object TepalEditorSizes {
+    val TopBarPadding = PaddingValues(start = 4.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)
+    val TopBarGap = 4.dp
+    val PreviewPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 14.dp)
+    val CropInset = 9.dp
+    val HandleReach = 28.dp
+    val FrameStroke = 3.dp
+    val PanelPadding = PaddingValues(start = 20.dp, top = 10.dp, end = 20.dp, bottom = 8.dp)
+    val PanelHeaderHeight = 52.dp
+    val SidePanelWidth = 340.dp
+    val ChipsTop = 14.dp
+    val ChipGap = 6.dp
+    val ChipPadding = 8.dp
+    val ChipText = 13.sp
+
+    /** Both tools take the same room, so the photo does not jump when switching between them. */
+    val PanelContentHeight = 200.dp
+    val SliderThumb = 16.dp
+    val SliderTrack = 8.dp
+    val TabsSide = 8.dp
+    val SheetGap = 12.dp
+    val SheetButtonGap = 10.dp
+
+    const val PANEL_HEIGHT_SHARE = 0.55f
+    const val STACK_TITLE_AT_FONT_SCALE = 1.5f
+    const val SAVING_ALPHA = 0.8f
+    const val DISABLED_ALPHA = 0.45f
 }

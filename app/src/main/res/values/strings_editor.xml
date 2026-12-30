@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="editor_title">Edit photo</string>
+    <string name="editor_back">Back</string>
+    <string name="editor_undo">Undo last change</string>
+    <string name="editor_save">Save a copy</string>
+    <string name="editor_loading">Opening photo</string>
+    <string name="editor_preview">Preview of the edited photo</string>
+    <string name="editor_preview_crop">Photo with crop frame. Drag the frame, or use the shape buttons.</string>
+
+    <string name="editor_crop">Crop</string>
+    <string name="editor_adjust">Adjust</string>
+    <string name="editor_rotate">Rotate</string>
+    <string name="editor_reset">Reset</string>
+    <string name="editor_reset_named">Reset %1$s</string>
+    <string name="editor_shape">Shape: %1$s</string>
+    <string name="editor_shape_original">Original</string>
+    <string name="editor_shape_free">Free</string>
+    <string name="editor_shape_ratio">%1$d:%2$d</string>
+
+    <string name="editor_brightness">Brightness</string>
+    <string name="editor_contrast">Contrast</string>
+    <string name="editor_warmth">Warmth</string>
+    <string name="editor_colour">Colour</string>
+
+    <string name="editor_leave_title">Leave without saving?</string>
+    <string name="editor_leave_body">Your changes to this photo will be lost. The original stays as it was.</string>
+    <string name="editor_keep">Keep editing</string>
+    <string name="editor_discard">Discard</string>
+
+    <string name="editor_notice_title">Before you save</string>
+    <string name="editor_notice_smaller">This photo is very large for this phone. The copy will be saved smaller, at %1$d × %2$d. The original stays as it is.</string>
+    <string name="editor_notice_location">Tepal isn\'t allowed to read where photos were taken, so the copy won\'t include a location. The original keeps it.</string>
+    <string name="editor_cancel">Cancel</string>
+    <string name="editor_ok">OK</string>
+
+    <string name="editor_saved">Copy saved. The original stays as it is.</string>
+    <string name="editor_saving">Saving a copy…</string>
+    <string name="editor_error_title">Couldn\'t save the copy</string>
+    <string name="editor_error_space">There isn\'t enough free space. Free some up and try again.</string>
+    <string name="editor_error_memory">There isn\'t enough memory right now. Close other apps and try again.</string>
+    <string name="editor_error_gone">The original photo is no longer there.</string>
+    <string name="editor_error_unreadable">The photo couldn\'t be read.</string>
+    <string name="editor_error_other">Something went wrong. Your original is unchanged.</string>
+
+    <string name="editor_problem_video">Videos can\'t be edited.</string>
+    <string name="editor_problem_gone">This photo is no longer there.</string>
+    <string name="editor_problem_unsupported">This kind of picture can\'t be edited.</string>
+    <string name="editor_problem_unreadable">This photo couldn\'t be opened.</string>
+    <string name="editor_problem_library">Your photos couldn\'t be read.</string>
+    <string name="editor_retry">Try again</string>
+    <string name="editor_go_back">Go back</string>
+</resources>

@@ -34,12 +34,11 @@ In use:
 | Pull request checks | `dculussoftwares/lumen` | MIT | `.github/workflows/ci.yml` | Our own project |
 | Release workflow | `dculussoftwares/lumen` | MIT | `.github/workflows/release.yml` | Our own project |
 
-Planned for version 1:
+Looked at and not used:
 
-| What | From | Licence | Phase | Note |
-|---|---|---|---|---|
-| Crop tool | ReFra 5.2.2, `libs/cropper` | Apache 2.0 | 7 | Also credit [Compose-Cropper](https://github.com/SmartToolFactory/Compose-Cropper), **MIT**: ReFra's copy has no notice in its folder |
-| Crop gestures | ReFra 5.2.2, `libs/gesture` | Apache 2.0 | 7 | From [Compose-Extended-Gestures](https://github.com/SmartToolFactory/Compose-Extended-Gestures), Apache 2.0 |
+| What | Why |
+|---|---|
+| ReFra 5.2.2 `libs/cropper` and `libs/gesture` (commit `43facd9`) | About 6,500 lines for a frame that keeps its position in screen pixels (so it cannot be saved), crops the on-screen bitmap and has no accessibility support. The editor has its own crop frame instead; no code was copied |
 
 Normal Gradle libraries are listed automatically by AboutLibraries.
 
