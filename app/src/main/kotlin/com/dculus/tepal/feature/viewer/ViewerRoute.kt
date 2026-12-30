@@ -1,0 +1,102 @@
+package com.dculus.tepal.feature.viewer
+
+import androidx.annotation.Keep
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import com.dculus.tepal.core.media.AlbumKey
+import com.dculus.tepal.core.media.MediaChanges
+import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.media.MediaRepository
+import kotlinx.serialization.Serializable
+
+/** What the viewer swipes through. */
+@Serializable
+sealed interface ViewerSource {
+    @Serializable
+    data object Library : ViewerSource
+
+    @Serializable
+    data object Favourites : ViewerSource
+
+    @Serializable
+    data class Album(val key: AlbumKey) : ViewerSource
+}
+
+@Keep
+@Serializable
+enum class ViewerSourceKind { Library, Favourites, Album }
+
+/** Flat, because type-safe navigation only takes simple values. Build it with [ViewerRoute.of]. */
+@Serializable
+data class ViewerRoute(
+    val startId: Long,
+    val kind: ViewerSourceKind,
+    val volume: String = "",
+    val relativePath: String = "",
+) {
+    val source: ViewerSource
+        get() = when (kind) {
+            ViewerSourceKind.Library -> ViewerSource.Library
+            ViewerSourceKind.Favourites -> ViewerSource.Favourites
+            ViewerSourceKind.Album -> ViewerSource.Album(AlbumKey(volume, relativePath))
+        }
+
+    companion object {
+        fun of(source: ViewerSource, startId: Long) = when (source) {
+            ViewerSource.Library -> ViewerRoute(startId, ViewerSourceKind.Library)
+            ViewerSource.Favourites -> ViewerRoute(startId, ViewerSourceKind.Favourites)
+            is ViewerSource.Album ->
+                ViewerRoute(startId, ViewerSourceKind.Album, source.key.volume, source.key.relativePath)
+        }
+    }
+}
+
+private const val CLOSE_SCALE = 0.9f
+
+/**
+ * The full screen viewer. It draws edge to edge, so the app must not put its bottom bar or padding around it.
+ *
+ * A null [onEdit] or [onAddToAlbum] leaves that action out altogether.
+ */
+fun NavGraphBuilder.viewerScreen(
+    repository: MediaRepository,
+    changes: MediaChanges,
+    onBack: () -> Unit,
+    onEdit: ((MediaItem) -> Unit)? = null,
+    onAddToAlbum: ((MediaItem) -> Unit)? = null,
+) {
+    composable<ViewerRoute>(
+        enterTransition = { fadeIn() },
+        // Predictive back drags this one, so the screen behind shows while the finger is down.
+        popExitTransition = { fadeOut() + scaleOut(targetScale = CLOSE_SCALE) },
+    ) { entry ->
+        val route = remember(entry) { entry.toRoute<ViewerRoute>() }
+        val context = LocalContext.current.applicationContext
+        val model = viewModel<ViewerViewModel>(
+            factory = viewModelFactory {
+                initializer {
+                    ViewerViewModel(
+                        repository = repository,
+                        changes = changes,
+                        details = AndroidDetailsReader(context),
+                        location = AndroidLocationRemover(context),
+                        source = route.source,
+                        startId = route.startId,
+                        saved = createSavedStateHandle(),
+                    )
+                }
+            },
+        )
+        ViewerScreen(model, onBack, onEdit, onAddToAlbum)
+    }
+}

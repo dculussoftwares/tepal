@@ -1,0 +1,173 @@
+package com.dculus.tepal.feature.viewer
+
+import android.text.format.Formatter
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.dculus.tepal.R
+import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.ui.PillButton
+import com.dculus.tepal.core.ui.TepalColors
+import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.TepalViewerColors
+import com.dculus.tepal.core.ui.TepalViewerSizes
+
+@Composable
+fun ViewerTopBar(
+    item: MediaItem?,
+    onBack: () -> Unit,
+    onFavourite: () -> Unit,
+    onDetails: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = TepalViewerSizes.TopBarStart, end = TepalViewerSizes.TopBarEnd, top = TepalViewerSizes.TopBarTop),
+    ) {
+        TopIconButton(R.drawable.ic_viewer_back, stringResource(R.string.viewer_back), onBack)
+        Column(Modifier.weight(1f)) {
+            if (item != null) Title(item)
+        }
+        if (item != null) {
+            TopIconButton(
+                icon = if (item.isFavourite) R.drawable.ic_viewer_star_filled else R.drawable.ic_viewer_star,
+                label = stringResource(
+                    if (item.isFavourite) R.string.viewer_remove_favourite else R.string.viewer_add_favourite,
+                ),
+                onClick = onFavourite,
+                tint = if (item.isFavourite) TepalViewerColors.FavouriteOn else TepalColors.OnDark,
+            )
+            TopIconButton(
+                icon = R.drawable.ic_viewer_info,
+                label = stringResource(
+                    if (item.isVideo) R.string.viewer_video_details else R.string.viewer_photo_details,
+                ),
+                onClick = onDetails,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Title(item: MediaItem) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    Text(
+        text = dayTitle(item.takenAtMillis, locale),
+        style = MaterialTheme.typography.titleSmall.copy(
+            fontSize = TepalViewerSizes.TitleText,
+            lineHeight = TepalViewerSizes.TitleLineHeight,
+        ),
+        modifier = Modifier.semantics { heading() },
+    )
+    val time = timeOfDay(context, item.takenAtMillis)
+    Text(
+        text = if (item.isVideo) "$time, ${Formatter.formatShortFileSize(context, item.sizeBytes)}" else time,
+        style = MaterialTheme.typography.bodySmall.copy(
+            fontSize = TepalViewerSizes.SubtitleText,
+            lineHeight = TepalViewerSizes.SubtitleLineHeight,
+        ),
+        color = TepalColors.MutedTextOnDark,
+    )
+}
+
+@Composable
+private fun TopIconButton(
+    @DrawableRes icon: Int,
+    label: String,
+    onClick: () -> Unit,
+    tint: Color = TepalColors.OnDark,
+) {
+    IconButton(onClick = onClick, modifier = Modifier.size(TepalSizes.MinTouchTarget)) {
+        Icon(painterResource(icon), contentDescription = label, tint = tint, modifier = Modifier.size(TepalViewerSizes.TopIcon))
+    }
+}
+
+/** Edit appears only for photos, and only when the app can open an editor. */
+@Composable
+fun ViewerBottomBar(
+    isVideo: Boolean,
+    onEdit: (() -> Unit)?,
+    onShare: () -> Unit,
+    onDelete: () -> Unit,
+    onMore: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Wraps when large text needs more than one line.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(TepalViewerSizes.ButtonGap),
+        verticalArrangement = Arrangement.spacedBy(TepalViewerSizes.ButtonGap),
+        itemVerticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = TepalViewerSizes.BottomBarMargin)
+            .padding(bottom = TepalViewerSizes.BottomBarBottom),
+    ) {
+        if (!isVideo && onEdit != null) {
+            PillButton(
+                text = stringResource(R.string.viewer_edit),
+                icon = R.drawable.ic_viewer_edit,
+                onClick = onEdit,
+                container = TepalColors.Background,
+                content = TepalColors.Ink,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        PillButton(
+            text = stringResource(R.string.viewer_share),
+            icon = R.drawable.ic_viewer_share,
+            onClick = onShare,
+            content = TepalColors.OnDark,
+            border = outline(),
+            modifier = Modifier.weight(1f),
+        )
+        CircleButton(R.drawable.ic_viewer_delete, stringResource(R.string.viewer_delete), onDelete)
+        CircleButton(R.drawable.ic_viewer_more, stringResource(R.string.viewer_more), onMore)
+    }
+}
+
+fun outline() = BorderStroke(TepalViewerSizes.ButtonStroke, TepalColors.MutedTextOnDark)
+
+@Composable
+private fun CircleButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(TepalSizes.MinTouchTarget)) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(TepalSizes.ButtonHeight)
+                .border(outline(), CircleShape),
+        ) {
+            Icon(
+                painterResource(icon),
+                contentDescription = label,
+                tint = TepalColors.OnDark,
+                modifier = Modifier.size(TepalViewerSizes.CircleIcon),
+            )
+        }
+    }
+}

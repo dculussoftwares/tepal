@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="viewer_back">Back</string>
+    <string name="viewer_add_favourite">Add to favourites</string>
+    <string name="viewer_remove_favourite">Remove from favourites</string>
+    <string name="viewer_photo_details">Photo details</string>
+    <string name="viewer_video_details">Video details</string>
+    <string name="viewer_edit">Edit</string>
+    <string name="viewer_share">Share</string>
+    <string name="viewer_delete">Delete</string>
+    <string name="viewer_more">More actions</string>
+
+    <string name="viewer_photo_description">Photo, %1$s</string>
+    <string name="viewer_video_description">Video, %1$s</string>
+    <string name="viewer_thumbnail_position">%1$d of %2$d</string>
+    <string name="viewer_cannot_open">Tepal can’t open this file. It may be damaged.</string>
+    <string name="viewer_cannot_play">This video can’t be played on this phone.</string>
+    <string name="viewer_library_failed">Tepal couldn’t read your photos.</string>
+    <string name="viewer_try_again">Try again</string>
+
+    <string name="viewer_play">Play</string>
+    <string name="viewer_pause">Pause</string>
+    <string name="viewer_position">Position</string>
+    <string name="viewer_time_of">%1$s of %2$s</string>
+    <string name="viewer_sound">Sound</string>
+    <string name="viewer_muted">Muted</string>
+    <string name="viewer_speed">%1$s×</string>
+    <string name="viewer_speed_description">Playback speed %1$s×</string>
+
+    <string name="viewer_bin_title_photo">Move this photo to the bin?</string>
+    <string name="viewer_bin_title_video">Move this video to the bin?</string>
+    <string name="viewer_bin_message">You can restore it for 30 days. It still uses %1$s until the bin is emptied.</string>
+    <string name="viewer_bin_confirm">Move to bin</string>
+    <string name="viewer_cancel">Cancel</string>
+    <string name="viewer_binned">In the bin for 30 days</string>
+    <string name="viewer_undo">Undo</string>
+
+    <string name="viewer_details_location">Location</string>
+    <string name="viewer_coordinates">%1$s° %2$s, %3$s° %4$s</string>
+    <string name="viewer_north">N</string>
+    <string name="viewer_south">S</string>
+    <string name="viewer_east">E</string>
+    <string name="viewer_west">W</string>
+    <string name="viewer_camera">Camera</string>
+    <string name="viewer_flash_fired">Flash on</string>
+    <string name="viewer_no_flash">No flash</string>
+    <string name="viewer_focal_length">%1$s mm</string>
+    <string name="viewer_aperture">f/%1$s</string>
+    <string name="viewer_exposure_fraction">1/%1$s s</string>
+    <string name="viewer_exposure_seconds">%1$s s</string>
+    <string name="viewer_iso">ISO %1$s</string>
+    <string name="viewer_ev">EV %1$s</string>
+    <string name="viewer_histogram">Brightness histogram</string>
+    <string name="viewer_internal_storage">Internal storage</string>
+    <string name="viewer_sd_card">SD card</string>
+    <string name="viewer_megapixels">%1$s MP</string>
+    <string name="viewer_dimensions">%1$d × %2$d</string>
+    <string name="viewer_remove_location">Remove location</string>
+    <string name="viewer_remove_location_note">Saves a copy without the location. This photo stays as it is.</string>
+    <string name="viewer_saving">Saving a copy…</string>
+    <string name="viewer_copy_saved">Saved a copy without the location</string>
+
+    <string name="viewer_what_next">What next?</string>
+    <string name="viewer_album">Album</string>
+    <string name="viewer_print">Print</string>
+    <string name="viewer_use_as">Use as</string>
+    <string name="viewer_use_as_hint">Wallpaper, contact photo and more</string>
+    <string name="viewer_rename">Rename</string>
+    <string name="viewer_close">Close</string>
+
+    <string name="viewer_name_label">Name</string>
+    <string name="viewer_name_empty">Type a name.</string>
+    <string name="viewer_name_bad_character">A name can’t use / \\ : * ? \" &lt; &gt; |</string>
+    <string name="viewer_name_hidden">A name can’t start with a dot.</string>
+    <string name="viewer_name_too_long">This name is too long.</string>
+    <string name="viewer_name_taken">Another file in this folder has this name.</string>
+    <string name="viewer_rename_failed">Couldn’t rename this file.</string>
+
+    <string name="viewer_error_no_space">Not enough space on your phone.</string>
+    <string name="viewer_error_storage_removed">The SD card was removed.</string>
+    <string name="viewer_error_missing">This file is no longer there.</string>
+    <string name="viewer_error_save">Couldn’t save the copy.</string>
+    <string name="viewer_no_app">No app on this phone can do that.</string>
+    <string name="viewer_failed">That didn’t work. Please try again.</string>
+</resources>
