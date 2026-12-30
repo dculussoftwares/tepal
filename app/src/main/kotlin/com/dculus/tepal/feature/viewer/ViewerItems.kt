@@ -1,13 +1,19 @@
 package com.dculus.tepal.feature.viewer
 
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.media.withoutWhatsApp
 
 /**
  * The items [source] covers, in the library's order. [keepId] stays in the favourites even after being unstarred, so
  * the photo doesn't jump away under the finger.
  */
-fun List<MediaItem>.forSource(source: ViewerSource, keepId: Long?): List<MediaItem> = when (source) {
-    ViewerSource.Library -> this
+fun List<MediaItem>.forSource(
+    source: ViewerSource,
+    keepId: Long?,
+    showWhatsApp: Boolean = true,
+): List<MediaItem> = when (source) {
+    // The library is what Photos shows, so it follows the same choice.
+    ViewerSource.Library -> if (showWhatsApp) this else withoutWhatsApp(keepId)
     ViewerSource.Favourites -> filter { it.isFavourite || it.id == keepId }
     is ViewerSource.Album -> filter { it.album == source.key }
 }

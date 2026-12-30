@@ -114,6 +114,7 @@ private fun ViewerContent(
     val current = state.current
     val controls = state.controlsVisible || current == null
     val playback = rememberVideoPlayback(current, model)
+    val location = rememberLocationAccess(model::needsLocationAccess)
     val items = state.items
     val pager = if (items.isEmpty()) {
         null
@@ -145,7 +146,9 @@ private fun ViewerContent(
                     ),
             ) {
                 if (pager != null) {
-                    MediaPager(items, pager, controls, playback, model::toggleControls, Modifier.fillMaxSize())
+                    MediaPager(
+                        items, pager, controls, playback, location, model::toggleControls, Modifier.fillMaxSize(),
+                    )
                 } else if (state.failed) {
                     LibraryFailed(model)
                 }

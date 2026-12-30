@@ -1,0 +1,58 @@
+package com.dculus.tepal.feature.settings
+
+import android.content.Context
+import androidx.annotation.RawRes
+import com.dculus.tepal.R
+import com.mikepenz.aboutlibraries.Libs
+
+/**
+ * One thing Tepal includes. [licenceText] is null when no text for its licence is bundled.
+ */
+internal data class Licence(
+    val id: String,
+    val name: String,
+    val detail: String,
+    @param:RawRes val licenceText: Int?,
+)
+
+/** What docs/REUSE.md lists as borrowed, then every library in the build. Reads files; call off the main thread. */
+internal fun Context.readLicences(): List<Licence> {
+    val borrowed = listOf(
+        Licence(
+            "font",
+            getString(R.string.licences_font),
+            getString(R.string.licences_font_note),
+            R.raw.licence_ofl_jakarta,
+        ),
+        Licence(
+            "lumen",
+            getString(R.string.licences_workflows),
+            getString(R.string.licences_workflows_note),
+            R.raw.licence_mit_lumen,
+        ),
+    )
+    val json = resources.openRawResource(R.raw.aboutlibraries).bufferedReader().use { it.readText() }
+    return borrowed + librariesIn(json)
+}
+
+internal fun librariesIn(json: String): List<Licence> =
+    Libs.Builder().withJson(json).build().libraries
+        .map { library ->
+            val licences = library.licenses
+            Licence(
+                id = library.uniqueId,
+                name = library.name,
+                detail = listOfNotNull(
+                    library.artifactVersion,
+                    licences.joinToString { it.name }.ifEmpty { null },
+                ).joinToString(" · "),
+                licenceText = licences.firstNotNullOfOrNull { licenceTexts[it.spdxId] },
+            )
+        }
+        // Several artifacts share a name, such as "Activity".
+        .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, Licence::name).thenBy(Licence::id))
+
+private val licenceTexts = mapOf(
+    "Apache-2.0" to R.raw.licence_apache_2_0,
+    "BSD-3-Clause" to R.raw.licence_bsd_3_protobuf,
+)

@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +49,8 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.ui.PillButton
+import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
@@ -70,9 +74,11 @@ fun PhotoPage(
     settled: Boolean,
     rounded: Boolean,
     description: String,
+    location: LocationAccess,
     onTap: () -> Unit,
 ) {
-    var failed by remember(item.uri, item.modifiedAtSeconds) { mutableStateOf(false) }
+    // Permission changes what the file contains, so it is tried afresh.
+    var failed by remember(item.uri, item.modifiedAtSeconds, location.needed) { mutableStateOf(false) }
     val zoomable = rememberZoomableState()
     // A page that is swiped away must not come back still zoomed.
     if (!settled) LaunchedEffect(Unit) { zoomable.resetZoom(SnapSpec()) }
@@ -80,7 +86,7 @@ fun PhotoPage(
     val radius = if (rounded) TepalRadii.LargePhoto else 0.dp
     val animated = rememberAnimation(item)
     when {
-        failed -> UnreadableFile(stringResource(R.string.viewer_cannot_open), onTap)
+        failed -> UnreadablePhoto(location, onTap)
         animated != null -> AnimatedPhoto(animated, settled, radius, description, onTap)
         else -> {
             val context = LocalContext.current
@@ -150,14 +156,32 @@ fun Placeholder(item: MediaItem, radius: Dp) {
 fun Modifier.fitted(item: MediaItem): Modifier =
     if (item.width > 0 && item.height > 0) aspectRatio(item.width.toFloat() / item.height) else fillMaxSize()
 
+/** A photo that would not decode, told apart from one Android damaged by hiding its location. */
 @Composable
-fun UnreadableFile(message: String, onTap: () -> Unit) {
+internal fun UnreadablePhoto(location: LocationAccess, onTap: () -> Unit) {
+    if (location.needed) {
+        UnreadableFile(stringResource(R.string.viewer_needs_location), onTap) {
+            PillButton(
+                stringResource(R.string.viewer_allow_location),
+                location.ask,
+                colors = PillButtonColors.of(TepalColors.Ink, container = TepalColors.Background),
+            )
+        }
+    } else {
+        UnreadableFile(stringResource(R.string.viewer_cannot_open), onTap)
+    }
+}
+
+@Composable
+fun UnreadableFile(message: String, onTap: () -> Unit, action: @Composable () -> Unit = {}) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(TepalViewerSizes.RowGap, Alignment.CenterVertically),
         modifier = Modifier
             .fillMaxSize()
             .clickable(onClick = onTap)
+            // At large text in landscape the message and button are taller than the page.
+            .verticalScroll(rememberScrollState())
             .padding(TepalViewerSizes.SheetPadding),
     ) {
         Icon(
@@ -172,6 +196,7 @@ fun UnreadableFile(message: String, onTap: () -> Unit) {
             color = TepalColors.MutedTextOnDark,
             textAlign = TextAlign.Center,
         )
+        action()
     }
 }
 

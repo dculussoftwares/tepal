@@ -1,0 +1,171 @@
+package com.dculus.tepal.feature.settings
+
+import android.app.Application
+import android.content.ComponentName
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
+import com.dculus.tepal.R
+import com.dculus.tepal.core.data.Settings
+import com.dculus.tepal.core.data.ThemeChoice
+import com.dculus.tepal.core.media.PhotoAccess
+import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.TepalTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w400dp-h900dp")
+class SettingsScreensTest {
+    // A bare activity to draw into; the app's manifest does not declare one.
+    @get:Rule(order = 0)
+    val activity = object : ExternalResource() {
+        override fun before() {
+            val app = ApplicationProvider.getApplicationContext<Application>()
+            shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
+        }
+    }
+
+    @get:Rule(order = 1)
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val done = mutableListOf<String>()
+
+    private fun show(
+        access: PhotoAccess = PhotoAccess.All,
+        settings: Settings = Settings(),
+        managesMedia: Boolean? = false,
+    ) = compose.setContent {
+        TepalTheme {
+            SettingsContent(
+                SettingsUi(settings, access, managesMedia, "1.2.3"),
+                SettingsActions(
+                    onBack = { done += "back" },
+                    onChangeAccess = { done += "access" },
+                    onWhatsApp = { done += "whatsapp $it" },
+                    onOpenBin = { done += "bin" },
+                    onManageMedia = { done += "manage" },
+                    onTheme = { done += "theme $it" },
+                    onSource = { done += "source" },
+                    onPrivacy = { done += "privacy" },
+                    onLicences = { done += "licences" },
+                ),
+            )
+        }
+    }
+
+    private fun text(id: Int) = compose.activity.getString(id)
+
+    private fun node(id: Int) = compose.onNode(hasText(text(id)) and (hasClickAction() or isToggleable()))
+
+    @Test
+    fun `the bin row opens the bin`() {
+        show()
+
+        node(R.string.settings_bin).performClick()
+
+        assertEquals(listOf("bin"), done)
+    }
+
+    @Test
+    fun `access is named and can be changed`() {
+        show(access = PhotoAccess.Partial)
+
+        compose.onNode(hasText(text(R.string.settings_access_some))).assertExists()
+        node(R.string.settings_access).performClick()
+
+        assertEquals(listOf("access"), done)
+    }
+
+    @Test
+    fun `each switch row is one switch that says whether it is on`() {
+        show(settings = Settings(whatsAppInPhotos = true), managesMedia = false)
+
+        node(R.string.settings_whatsapp).assertIsOn().assertHeightIsAtLeast(TepalSizes.MinTouchTarget)
+        node(R.string.settings_manage_media).assertIsOff()
+        node(R.string.settings_whatsapp).performClick()
+        // Only Android can change this one: the tap opens its screen and the switch stays as Android says.
+        node(R.string.settings_manage_media).performClick()
+
+        assertEquals(listOf("whatsapp false", "manage"), done)
+        compose.onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch) and
+                hasText(text(R.string.settings_whatsapp)),
+        ).assertExists()
+    }
+
+    @Test
+    fun `Android 11 has no media management row`() {
+        show(managesMedia = null)
+
+        compose.onNode(hasText(text(R.string.settings_manage_media))).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a theme is picked from three choices`() {
+        show(settings = Settings(theme = ThemeChoice.Light))
+
+        node(R.string.settings_theme).performClick()
+        compose.onNode(hasText(text(R.string.settings_theme_light)) and hasClickAction() and isToggleable().not()
+            and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).assertIsSelected()
+        compose.onNode(hasText(text(R.string.settings_theme_dark)) and hasClickAction()).performClick()
+
+        assertEquals(listOf("theme Dark"), done)
+    }
+
+    @Test
+    fun `about shows the version and opens the source and licences`() {
+        show()
+
+        compose.onNode(hasText("1.2.3")).assertExists()
+        node(R.string.settings_source).performScrollTo().performClick()
+        node(R.string.settings_privacy).performScrollTo().performClick()
+        node(R.string.settings_licences).performScrollTo().performClick()
+
+        assertEquals(listOf("source", "privacy", "licences"), done)
+    }
+
+    @Test
+    fun `the title and sections are headings`() {
+        show()
+
+        listOf(R.string.settings_title, R.string.settings_app, R.string.settings_about).forEach {
+            compose.onNode(isHeading() and hasText(text(it))).assertExists()
+        }
+    }
+
+    @Test
+    fun `the licence list holds what was borrowed and what the build uses, and shows a licence's text`() {
+        val licences = compose.activity.readLicences()
+
+        assertEquals(listOf("font", "lumen"), licences.take(2).map { it.id })
+        assertTrue(licences.any { it.id == "io.coil-kt.coil3:coil-compose" && "Apache" in it.detail })
+        assertTrue("every entry has a licence text", licences.all { it.licenceText != null })
+
+        compose.setContent { TepalTheme { LicencesContent(Result.success(licences), onBack = {}) } }
+        compose.onNode(hasText(text(R.string.licences_font))).performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText("SIL OPEN FONT LICENSE", substring = true)).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+}

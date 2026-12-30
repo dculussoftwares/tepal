@@ -40,7 +40,9 @@ import com.dculus.tepal.R
 import com.dculus.tepal.core.media.PhotoPermissions
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
+import com.dculus.tepal.core.ui.rememberAccessRequest
 import com.dculus.tepal.core.ui.TepalColors
+import com.dculus.tepal.core.ui.heroColor
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
 
@@ -57,7 +59,7 @@ fun WelcomeScreen(onAnswer: () -> Unit, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun WelcomeContent(canChooseSome: Boolean, onAsk: () -> Unit, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier.fillMaxSize().background(TepalColors.HeroGreen).safeDrawingPadding()) {
+    BoxWithConstraints(modifier.fillMaxSize().background(heroColor()).safeDrawingPadding()) {
         val height = maxHeight
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

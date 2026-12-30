@@ -75,6 +75,8 @@ private fun sender(): IntentSender =
         .intentSender
 
 class FakeChanges(var skipsConfirmation: Boolean = false) : MediaChanges {
+    var locationNeeded = false
+
     /** Every request made, as "operation id". */
     val asked = mutableListOf<String>()
     var renameResult: RenameResult = RenameResult.Renamed
@@ -90,7 +92,7 @@ class FakeChanges(var skipsConfirmation: Boolean = false) : MediaChanges {
     override fun skipsSystemConfirmation() = skipsConfirmation
 
     override fun canKeepLocation() = true
-    override fun needsLocationAccess(isMove: Boolean) = false
+    override fun needsLocationAccess(isMove: Boolean) = locationNeeded
 
     override suspend fun binRequests(items: Collection<Uri>) = request("bin", items)
 

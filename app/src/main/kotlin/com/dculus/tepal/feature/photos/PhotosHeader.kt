@@ -13,18 +13,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.ScreenTitle
+import com.dculus.tepal.core.ui.SettingsButton
 import com.dculus.tepal.core.ui.Swap
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.selection.SelectButton
 import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.core.ui.selection.SelectionTopBar
 
-/** The title with its select button, or what is selected. Both take the same room. */
+/** The title with its buttons, or what is selected. Both take the same room. */
 @Composable
-internal fun PhotosHeader(timeline: Timeline, selection: SelectionState) {
+internal fun PhotosHeader(timeline: Timeline, selection: SelectionState, onSettings: () -> Unit) {
     Swap(
         showSecond = selection.active,
-        first = { ScreenTitle(stringResource(R.string.tab_photos)) { SelectButton(selection::start) } },
+        first = {
+            ScreenTitle(stringResource(R.string.tab_photos)) {
+                SelectButton(selection::start)
+                SettingsButton(onSettings)
+            }
+        },
         second = { SelectionTopBar(timeline.items, selection) },
     )
 }

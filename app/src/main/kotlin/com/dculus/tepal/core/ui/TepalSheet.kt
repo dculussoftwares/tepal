@@ -1,7 +1,6 @@
 package com.dculus.tepal.core.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -17,6 +16,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -39,21 +39,20 @@ fun TepalSheet(
         contentColor = MaterialTheme.colorScheme.onSurface,
         scrimColor = scrim,
         properties = ModalBottomSheetProperties(
-            isAppearanceLightStatusBars = !overMedia && !isSystemInDarkTheme(),
+            isAppearanceLightStatusBars = !overMedia && MaterialTheme.colorScheme.background.luminance() > 0.5f,
             isAppearanceLightNavigationBars = MaterialTheme.colorScheme.surfaceContainer.luminance() > 0.5f,
         ),
-        dragHandle = {
-            Box(
-                Modifier
-                    .padding(
-                        top = TepalViewerSizes.SheetHandleTop,
-                        bottom = TepalViewerSizes.SheetHandleBottom,
-                    )
-                    .size(TepalViewerSizes.SheetHandleWidth, TepalViewerSizes.SheetHandleHeight)
-                    .background(MaterialTheme.colorScheme.outlineVariant, CircleShape),
-            )
-        },
+        // Material wraps a drag handle in an unnamed button smaller than a touch target. The handle here is only
+        // drawn; swiping down, tapping outside and Back close the sheet.
+        dragHandle = null,
     ) {
+        Box(
+            Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(top = TepalViewerSizes.SheetHandleTop, bottom = TepalViewerSizes.SheetHandleBottom)
+                .size(TepalViewerSizes.SheetHandleWidth, TepalViewerSizes.SheetHandleHeight)
+                .background(MaterialTheme.colorScheme.outlineVariant, CircleShape),
+        )
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())

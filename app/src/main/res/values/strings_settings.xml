@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+
+    <string name="settings_access">Photo access</string>
+    <string name="settings_access_all">All photos</string>
+    <string name="settings_access_some">Some photos</string>
+    <string name="settings_access_none">No access</string>
+    <string name="settings_change">Change</string>
+
+    <string name="settings_whatsapp">Show WhatsApp in Photos</string>
+    <string name="settings_whatsapp_hint">Off keeps it in its album only</string>
+
+    <string name="settings_bin">Bin</string>
+    <string name="settings_bin_hint">Keeps items for 30 days</string>
+    <string name="settings_open">Open</string>
+
+    <string name="settings_manage_media">Bin without asking each time</string>
+    <string name="settings_manage_media_hint">Stops Android\'s question before each delete. Opens an Android screen.</string>
+    <string name="settings_no_screen">This phone has no screen for that.</string>
+
+    <string name="settings_app">App</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">Phone\'s setting</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_privacy">Privacy policy</string>
+    <string name="settings_privacy_hint">What Tepal does with your information</string>
+    <string name="settings_source">Source code</string>
+    <string name="settings_source_hint">github.com/dculussoftwares/tepal</string>
+    <string name="settings_no_browser">No app here can open the link.</string>
+    <string name="settings_licence">Licence</string>
+    <string name="settings_licence_value">Apache 2.0</string>
+    <string name="settings_licences">Open source licences</string>
+    <string name="settings_licences_hint">What Tepal is built with</string>
+    <string name="settings_see">See</string>
+
+    <string name="licences_title">Licences</string>
+    <string name="licences_failed">The list could not be read.</string>
+    <string name="licences_no_text">The licence text is not included for this one.</string>
+    <string name="licences_show">Show licence</string>
+    <string name="licences_hide">Hide licence</string>
+
+    <!-- Names of things, the same in every language. -->
+    <string name="licences_font" translatable="false">Plus Jakarta Sans</string>
+    <string name="licences_font_note" translatable="false">SIL Open Font License 1.1</string>
+    <string name="licences_workflows" translatable="false">dculussoftwares/lumen</string>
+    <string name="licences_workflows_note" translatable="false">MIT License</string>
+</resources>

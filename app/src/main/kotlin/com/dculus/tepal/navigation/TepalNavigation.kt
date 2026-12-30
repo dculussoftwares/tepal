@@ -28,6 +28,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.dculus.tepal.R
+import com.dculus.tepal.core.data.SettingsStore
 import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
@@ -51,6 +52,8 @@ import com.dculus.tepal.feature.editor.editorScreen
 import com.dculus.tepal.feature.photos.photosDestination
 import com.dculus.tepal.feature.select.SelectionScaffold
 import com.dculus.tepal.feature.select.SelectionViewModel
+import com.dculus.tepal.feature.settings.openSettings
+import com.dculus.tepal.feature.settings.settingsScreens
 import com.dculus.tepal.feature.viewer.ViewerRoute
 import com.dculus.tepal.feature.viewer.ViewerSource
 import com.dculus.tepal.feature.viewer.viewerScreen
@@ -61,7 +64,7 @@ internal data object TabsRoute
 
 /** Full screen destinations are beside the tabs, not inside them, so opening one never resizes the grid behind it. */
 @Composable
-fun TepalNavigation(repository: MediaRepository, changes: MediaChanges) {
+fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings: SettingsStore) {
     val navController = rememberNavController()
     val context = LocalContext.current.applicationContext
     val entry by navController.currentBackStackEntryAsState()
@@ -75,6 +78,7 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges) {
     val cardBelow = page != null && !page.destination.hasRoute<TabsRoute>() &&
         !page.destination.hasRoute<EditorRoute>() && transferCardShown()
     val copyMove = rememberCopyMove(navController)
+    val openBin = { navController.navigate(BinRoute) { launchSingleTop = true } }
 
     TransferRequests()
     // The viewer is dark in both themes, and so must be what is around the card below it.
@@ -99,8 +103,9 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges) {
                             onOpen = { navController.view(ViewerSource.Library, it) },
                             onOpenAlbum = navController::openAlbum,
                             onSeeAll = navController::openAllAlbums,
-                            onOpenBin = { navController.navigate(BinRoute) { launchSingleTop = true } },
+                            onOpenBin = openBin,
                             onAddToAlbum = { copyMove(it, null) },
+                            onSettings = navController::openSettings,
                         )
                     }
                     albumsScreens(
@@ -122,7 +127,9 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges) {
                         onBack = { navController.popBackStack<ViewerRoute>(inclusive = true) },
                         onEdit = { item -> navController.navigate(EditorRoute(item.id)) { launchSingleTop = true } },
                         onAddToAlbum = { item -> copyMove(listOf(item), null) },
+                        showWhatsApp = { settings.settings.value?.whatsAppInPhotos ?: false },
                     )
+                    settingsScreens(navController, openBin)
                     editorScreen(
                         onClose = { navController.popBackStack<EditorRoute>(inclusive = true) },
                         onSaved = { Toast.makeText(context, R.string.editor_saved, Toast.LENGTH_SHORT).show() },
@@ -156,6 +163,7 @@ private fun Tabs(
     onSeeAll: (AlbumFilter) -> Unit,
     onOpenBin: () -> Unit,
     onAddToAlbum: (List<MediaItem>) -> Unit,
+    onSettings: () -> Unit,
 ) {
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
@@ -178,8 +186,8 @@ private fun Tabs(
             exitTransition = { ExitTransition.None },
             modifier = Modifier.padding(padding),
         ) {
-            photosDestination(selecting.selection, onOpen)
-            albumsTab(onOpenAlbum, onSeeAll, onOpenBin)
+            photosDestination(selecting.selection, onOpen, onSettings)
+            albumsTab(onOpenAlbum, onSeeAll, onOpenBin, onSettings)
         }
     }
 }

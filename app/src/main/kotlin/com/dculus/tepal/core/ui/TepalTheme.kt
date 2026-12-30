@@ -10,6 +10,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -31,8 +32,15 @@ object TepalColors {
     val Divider = Color(0xFFD3D4D6)
     val MutedTextOnDark = Color(0xFFA9C2B0)
 
+    /** A switch that is off, as in design 23. */
+    val SwitchOff = Color(0xFF7E867A)
+
     // Not in the design, which has no dark screen with a divider.
     val DividerOnDark = Color(0xFF2C5038)
+
+    // The design's greens and red are too dim to read on the dark backgrounds.
+    val LightGreen = Color(0xFF8FE09A)
+    val LightRed = Color(0xFFFFB4AB)
     val OnDark = Color(0xFFFFFFFF)
 }
 
@@ -115,7 +123,7 @@ object TepalSizes {
     val ContentMaxWidth = 560.dp
 }
 
-private val LightColors = lightColorScheme(
+internal val LightColors = lightColorScheme(
     primary = TepalColors.Ink,
     onPrimary = TepalColors.Surface,
     primaryContainer = TepalColors.SoftGreen,
@@ -143,13 +151,13 @@ private val LightColors = lightColorScheme(
     outlineVariant = TepalColors.Divider,
 )
 
-private val DarkColors = darkColorScheme(
-    primary = TepalColors.HeroGreen,
-    onPrimary = TepalColors.OnDark,
+internal val DarkColors = darkColorScheme(
+    primary = TepalColors.LightGreen,
+    onPrimary = TepalColors.MediaBackground,
     primaryContainer = TepalColors.ActionGreen,
     onPrimaryContainer = TepalColors.OnDark,
-    secondary = TepalColors.HeroGreen,
-    onSecondary = TepalColors.OnDark,
+    secondary = TepalColors.LightGreen,
+    onSecondary = TepalColors.MediaBackground,
     secondaryContainer = TepalColors.ActionGreen,
     onSecondaryContainer = TepalColors.OnDark,
     tertiary = TepalColors.HeroGreen,
@@ -165,8 +173,8 @@ private val DarkColors = darkColorScheme(
     surfaceContainer = TepalColors.Ink,
     surfaceContainerHigh = TepalColors.Ink,
     surfaceContainerHighest = TepalColors.Ink,
-    error = TepalColors.AlertRed,
-    onError = TepalColors.OnDark,
+    error = TepalColors.LightRed,
+    onError = TepalColors.MediaBackground,
     outline = TepalColors.MutedTextOnDark,
     outlineVariant = TepalColors.DividerOnDark,
 )
@@ -225,6 +233,22 @@ fun TepalTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable 
         content = content,
     )
 }
+
+/** The fill behind the chosen one of Days, Months and Years: ink when light, green when dark, as designed. */
+@Composable
+fun selectedSegmentColors(): Pair<Color, Color> {
+    val colors = MaterialTheme.colorScheme
+    return if (colors.background.luminance() > 0.5f) {
+        colors.primary to colors.onPrimary
+    } else {
+        colors.secondaryContainer to colors.onSecondaryContainer
+    }
+}
+
+/** The welcome screen is green in both themes; the darker green keeps its small white text readable in the dark. */
+@Composable
+fun heroColor(): Color =
+    if (MaterialTheme.colorScheme.background.luminance() > 0.5f) TepalColors.HeroGreen else TepalColors.ActionGreen
 
 /** The viewer is dark in both themes, as designed. */
 object TepalViewerColors {
@@ -299,6 +323,8 @@ object TepalViewerSizes {
 
     /** Below this height there is no room for the film strip, as in landscape. */
     val CompactHeight = 560.dp
+    /** From this width the viewer's buttons share one line even at large text. */
+    val OneLineWidth = 600.dp
 }
 
 object TepalEditorSizes {
@@ -328,6 +354,11 @@ object TepalEditorSizes {
     const val STACK_TITLE_AT_FONT_SCALE = 1.5f
     const val SAVING_ALPHA = 0.8f
     const val DISABLED_ALPHA = 0.45f
+}
+
+object TepalSettingsSizes {
+    val RowHeight = 57.dp
+    val CardPadding = 2.dp
 }
 
 /** Albums and the transfer bar. */

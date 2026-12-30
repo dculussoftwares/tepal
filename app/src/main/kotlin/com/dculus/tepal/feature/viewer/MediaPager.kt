@@ -53,6 +53,7 @@ fun MediaPager(
     pagerState: PagerState,
     controls: Boolean,
     playback: VideoPlayback?,
+    location: LocationAccess,
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -76,7 +77,7 @@ fun MediaPager(
             if (item.isVideo) {
                 VideoPage(item, playback?.takeIf { settled && it.id == item.id }, controls, description, onTap)
             } else {
-                PhotoPage(item, settled, rounded = controls, description, onTap)
+                PhotoPage(item, settled, rounded = controls, description, location, onTap)
             }
         }
     }

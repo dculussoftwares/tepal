@@ -7,6 +7,19 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
+    alias(libs.plugins.aboutlibraries)
+}
+
+// The list on the licences screen, made from what is really in the app. Offline: a build never asks the network.
+aboutLibraries {
+    offlineMode = true
+    collect {
+        fetchRemoteLicense = false
+        fetchRemoteFunding = false
+    }
+    export {
+        excludeFields.addAll("developers", "funding", "description", "organization", "scm")
+    }
 }
 
 room {
@@ -121,6 +134,7 @@ dependencies {
     implementation(libs.datastore.preferences)
     implementation(libs.exifinterface)
     implementation(libs.print)
+    implementation(libs.aboutlibraries.core)
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
@@ -134,4 +148,10 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.coroutines.test)
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.compose.ui.test.accessibility)
+    // Device tests resolve against the app's own versions, and the test libraries need this one newer.
+    constraints {
+        debugImplementation("androidx.concurrent:concurrent-futures:1.2.0")
+    }
 }

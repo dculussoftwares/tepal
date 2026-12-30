@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dculus.tepal.core.data.SettingsStore
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.ui.SystemBarIcons
@@ -15,7 +16,12 @@ import com.dculus.tepal.feature.photos.WelcomeScreen
 import com.dculus.tepal.navigation.TepalNavigation
 
 @Composable
-fun TepalRoot(viewModel: RootViewModel, repository: MediaRepository, changes: MediaChanges) {
+fun TepalRoot(
+    viewModel: RootViewModel,
+    repository: MediaRepository,
+    changes: MediaChanges,
+    settings: SettingsStore,
+) {
     val showWelcome by viewModel.showWelcome.collectAsStateWithLifecycle()
     when (showWelcome) {
         true -> {
@@ -23,7 +29,7 @@ fun TepalRoot(viewModel: RootViewModel, repository: MediaRepository, changes: Me
             SystemBarIcons(darkStatus = false, darkNavigation = false)
             WelcomeScreen(onAnswer = viewModel::onWelcomeAnswered)
         }
-        false -> TepalNavigation(repository, changes)
+        false -> TepalNavigation(repository, changes, settings)
         null -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
     }
 }

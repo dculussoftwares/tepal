@@ -14,6 +14,8 @@
     <string name="viewer_video_description">Video, %1$s</string>
     <string name="viewer_thumbnail_position">%1$d of %2$d</string>
     <string name="viewer_cannot_open">Tepal can’t open this file. It may be damaged.</string>
+    <string name="viewer_needs_location">To open this photo, Tepal needs to be allowed to see where photos were taken.</string>
+    <string name="viewer_allow_location">Allow</string>
     <string name="viewer_cannot_play">This video can’t be played on this phone.</string>
     <string name="viewer_library_failed">Tepal couldn’t read your photos.</string>
     <string name="viewer_try_again">Try again</string>

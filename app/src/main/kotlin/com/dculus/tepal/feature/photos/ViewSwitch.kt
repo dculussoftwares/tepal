@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.selectedSegmentColors
 
 enum class PhotosView(@param:StringRes val label: Int) {
     Days(R.string.photos_days),
@@ -41,6 +42,7 @@ enum class PhotosView(@param:StringRes val label: Int) {
 internal fun ViewSwitch(selected: PhotosView, onSelect: (PhotosView) -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val track = colors.surfaceContainer
+    val (fill, onFill) = selectedSegmentColors()
     Row(
         horizontalArrangement = Arrangement.spacedBy(TepalSizes.SwitchPadding),
         modifier = modifier
@@ -69,12 +71,12 @@ internal fun ViewSwitch(selected: PhotosView, onSelect: (PhotosView) -> Unit, mo
                     .heightIn(min = TepalSizes.SwitchHeight)
                     .selectable(isSelected, role = Role.Tab) { onSelect(view) }
                     .padding(vertical = TepalSizes.SwitchTrackInset + TepalSizes.SwitchPadding)
-                    .background(if (isSelected) colors.primary else Color.Transparent, CircleShape),
+                    .background(if (isSelected) fill else Color.Transparent, CircleShape),
             ) {
                 Text(
                     stringResource(view.label),
                     style = MaterialTheme.typography.titleSmall,
-                    color = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
+                    color = if (isSelected) onFill else colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(TepalSizes.Space4),
                 )
