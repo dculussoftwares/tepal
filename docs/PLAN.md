@@ -105,7 +105,7 @@ released on its own from its tag.
 
 | Phase | Feature | State |
 |---|---|---|
-| 11 | Clean up: look-alikes, exact copies, old screenshots, large videos | Building |
+| 11 | Clean up: look-alikes, exact copies, old screenshots, large videos | Built; needs a real phone |
 | 12 | Places: offline place names, no map | Built; check on a real phone |
 | 17 | Editor: filters and text. Video: trim, save a frame, make smaller | Building. No Erase (AI) |
 | 14 | Search by date, place, album, name and type, without AI | After 11 and 12 |
@@ -120,6 +120,8 @@ released on its own from its tag.
 - **Nothing is ever selected in advance**, and a favourite is never suggested. The person may select all but the best.
 - Removing always uses the system bin, with the same single confirmation and Undo as everywhere else.
 - **Done when:** a test shows that every group always keeps at least one photo when "all but the best" is used
+- Screenshots are never compared as look-alikes, only as exact copies: pages of text look the same to a hash
+- The number on the card counts extra copies and old screenshots, not videos, and appears only after a first look
 
 ### Phase 12: Places
 - Location is read from photos while the app is on screen, kept on the phone, and named from a bundled GeoNames list.

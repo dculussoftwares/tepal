@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleanup_title">Clean up</string>
+    <string name="cleanup_card_title">Look-alikes and old shots</string>
+    <string name="cleanup_card_button">Clean up</string>
+    <string name="cleanup_reading">Looking at your photos: %1$,d of %2$,d</string>
+    <string name="cleanup_partial">Looking only at the photos you shared with Tepal.</string>
+    <string name="cleanup_empty_title">Nothing to clean up</string>
+    <string name="cleanup_empty_body">No copies, look-alikes, old screenshots or large videos were found.</string>
+
+    <string name="cleanup_exact">Exact copies</string>
+    <string name="cleanup_exact_body">The same file more than once.</string>
+    <string name="cleanup_alike">Look-alikes</string>
+    <string name="cleanup_alike_body">Taken within minutes and nearly the same. Look before you delete.</string>
+    <string name="cleanup_screenshots">Old screenshots</string>
+    <string name="cleanup_screenshots_body">Older than 30 days.</string>
+    <string name="cleanup_videos">Large videos</string>
+    <string name="cleanup_videos_body">100 MB or more, largest first.</string>
+
+    <plurals name="cleanup_copies">
+        <item quantity="one">%,d copy</item>
+        <item quantity="other">%,d copies</item>
+    </plurals>
+    <plurals name="cleanup_similar">
+        <item quantity="one">%,d similar photo</item>
+        <item quantity="other">%,d similar photos</item>
+    </plurals>
+    <string name="cleanup_group">%1$s · %2$s</string>
+    <string name="cleanup_all_but_best">Select all but the best</string>
+    <string name="cleanup_all_but_best_of">Select all but the best of %1$s, %2$s</string>
+    <plurals name="cleanup_no_copy_left">
+        <item quantity="one">Every photo in %,d group is selected. No copy of it would remain.</item>
+        <item quantity="other">Every photo in %,d groups is selected. No copy of them would remain.</item>
+    </plurals>
+
+    <string name="cleanup_best">Best</string>
+    <string name="cleanup_photo_description">Photo, %1$s, %2$s</string>
+    <string name="cleanup_video_description">Video, %1$s, %2$s, %3$s</string>
+    <string name="cleanup_description_best">%1$s, best</string>
+    <string name="cleanup_description_favourite">%1$s, favourite</string>
+    <string name="cleanup_view">View</string>
+    <string name="cleanup_select_item">Select: %1$s</string>
+</resources>

@@ -69,6 +69,7 @@ fun AlbumsScreen(
     modifier: Modifier = Modifier,
     /** Null until a place is known. */
     onOpenPlaces: (() -> Unit)? = null,
+    cleanUp: @Composable () -> Unit = {},
     viewModel: AlbumsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -85,6 +86,7 @@ fun AlbumsScreen(
         onSettings = onSettings,
         modifier = modifier,
         onOpenPlaces = onOpenPlaces,
+        cleanUp = cleanUp,
     )
     if (creating) {
         NewAlbumSheet(
@@ -109,6 +111,7 @@ internal fun AlbumsContent(
     modifier: Modifier = Modifier,
     onSettings: () -> Unit = {},
     onOpenPlaces: (() -> Unit)? = null,
+    cleanUp: @Composable () -> Unit = {},
 ) {
     Column(modifier.fillMaxSize()) {
         ScreenTitle(stringResource(R.string.tab_albums)) {
@@ -143,7 +146,7 @@ internal fun AlbumsContent(
                     PillButton(stringResource(R.string.photos_try_again), onRetry, Modifier.fillMaxWidth())
                 }
             }
-            is AlbumsUiState.Content -> Library(state, onOpenAlbum, onSeeAll, onOpenBin, onOpenPlaces)
+            is AlbumsUiState.Content -> Library(state, onOpenAlbum, onSeeAll, onOpenBin, onOpenPlaces, cleanUp)
         }
     }
 }
@@ -155,19 +158,24 @@ private fun Library(
     onSeeAll: (AlbumFilter) -> Unit,
     onOpenBin: () -> Unit,
     onOpenPlaces: (() -> Unit)?,
+    cleanUp: @Composable () -> Unit,
 ) {
     val margin = Modifier.padding(horizontal = TepalSizes.ScreenPadding)
     val open: (AlbumEntry) -> Unit = { onOpenAlbum(it.key) }
     LazyColumn(Modifier.fillMaxSize()) {
-        item(key = "bin") {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8),
-                modifier = margin.padding(top = TepalSizes.Space8),
-            ) {
-                if (onOpenPlaces != null) {
-                    Pill(R.drawable.ic_viewer_location, R.string.albums_places, onOpenPlaces, Modifier.weight(1f))
+        // One item: the card comes a moment late, and as an item of its own would arrive scrolled out of view.
+        item(key = "top") {
+            Column {
+                cleanUp()
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8),
+                    modifier = margin.padding(top = TepalSizes.Space8),
+                ) {
+                    if (onOpenPlaces != null) {
+                        Pill(R.drawable.ic_viewer_location, R.string.albums_places, onOpenPlaces, Modifier.weight(1f))
+                    }
+                    Pill(R.drawable.ic_bin, R.string.albums_bin, onOpenBin, Modifier.weight(1f))
                 }
-                Pill(R.drawable.ic_bin, R.string.albums_bin, onOpenBin, Modifier.weight(1f))
             }
         }
         item(key = "mine") {
