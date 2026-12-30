@@ -28,6 +28,7 @@ import com.dculus.tepal.feature.editor.edit.ByteSource
 import com.dculus.tepal.core.media.MediaItem
 import java.io.IOException
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -304,6 +305,23 @@ class SaveTest {
 
         save(quadrants().encode(Bitmap.CompressFormat.WEBP_LOSSY), edit, "image/webp")
         assertEquals("image/jpeg", changes.saved.last().first.mimeType)
+    }
+
+    @Test
+    fun `a BMP, which carries no EXIF, is saved as JPEG`() {
+        // A 2 x 2, 24 bit bitmap: two headers, then two rows of two red pixels padded to four bytes.
+        val bmp = ByteBuffer.allocate(70).order(ByteOrder.LITTLE_ENDIAN).apply {
+            put("BM".toByteArray()).putInt(70).putInt(0).putInt(54)
+            putInt(40).putInt(2).putInt(2).putShort(1).putShort(24).putInt(0).putInt(16)
+            putInt(2835).putInt(2835).putInt(0).putInt(0)
+            repeat(2) { put(byteArrayOf(0, 0, -1, 0, 0, -1, 0, 0)) }
+        }.array()
+
+        val result = save(bmp, edit, "image/bmp").decode()
+
+        assertEquals("image/jpeg", changes.saved.last().first.mimeType)
+        assertEquals(2 to 2, result.width to result.height)
+        assertNear(Color.RED, result.getPixel(0, 0), 40)
     }
 
     @Test

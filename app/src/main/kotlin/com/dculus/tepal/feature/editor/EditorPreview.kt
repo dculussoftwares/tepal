@@ -35,6 +35,7 @@ import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalEditorSizes
 import com.dculus.tepal.core.ui.TepalRadii
+import com.dculus.tepal.core.ui.TepalViewerColors
 import com.dculus.tepal.feature.editor.edit.CropHandle
 import com.dculus.tepal.feature.editor.edit.CropRect
 import com.dculus.tepal.feature.editor.edit.Orientation
@@ -151,7 +152,7 @@ private fun frameIn(image: Rect, crop: CropRect) = Rect(
 )
 
 private fun DrawScope.drawFrame(image: Rect, frame: Rect) {
-    val dim = TepalColors.MediaBackground.copy(alpha = TepalEditorSizes.DIM_ALPHA)
+    val dim = TepalViewerColors.Scrim
     clipRect(frame.left, frame.top, frame.right, frame.bottom, clipOp = ClipOp.Difference) {
         drawRect(dim, image.topLeft, image.size)
     }

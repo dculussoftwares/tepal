@@ -2,24 +2,17 @@ package com.dculus.tepal.feature.editor
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,52 +22,30 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.dculus.tepal.R
+import com.dculus.tepal.core.ui.PillButton
+import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalEditorSizes
-import com.dculus.tepal.core.ui.TepalRadii
+import com.dculus.tepal.core.ui.TepalSheet
 import com.dculus.tepal.feature.editor.edit.SaveError
 import com.dculus.tepal.feature.editor.edit.SavePlan
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Sheet(
     title: String,
     paragraphs: List<String>,
     onDismiss: () -> Unit,
-    buttons: @Composable androidx.compose.foundation.layout.FlowRowScope.() -> Unit,
+    buttons: @Composable FlowRowScope.() -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        // The sheet has a window of its own: the screen behind it is dark, and the sheet follows the theme.
-        properties = ModalBottomSheetProperties(
-            isAppearanceLightStatusBars = false,
-            isAppearanceLightNavigationBars = colors.surfaceContainer == TepalColors.Surface,
-        ),
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = RoundedCornerShape(topStart = TepalRadii.Card, topEnd = TepalRadii.Card),
-        containerColor = colors.surfaceContainer,
-        contentColor = colors.onSurface,
-        scrimColor = TepalColors.MediaBackground.copy(alpha = TepalEditorSizes.DIM_ALPHA),
-        dragHandle = {
-            Box(
-                Modifier
-                    .padding(top = TepalEditorSizes.SheetHandleTop, bottom = TepalEditorSizes.SheetHandleBottom)
-                    .size(TepalEditorSizes.SheetHandleWidth, TepalEditorSizes.SheetHandleHeight)
-                    .background(colors.outlineVariant, CircleShape),
-            )
-        },
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(TepalEditorSizes.SheetGap),
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(TepalEditorSizes.SheetPadding),
-        ) {
+    TepalSheet(onDismiss, overMedia = true) {
+        Column(verticalArrangement = Arrangement.spacedBy(TepalEditorSizes.SheetGap)) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             paragraphs.forEach {
-                Text(it, style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant)
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(TepalEditorSizes.SheetButtonGap),
@@ -95,10 +66,12 @@ fun UnsavedSheet(onKeep: () -> Unit, onDiscard: () -> Unit) {
         onDismiss = onKeep,
     ) {
         PillButton(
-            stringResource(R.string.editor_keep), colors.background, colors.onSurface, onKeep, Modifier.weight(1f),
+            stringResource(R.string.editor_keep), onKeep, Modifier.weight(1f),
+            colors = PillButtonColors.of(colors.onSurface, colors.background),
         )
         PillButton(
-            stringResource(R.string.editor_discard), colors.error, colors.onError, onDiscard, Modifier.weight(1f),
+            stringResource(R.string.editor_discard), onDiscard, Modifier.weight(1f),
+            colors = PillButtonColors.of(colors.onError, colors.error),
         )
     }
 }
@@ -119,10 +92,12 @@ fun NoticeSheet(plan: SavePlan, onCancel: () -> Unit, onSave: () -> Unit) {
         onDismiss = onCancel,
     ) {
         PillButton(
-            stringResource(R.string.editor_cancel), colors.background, colors.onSurface, onCancel, Modifier.weight(1f),
+            stringResource(R.string.editor_cancel), onCancel, Modifier.weight(1f),
+            colors = PillButtonColors.of(colors.onSurface, colors.background),
         )
         PillButton(
-            stringResource(R.string.editor_save), colors.primary, colors.onPrimary, onSave, Modifier.weight(1f),
+            stringResource(R.string.editor_save), onSave, Modifier.weight(1f),
+            colors = PillButtonColors.of(colors.onPrimary, colors.primary),
         )
     }
 }
@@ -143,7 +118,8 @@ fun ErrorSheet(error: SaveError, onDismiss: () -> Unit) {
         onDismiss = onDismiss,
     ) {
         PillButton(
-            stringResource(R.string.editor_ok), colors.primary, colors.onPrimary, onDismiss, Modifier.weight(1f),
+            stringResource(R.string.editor_ok), onDismiss, Modifier.weight(1f),
+            colors = PillButtonColors.of(colors.onPrimary, colors.primary),
         )
     }
 }
@@ -170,6 +146,6 @@ fun SavingOverlay(progress: Float, onCancel: () -> Unit) {
             color = TepalColors.HeroGreen,
             trackColor = TepalColors.MutedTextOnDark,
         )
-        PillButton(stringResource(R.string.editor_cancel), TepalColors.Background, TepalColors.Ink, onCancel)
+        PillButton(stringResource(R.string.editor_cancel), onCancel, colors = lightPill())
     }
 }

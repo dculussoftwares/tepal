@@ -22,11 +22,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.doubleClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalTheme
+import com.dculus.tepal.feature.editor.edit.AdjustTool
 import com.dculus.tepal.feature.editor.edit.LoadResult
 import com.dculus.tepal.feature.editor.edit.SaveOutcome
 import org.junit.Assert.assertEquals
@@ -187,6 +190,22 @@ class ScreenTest {
             compose.waitForIdle()
             assertEquals(0, model.state.value.params.adjustments[model.state.value.tool])
         }
+    }
+
+    @Test
+    fun `double tapping the value resets that slider`() {
+        show()
+        button(R.string.editor_adjust).performClick()
+        compose.runOnUiThread {
+            model.setAdjustment(AdjustTool.Brightness, 30)
+            model.endChange()
+        }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("30").performTouchInput { doubleClick() }
+        compose.waitForIdle()
+
+        assertEquals(0, model.state.value.params.adjustments.brightness)
     }
 
     @Test

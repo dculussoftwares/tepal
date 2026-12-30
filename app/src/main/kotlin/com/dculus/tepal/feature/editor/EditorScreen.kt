@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -45,6 +44,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
+import com.dculus.tepal.core.ui.PillButton
+import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalEditorSizes
 import com.dculus.tepal.core.ui.TepalSizes
@@ -185,7 +186,8 @@ private fun TopBar(canUndo: Boolean, canSave: Boolean, onBack: () -> Unit, onUnd
             BarButton(R.drawable.ic_editor_back, R.string.editor_back, true, onBack)
             if (stacked) Box(Modifier.weight(1f)) else title(Modifier.weight(1f))
             BarButton(R.drawable.ic_editor_undo, R.string.editor_undo, canUndo, onUndo)
-            Button(
+            PillButton(
+                text = stringResource(R.string.editor_save),
                 onClick = onSave,
                 enabled = canSave,
                 colors = ButtonDefaults.buttonColors(
@@ -194,10 +196,7 @@ private fun TopBar(canUndo: Boolean, canSave: Boolean, onBack: () -> Unit, onUnd
                     disabledContainerColor = TepalColors.Background.copy(alpha = TepalEditorSizes.DISABLED_ALPHA),
                     disabledContentColor = TepalColors.Ink,
                 ),
-                modifier = Modifier.heightIn(min = TepalSizes.ButtonHeight),
-            ) {
-                Text(stringResource(R.string.editor_save), style = MaterialTheme.typography.labelLarge)
-            }
+            )
         }
         if (stacked) title(Modifier.padding(start = TepalSizes.TitlePaddingStart))
     }
@@ -240,25 +239,12 @@ private fun ProblemContent(problem: EditorProblem, onClose: () -> Unit, onRetry:
             modifier = Modifier.semantics { heading() },
         )
         if (problem == EditorProblem.LibraryFailed) {
-            PillButton(stringResource(R.string.editor_retry), TepalColors.Background, TepalColors.Ink, onRetry)
+            PillButton(stringResource(R.string.editor_retry), onRetry, colors = lightPill())
         }
-        PillButton(stringResource(R.string.editor_go_back), TepalColors.Background, TepalColors.Ink, onClose)
+        PillButton(stringResource(R.string.editor_go_back), onClose, colors = lightPill())
     }
 }
 
+/** The light button used on the dark screen, in both themes. */
 @Composable
-internal fun PillButton(
-    text: String,
-    container: androidx.compose.ui.graphics.Color,
-    content: androidx.compose.ui.graphics.Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Button(
-        onClick = onClick,
-        colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
-        modifier = modifier.heightIn(min = TepalSizes.ButtonHeight),
-    ) {
-        Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
-    }
-}
+internal fun lightPill() = PillButtonColors.of(TepalColors.Ink, TepalColors.Background)

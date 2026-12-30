@@ -49,6 +49,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import com.dculus.tepal.R
+import com.dculus.tepal.core.ui.PillButton
+import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalEditorSizes
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
@@ -174,18 +176,13 @@ private fun CropTools(state: EditorState, viewModel: EditorViewModel) {
         modifier = Modifier.fillMaxWidth().heightIn(min = TepalEditorSizes.PanelHeaderHeight),
     ) {
         Heading(stringResource(R.string.editor_crop))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(TepalEditorSizes.ChipGap),
-            modifier = Modifier
-                .background(colors.background, CircleShape)
-                .selectable(false, onClick = viewModel::rotate, role = Role.Button)
-                .heightIn(min = TepalSizes.MinTouchTarget)
-                .padding(horizontal = TepalEditorSizes.ButtonPadding),
-        ) {
-            Icon(painterResource(R.drawable.ic_editor_rotate), null, Modifier.size(TepalEditorSizes.ButtonIcon))
-            Text(stringResource(R.string.editor_rotate), style = MaterialTheme.typography.labelLarge)
-        }
+        PillButton(
+            text = stringResource(R.string.editor_rotate),
+            onClick = viewModel::rotate,
+            icon = R.drawable.ic_editor_rotate,
+            colors = PillButtonColors.of(colors.onSurface, colors.background),
+            minHeight = TepalSizes.MinTouchTarget,
+        )
     }
     ChipRow(
         gap = TepalEditorSizes.ChipGap,

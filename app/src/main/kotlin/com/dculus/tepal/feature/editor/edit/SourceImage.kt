@@ -21,9 +21,9 @@ class UnsupportedPictureException : IOException("unsupported")
 /**
  * What a picture file holds. [width] and [height] are as stored, and [orientation] is how to turn them for viewing.
  *
- * JPEG, PNG, WebP and BMP are read with BitmapFactory, which ignores the orientation tag, and can be read a strip at
- * a time. HEIF and AVIF go through ImageDecoder, which turns the picture itself and has to decode it whole, so
- * their [orientation] is always [Orientation.Normal].
+ * JPEG, PNG and WebP are read with BitmapFactory, which ignores the orientation tag, and can be read a strip at a
+ * time. HEIF, AVIF and BMP cannot (BitmapRegionDecoder does not read them all), so they go through ImageDecoder,
+ * which turns the picture itself and decodes it whole: their [orientation] is always [Orientation.Normal].
  */
 data class SourceImage(
     val width: Int,
@@ -37,8 +37,9 @@ data class SourceImage(
     val shownHeight: Int get() = orientation.size(width, height).second
 
     companion object {
-        private val STRIP_TYPES = setOf("image/jpeg", "image/png", "image/webp", "image/bmp", "image/x-ms-bmp")
-        private val WHOLE_TYPES = setOf("image/heif", "image/heic", "image/avif")
+        private val STRIP_TYPES = setOf("image/jpeg", "image/png", "image/webp")
+        private val WHOLE_TYPES =
+            setOf("image/heif", "image/heic", "image/avif", "image/bmp", "image/x-ms-bmp")
         private const val MAX_PREVIEW_SIDE = 4096
 
         fun read(source: ByteSource): SourceImage {
