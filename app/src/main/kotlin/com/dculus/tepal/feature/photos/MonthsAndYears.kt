@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.ui.DateLabels
 import com.dculus.tepal.core.ui.MediaThumbnail
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes

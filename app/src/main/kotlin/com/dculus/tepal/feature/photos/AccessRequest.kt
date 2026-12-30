@@ -1,11 +1,6 @@
 package com.dculus.tepal.feature.photos
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -54,14 +49,5 @@ internal fun rememberAccessRequest(onAnswer: () -> Unit, onBlocked: () -> Unit =
     return AccessRequest(canAskAgain) {
         couldAskBefore = rationale()
         launcher.launch(PhotoPermissions.toRequest(Build.VERSION.SDK_INT).toTypedArray())
-    }
-}
-
-internal fun Context.openAppSettings() {
-    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
-    try {
-        startActivity(intent)
-    } catch (_: ActivityNotFoundException) {
-        // A device without the app's settings page leaves nothing else to offer.
     }
 }

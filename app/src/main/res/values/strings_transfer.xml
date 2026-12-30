@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transfer_copying">Copying %1$,d of %2$,d</string>
+    <string name="transfer_moving">Moving %1$,d of %2$,d</string>
+    <string name="transfer_cancel">Cancel</string>
+    <string name="transfer_ok">OK</string>
+
+    <plurals name="transfer_finish_title">
+        <item quantity="one">Finish moving %,d item?</item>
+        <item quantity="other">Finish moving %,d items?</item>
+    </plurals>
+    <string name="transfer_finish_interrupted">A move was interrupted. The copies are made. Finishing puts the originals in the bin.</string>
+    <string name="transfer_finish_cancelled">You cancelled. Some copies were already made. Finishing puts their originals in the bin.</string>
+    <string name="transfer_finish">Finish move</string>
+    <string name="transfer_keep_both">Keep both</string>
+
+    <plurals name="transfer_copied_to">
+        <item quantity="one">%1$,d item copied to %2$s.</item>
+        <item quantity="other">%1$,d items copied to %2$s.</item>
+    </plurals>
+    <plurals name="transfer_copied">
+        <item quantity="one">%,d item copied.</item>
+        <item quantity="other">%,d items copied.</item>
+    </plurals>
+    <plurals name="transfer_moved_to">
+        <item quantity="one">%1$,d item moved to %2$s.</item>
+        <item quantity="other">%1$,d items moved to %2$s.</item>
+    </plurals>
+    <plurals name="transfer_moved">
+        <item quantity="one">%,d item moved.</item>
+        <item quantity="other">%,d items moved.</item>
+    </plurals>
+    <plurals name="transfer_kept_both">
+        <item quantity="one">Both copies of %,d item were kept: the original is still in its old place.</item>
+        <item quantity="other">Both copies of %,d items were kept: the originals are still in their old place.</item>
+    </plurals>
+    <string name="transfer_nothing_copied">Nothing was copied.</string>
+    <string name="transfer_nothing_moved">Nothing was moved.</string>
+    <string name="transfer_cancelled">Cancelled.</string>
+
+    <plurals name="transfer_failed">
+        <item quantity="one">%1$,d item failed: %2$s.</item>
+        <item quantity="other">%1$,d items failed: %2$s.</item>
+    </plurals>
+    <plurals name="transfer_stayed">
+        <item quantity="one">%1$,d original stayed: %2$s.</item>
+        <item quantity="other">%1$,d originals stayed: %2$s.</item>
+    </plurals>
+    <string name="reason_no_space">not enough space</string>
+    <string name="reason_storage_removed">the storage was removed</string>
+    <string name="reason_source_missing">the file is no longer there</string>
+    <string name="reason_source_changed">the file changed while being copied</string>
+    <string name="reason_not_readable">the file couldn’t be read</string>
+    <string name="reason_could_not_write">the copy couldn’t be written</string>
+    <string name="reason_location_hidden">Tepal isn’t allowed to see where it was taken, so a copy wouldn’t be complete</string>
+    <string name="reason_could_not_bin">Android couldn’t put it in the bin</string>
+    <string name="reason_not_verified">the copy couldn’t be checked</string>
+    <string name="reason_folder_not_allowed">Android doesn’t allow these files in that folder</string>
+    <string name="reason_already_there">it is already in that album</string>
+    <string name="reason_interrupted">Tepal was closed before it finished</string>
+
+    <plurals name="transfer_favourites">
+        <item quantity="one">%,d copy is not marked as a favourite.</item>
+        <item quantity="other">%,d copies are not marked as favourites.</item>
+    </plurals>
+    <string name="transfer_mark_favourites">Mark as favourite</string>
+    <string name="transfer_favourites_unchanged">Nothing was changed.</string>
+</resources>

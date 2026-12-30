@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -33,8 +33,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.PhotoPermissions
+import com.dculus.tepal.core.ui.DateLabels
+import com.dculus.tepal.core.ui.MessageCard
+import com.dculus.tepal.core.ui.MessagePage
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
+import com.dculus.tepal.core.ui.openAppSettings
 import com.dculus.tepal.core.ui.ScreenTitle
 import com.dculus.tepal.core.ui.TepalSizes
 

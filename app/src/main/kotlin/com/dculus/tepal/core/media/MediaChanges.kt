@@ -137,6 +137,9 @@ enum class FailureReason {
     /** Android hides where this was taken, so the file cannot be copied faithfully. */
     LocationHidden,
 
+    /** The copy is fine, but Android could not be asked to bin the original. */
+    CouldNotBin,
+
     /** Android does not let apps create this kind of file in that folder. */
     FolderNotAllowed,
 
