@@ -1,5 +1,6 @@
 package com.dculus.tepal.core.media
 
+import com.dculus.tepal.core.data.EmptyAlbum
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -27,6 +28,9 @@ internal class MediaStoreRepository(
     private val readAccess: () -> PhotoAccess,
     scope: CoroutineScope,
     private val io: CoroutineDispatcher,
+    /** New albums that hold nothing yet, which MediaStore cannot see. */
+    emptyAlbums: Flow<List<EmptyAlbum>> = flowOf(emptyList()),
+    private val forgetEmptyAlbum: suspend (EmptyAlbum) -> Unit = {},
 ) : MediaRepository {
     private val _access = MutableStateFlow(readAccess())
     override val access: StateFlow<PhotoAccess> = _access.asStateFlow()
@@ -37,12 +41,10 @@ internal class MediaStoreRepository(
     private val _bin = MutableStateFlow(initialState())
     override val bin: StateFlow<MediaState> = _bin.asStateFlow()
 
-    override val albums: Flow<List<Album>> = combine(
-        library.filterIsInstance<MediaState.Ready>().map { albumsOf(it.items) },
-        // New albums with nothing in them yet live in Room; merge them in here once that exists.
-        flowOf(emptyList<Album>()),
-    ) { fromMedia, empty ->
-        fromMedia + empty.filter { new -> fromMedia.none { it.key == new.key } }
+    private val fromMedia = library.filterIsInstance<MediaState.Ready>().map { albumsOf(it.items) }
+
+    override val albums: Flow<List<Album>> = combine(fromMedia, emptyAlbums) { media, empty ->
+        withEmptyAlbums(media, empty)
     }.distinctUntilChanged().flowOn(io)
 
     /** True asks for a read now; false means MediaStore changed and more changes may follow. */
@@ -52,6 +54,12 @@ internal class MediaStoreRepository(
 
     init {
         signals.trySend(true)
+        // Once MediaStore reports the folder it is an ordinary album, and may later vanish like any other.
+        scope.launch {
+            combine(fromMedia, emptyAlbums) { media, empty -> empty.filter { it.isAmong(media) } }
+                .flowOn(io)
+                .collect { found -> found.forEach { forgetEmptyAlbum(it) } }
+        }
         scope.launch {
             for (urgent in signals) {
                 if (!urgent) settle()

@@ -329,3 +329,31 @@ object TepalEditorSizes {
     const val SAVING_ALPHA = 0.8f
     const val DISABLED_ALPHA = 0.45f
 }
+
+/** Albums and the transfer bar. */
+object TepalAlbumSizes {
+    val CardRadius = 22.dp
+    val CardCoverRadius = 16.dp
+    val CardPadding = 8.dp
+    val CardPaddingBottom = 10.dp
+    val CardTextInset = 4.dp
+    val CardGap = 10.dp
+    /** The widest a cover card wants to be; wider screens get more columns. */
+    val CardTarget = 110.dp
+    val ListCover = 44.dp
+    val ListCoverRadius = 12.dp
+    val ListRowHeight = 60.dp
+    val ListPadding = 18.dp
+    val IconCircle = 40.dp
+    val RadioSize = 26.dp
+    val RadioBorder = 2.dp
+    val ChipHeight = 48.dp
+    val ActionHeight = 46.dp
+    val FieldHeight = 50.dp
+    /** The picker's list never takes more of the screen than this, so its buttons stay in view. */
+    const val PickerListShare = 0.6f
+    val HeaderStart = 6.dp
+    val ProgressHeight = 6.dp
+    /** A long result stays scrollable rather than covering the screen. */
+    val BarMaxHeight = 260.dp
+}

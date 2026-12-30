@@ -1,14 +1,13 @@
-package com.dculus.tepal.feature.photos
+package com.dculus.tepal.core.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
-import com.dculus.tepal.core.ui.TepalSizes
 
 /** Equal widths in one row; stacked when large text would squeeze a label out of one line. */
 @Composable
-internal fun SideBySide(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun SideBySide(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Layout(content, modifier) { measurables, constraints ->
         val gap = TepalSizes.Space10.roundToPx()
         val width = constraints.maxWidth
@@ -18,7 +17,7 @@ internal fun SideBySide(modifier: Modifier = Modifier, content: @Composable () -
         val cell = if (stacked) width else each
         val placeables = measurables.map { it.measure(Constraints(minWidth = cell, maxWidth = cell)) }
         val height = if (stacked) {
-            placeables.sumOf { it.height }
+            placeables.sumOf { it.height } + gap / 2 * (count - 1)
         } else {
             placeables.maxOfOrNull { it.height } ?: 0
         }
@@ -27,7 +26,7 @@ internal fun SideBySide(modifier: Modifier = Modifier, content: @Composable () -
             var y = 0
             placeables.forEach {
                 it.placeRelative(x, y)
-                if (stacked) y += it.height else x += cell + gap
+                if (stacked) y += it.height + gap / 2 else x += cell + gap
             }
         }
     }

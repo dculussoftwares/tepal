@@ -98,6 +98,8 @@ class FakeGateway(val steps: Steps = Steps()) : MediaGateway {
     var originalUnavailable = false
     var allowFavourite = true
     var manageMedia = false
+    var failTrashRequests = false
+    var onOpenSource: ((Uri) -> Unit)? = null
 
     /** Flips a byte of everything written. */
     var corruptWrites = false
@@ -205,6 +207,7 @@ class FakeGateway(val steps: Steps = Steps()) : MediaGateway {
     }
 
     override fun openSource(uri: Uri, original: Boolean): InputStream = steps.run("openSource") {
+        onOpenSource?.invoke(uri)
         requireVolume(uri.pathSegments[0])
         if (original && originalUnavailable) throw UnsupportedOperationException("no original")
         val file = files[uri] ?: throw FileNotFoundException(uri.toString())
@@ -283,6 +286,7 @@ class FakeGateway(val steps: Steps = Steps()) : MediaGateway {
     override fun writeRequest(uri: Uri): IntentSender = sender()
 
     override fun trashRequest(uris: List<Uri>, trashed: Boolean): IntentSender {
+        if (failTrashRequests) throw IllegalStateException("no request")
         if (trashed) this.trashed += uris else favouriteRestored += uris
         return sender()
     }

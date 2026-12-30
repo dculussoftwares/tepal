@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="albums_new">New album</string>
+    <string name="albums_bin">Bin</string>
+    <string name="albums_mine">My albums</string>
+    <string name="albums_from_apps">From apps</string>
+    <string name="albums_see_all">See all</string>
+    <string name="albums_see_all_count">See all %,d</string>
+    <string name="albums_see_all_mine">See all of My albums</string>
+    <string name="albums_see_all_from_apps">See all albums from apps</string>
+    <string name="albums_favourites">Favourites</string>
+    <string name="albums_none_mine">Albums you make appear here.</string>
+    <string name="albums_today">Today</string>
+    <string name="albums_yesterday">Yesterday</string>
+    <string name="albums_place_card">SD card · %1$s</string>
+    <string name="albums_show">Show</string>
+    <string name="albums_filter_all">All</string>
+    <string name="albums_filter_mine">Mine</string>
+    <string name="albums_filter_apps">From apps</string>
+    <plurals name="albums_count">
+        <item quantity="one">%,d album</item>
+        <item quantity="other">%,d albums</item>
+    </plurals>
+    <string name="albums_open">Open album</string>
+
+    <string name="album_one_month">%1$s, %2$s</string>
+    <string name="album_months">%1$s, %2$s to %3$s</string>
+    <string name="album_add_photos">Add photos</string>
+    <string name="album_empty_title">No photos here yet</string>
+    <string name="album_empty_body">Add photos to fill this album.</string>
+    <string name="album_empty_favourites">Photos you mark as favourites appear here.</string>
+
+    <string name="add_title">Add photos</string>
+    <string name="add_to">to %1$s</string>
+    <string name="add_choose">Choose photos</string>
+    <plurals name="add_button">
+        <item quantity="one">Add %,d item</item>
+        <item quantity="other">Add %,d items</item>
+    </plurals>
+    <string name="add_nothing">There is nothing else to add.</string>
+
+    <string name="new_name">Name</string>
+    <string name="new_saved_in">Saved in %1$s</string>
+    <string name="new_create">Create</string>
+    <string name="new_cancel">Cancel</string>
+    <string name="new_taken">You already have an album with this name.</string>
+    <string name="new_too_long">That name is too long.</string>
+    <string name="new_bad_character">Names can’t use / \\ : * ? \" &lt; &gt; or |.</string>
+    <string name="new_dots">Names can’t start or end with a dot.</string>
+
+    <string name="picker_title">Add to an album</string>
+    <string name="picker_copy">Copy</string>
+    <string name="picker_move">Move</string>
+    <string name="picker_mode">Copy or move</string>
+    <plurals name="picker_copy_why">
+        <item quantity="one">The original stays where it is. The copy uses %2$s more.</item>
+        <item quantity="other">The %1$,d originals stay where they are. The copies use %2$s more.</item>
+    </plurals>
+    <plurals name="picker_copy_why_in">
+        <item quantity="one">The original stays in %3$s. The copy uses %2$s more.</item>
+        <item quantity="other">The %1$,d originals stay in %3$s. The copies use %2$s more.</item>
+    </plurals>
+    <plurals name="picker_move_why">
+        <item quantity="one">Once the copy is checked, the original goes to the bin for 30 days.</item>
+        <item quantity="other">Once the %,d copies are checked, the originals go to the bin for 30 days.</item>
+    </plurals>
+    <string name="picker_copy_place">Copies won’t keep the place where a photo or video was taken.</string>
+    <string name="picker_not_allowed">Android doesn’t allow these files here</string>
+    <string name="picker_already_there">Already here</string>
+    <string name="picker_copy_here">Copy here</string>
+    <string name="picker_move_here">Move here</string>
+    <string name="picker_busy">Another copy or move is still running. Try again when it has finished.</string>
+    <string name="picker_none">Make an album first.</string>
+    <string name="place_title">The place may be lost</string>
+    <string name="place_body">To keep where a photo or video was taken, Tepal needs Android’s permission to see it. Without it, moved files lose their place.</string>
+    <string name="place_refused">Android didn’t allow it. You can turn it on in Android settings, or copy instead and keep the originals.</string>
+    <string name="place_allow">Allow location</string>
+    <string name="place_settings">Open Android settings</string>
+    <string name="place_copy">Copy instead</string>
+    <string name="place_needed_title">Allow location first</string>
+    <string name="place_needed_body">On this version of Android, Tepal can only copy or move safely if it may see where photos and videos were taken. Without that, copies can come out damaged.</string>
+    <string name="place_needed_refused">Android didn’t allow it, so nothing was copied or moved. You can turn it on in Android settings.</string>
+</resources>

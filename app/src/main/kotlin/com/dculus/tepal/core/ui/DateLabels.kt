@@ -1,4 +1,4 @@
-package com.dculus.tepal.feature.photos
+package com.dculus.tepal.core.ui
 
 import android.text.format.DateFormat
 import java.time.LocalDate

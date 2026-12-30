@@ -360,7 +360,11 @@ class DefaultMediaChanges internal constructor(
                 else -> verified += uri
             }
         }
-        val requests = verified.chunked(REQUEST_LIMIT).mapNotNull { attempt { gateway.trashRequest(it, true) } }
+        val requests = verified.chunked(REQUEST_LIMIT).mapNotNull { uris ->
+            attempt { gateway.trashRequest(uris, true) }.also { request ->
+                if (request == null) uris.forEach { kept[it] = FailureReason.CouldNotBin }
+            }
+        }
         BinOriginals(requests, kept)
     }
 

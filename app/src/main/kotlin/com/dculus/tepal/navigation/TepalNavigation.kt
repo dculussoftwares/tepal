@@ -5,8 +5,16 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -20,10 +28,21 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.dculus.tepal.R
+import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaRepository
-import com.dculus.tepal.feature.albums.AlbumsScreen
+import com.dculus.tepal.core.ui.TepalColors
+import com.dculus.tepal.core.ui.TransferCard
+import com.dculus.tepal.core.ui.TransferRequests
+import com.dculus.tepal.core.ui.transferCardShown
+import com.dculus.tepal.feature.albums.AlbumFilter
+import com.dculus.tepal.feature.albums.CopyMoveRoute
+import com.dculus.tepal.feature.albums.albumsScreens
+import com.dculus.tepal.feature.albums.albumsTab
+import com.dculus.tepal.feature.albums.openAlbum
+import com.dculus.tepal.feature.albums.openAllAlbums
+import com.dculus.tepal.feature.albums.rememberCopyMove
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.editor.editorScreen
 import com.dculus.tepal.feature.photos.photosDestination
@@ -40,36 +59,80 @@ internal data object TabsRoute
 fun TepalNavigation(repository: MediaRepository, changes: MediaChanges) {
     val navController = rememberNavController()
     val context = LocalContext.current.applicationContext
-    NavHost(
-        navController = navController,
-        startDestination = TabsRoute,
-        enterTransition = { fadeIn() },
-        exitTransition = { ExitTransition.None },
-        popEnterTransition = { EnterTransition.None },
-        popExitTransition = { fadeOut() },
-    ) {
-        composable<TabsRoute> {
-            Tabs(
-                onOpen = { item ->
-                    navController.navigate(ViewerRoute.of(ViewerSource.Library, item.id)) { launchSingleTop = true }
-                },
-            )
+    val entry by navController.currentBackStackEntryAsState()
+    // The picker is a sheet over a page; the page decides where the transfer card goes.
+    val page = if (entry?.destination?.hasRoute<CopyMoveRoute>() == true) {
+        navController.previousBackStackEntry
+    } else {
+        entry
+    }
+    // The tabs show the card above their bottom bar, other pages at the bottom. The editor's tools need that room.
+    val cardBelow = page != null && !page.destination.hasRoute<TabsRoute>() &&
+        !page.destination.hasRoute<EditorRoute>() && transferCardShown()
+    val copyMove = rememberCopyMove(navController)
+
+    TransferRequests()
+    // The viewer is dark in both themes, and so must be what is around the card below it.
+    val overMedia = page?.destination?.hasRoute<ViewerRoute>() == true
+    Surface(color = if (overMedia) TepalColors.MediaBackground else MaterialTheme.colorScheme.background) {
+        Column {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .then(if (cardBelow) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
+            ) {
+                NavHost(
+                    navController = navController,
+                    startDestination = TabsRoute,
+                    enterTransition = { fadeIn() },
+                    exitTransition = { ExitTransition.None },
+                    popEnterTransition = { EnterTransition.None },
+                    popExitTransition = { fadeOut() },
+                ) {
+                    composable<TabsRoute> {
+                        Tabs(
+                            onOpen = { navController.view(ViewerSource.Library, it) },
+                            onOpenAlbum = navController::openAlbum,
+                            onSeeAll = navController::openAllAlbums,
+                            // Connect the bin screen here.
+                            onOpenBin = null,
+                        )
+                    }
+                    albumsScreens(
+                        navController,
+                        onOpen = { item, album ->
+                            navController.view(album?.let(ViewerSource::Album) ?: ViewerSource.Favourites, item)
+                        },
+                        copyMove = copyMove,
+                    )
+                    viewerScreen(
+                        repository,
+                        changes,
+                        onBack = { navController.popBackStack<ViewerRoute>(inclusive = true) },
+                        onEdit = { item -> navController.navigate(EditorRoute(item.id)) { launchSingleTop = true } },
+                        onAddToAlbum = { item -> copyMove(listOf(item), null) },
+                    )
+                    editorScreen(
+                        onClose = { navController.popBackStack<EditorRoute>(inclusive = true) },
+                        onSaved = { Toast.makeText(context, R.string.editor_saved, Toast.LENGTH_SHORT).show() },
+                    )
+                }
+            }
+            if (cardBelow) TransferCard(Modifier.navigationBarsPadding())
         }
-        viewerScreen(
-            repository,
-            changes,
-            onBack = { navController.popBackStack<ViewerRoute>(inclusive = true) },
-            onEdit = { item -> navController.navigate(EditorRoute(item.id)) { launchSingleTop = true } },
-        )
-        editorScreen(
-            onClose = { navController.popBackStack<EditorRoute>(inclusive = true) },
-            onSaved = { Toast.makeText(context, R.string.editor_saved, Toast.LENGTH_SHORT).show() },
-        )
     }
 }
 
+private fun NavHostController.view(source: ViewerSource, item: MediaItem) =
+    navigate(ViewerRoute.of(source, item.id)) { launchSingleTop = true }
+
 @Composable
-private fun Tabs(onOpen: (MediaItem) -> Unit) {
+private fun Tabs(
+    onOpen: (MediaItem) -> Unit,
+    onOpenAlbum: (AlbumKey?) -> Unit,
+    onSeeAll: (AlbumFilter) -> Unit,
+    onOpenBin: (() -> Unit)?,
+) {
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
     val selected = TopLevelTab.entries.firstOrNull { tab ->
@@ -77,7 +140,12 @@ private fun Tabs(onOpen: (MediaItem) -> Unit) {
     } ?: TopLevelTab.Photos
 
     Scaffold(
-        bottomBar = { TepalBottomBar(selected, onSelect = navController::switchTo) },
+        bottomBar = {
+            Column {
+                TransferCard()
+                TepalBottomBar(selected, onSelect = navController::switchTo)
+            }
+        },
     ) { padding ->
         NavHost(
             navController = navController,
@@ -87,7 +155,7 @@ private fun Tabs(onOpen: (MediaItem) -> Unit) {
             modifier = Modifier.padding(padding),
         ) {
             photosDestination(onOpen)
-            composable<AlbumsRoute> { AlbumsScreen() }
+            albumsTab(onOpenAlbum, onSeeAll, onOpenBin)
         }
     }
 }

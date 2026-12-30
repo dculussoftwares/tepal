@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
+import com.dculus.tepal.core.data.EmptyAlbumDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,7 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 internal object MediaModule {
     @Provides
     @Singleton
-    fun mediaRepository(@ApplicationContext context: Context): MediaRepository {
+    fun mediaRepository(@ApplicationContext context: Context, emptyAlbums: EmptyAlbumDao): MediaRepository {
         val reader = MediaStoreReader(context.contentResolver)
         val repository = MediaStoreRepository(
             read = reader::read,
@@ -33,6 +34,8 @@ internal object MediaModule {
             },
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
             io = Dispatchers.IO,
+            emptyAlbums = emptyAlbums.albums(),
+            forgetEmptyAlbum = { emptyAlbums.remove(it.volume, it.relativePath) },
         )
         // Lives as long as the process, like the repository, so it is never unregistered.
         context.contentResolver.registerContentObserver(
