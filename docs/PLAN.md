@@ -106,7 +106,7 @@ released on its own from its tag.
 | Phase | Feature | State |
 |---|---|---|
 | 11 | Clean up: look-alikes, exact copies, old screenshots, large videos | Building |
-| 12 | Places: offline place names, no map | Building |
+| 12 | Places: offline place names, no map | Built; check on a real phone |
 | 17 | Editor: filters and text. Video: trim, save a frame, make smaller | Building. No Erase (AI) |
 | 14 | Search by date, place, album, name and type, without AI | After 11 and 12 |
 | 13 | Locked | Waiting: needs use on real phones and a security review first |

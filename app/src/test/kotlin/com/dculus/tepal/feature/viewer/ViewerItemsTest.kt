@@ -32,6 +32,7 @@ class ViewerItemsTest {
         val source = ViewerSource.Album(camera)
 
         assertEquals(source, ViewerRoute.of(source, startId = 4).source)
+        assertEquals(ViewerSource.Place(9), ViewerRoute.of(ViewerSource.Place(9), 1).source)
         assertEquals(ViewerSource.Favourites, ViewerRoute.of(ViewerSource.Favourites, 1).source)
     }
 }

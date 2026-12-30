@@ -39,6 +39,8 @@ import java.util.Locale
 @Composable
 fun DetailsSheet(model: ViewerViewModel, item: MediaItem, saving: Boolean) {
     val details by produceState<MediaDetails?>(null, item.uri, item.modifiedAtSeconds) { value = model.details(item) }
+    val at = details?.coordinates
+    val place by produceState<String?>(null, at) { value = at?.let { model.placeName(it) } }
     TepalSheet(model::dismissSheet, scrim = Color.Transparent, overMedia = true) {
         DetailsContent(
             item = item,
@@ -46,6 +48,7 @@ fun DetailsSheet(model: ViewerViewModel, item: MediaItem, saving: Boolean) {
             onRemoveLocation = model::removeLocation
                 .takeIf { details?.coordinates != null && model.canRemoveLocation(item) },
             saving = saving,
+            placeName = place,
         )
     }
 }
@@ -57,6 +60,7 @@ fun ColumnScope.DetailsContent(
     details: MediaDetails?,
     onRemoveLocation: (() -> Unit)?,
     saving: Boolean,
+    placeName: String? = null,
 ) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
@@ -67,7 +71,11 @@ fun ColumnScope.DetailsContent(
         subtitle = timeOfDay(context, item.takenAtMillis),
     )
     details?.coordinates?.let {
-        SheetRow(R.drawable.ic_viewer_location, stringResource(R.string.viewer_details_location), coordinatesText(it, locale))
+        SheetRow(
+            icon = R.drawable.ic_viewer_location,
+            title = placeName ?: stringResource(R.string.viewer_details_location),
+            subtitle = coordinatesText(it, locale),
+        )
     }
     if (details != null && (!details.camera.isEmpty || details.histogram != null)) {
         CameraCard(details.camera, details.histogram, locale)

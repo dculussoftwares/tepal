@@ -7,6 +7,8 @@ import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.PhotoAccess
 import com.dculus.tepal.core.media.withoutWhatsApp
+import com.dculus.tepal.core.places.PlaceName
+import com.dculus.tepal.core.places.PlaceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.ZoneId
 import javax.inject.Inject
@@ -43,12 +45,19 @@ class PhotosViewModel(
     private val repository: MediaRepository,
     dispatcher: CoroutineDispatcher,
     showWhatsApp: Flow<Boolean> = flowOf(true),
+    places: PlaceRepository? = null,
 ) : ViewModel() {
-    @Inject constructor(repository: MediaRepository, settings: SettingsStore) : this(
+    @Inject constructor(repository: MediaRepository, settings: SettingsStore, places: PlaceRepository) : this(
         repository,
         Dispatchers.Default,
         settings.settings.filterNotNull().map { it.whatsAppInPhotos }.distinctUntilChanged(),
+        places,
     )
+
+    /** For the day headers. Apart from [state], so that names arriving do not rebuild the timeline. */
+    val placeNames: StateFlow<Map<Long, PlaceName>> =
+        (places?.index?.map { it.names } ?: flowOf(emptyMap()))
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     private val zone = MutableStateFlow(ZoneId.systemDefault())
 

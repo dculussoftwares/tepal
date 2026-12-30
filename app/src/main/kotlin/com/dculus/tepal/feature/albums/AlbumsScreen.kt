@@ -1,6 +1,8 @@
 package com.dculus.tepal.feature.albums
 
 import android.text.format.DateFormat
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +67,8 @@ fun AlbumsScreen(
     onOpenBin: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Null until a place is known. */
+    onOpenPlaces: (() -> Unit)? = null,
     viewModel: AlbumsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -80,6 +84,7 @@ fun AlbumsScreen(
         onRetry = viewModel::retry,
         onSettings = onSettings,
         modifier = modifier,
+        onOpenPlaces = onOpenPlaces,
     )
     if (creating) {
         NewAlbumSheet(
@@ -103,6 +108,7 @@ internal fun AlbumsContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     onSettings: () -> Unit = {},
+    onOpenPlaces: (() -> Unit)? = null,
 ) {
     Column(modifier.fillMaxSize()) {
         ScreenTitle(stringResource(R.string.tab_albums)) {
@@ -137,7 +143,7 @@ internal fun AlbumsContent(
                     PillButton(stringResource(R.string.photos_try_again), onRetry, Modifier.fillMaxWidth())
                 }
             }
-            is AlbumsUiState.Content -> Library(state, onOpenAlbum, onSeeAll, onOpenBin)
+            is AlbumsUiState.Content -> Library(state, onOpenAlbum, onSeeAll, onOpenBin, onOpenPlaces)
         }
     }
 }
@@ -148,11 +154,22 @@ private fun Library(
     onOpenAlbum: (AlbumKey?) -> Unit,
     onSeeAll: (AlbumFilter) -> Unit,
     onOpenBin: () -> Unit,
+    onOpenPlaces: (() -> Unit)?,
 ) {
     val margin = Modifier.padding(horizontal = TepalSizes.ScreenPadding)
     val open: (AlbumEntry) -> Unit = { onOpenAlbum(it.key) }
     LazyColumn(Modifier.fillMaxSize()) {
-        item(key = "bin") { BinPill(onOpenBin, margin.padding(top = TepalSizes.Space8)) }
+        item(key = "bin") {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8),
+                modifier = margin.padding(top = TepalSizes.Space8),
+            ) {
+                if (onOpenPlaces != null) {
+                    Pill(R.drawable.ic_viewer_location, R.string.albums_places, onOpenPlaces, Modifier.weight(1f))
+                }
+                Pill(R.drawable.ic_bin, R.string.albums_bin, onOpenBin, Modifier.weight(1f))
+            }
+        }
         item(key = "mine") {
             SectionHeader(
                 stringResource(R.string.albums_mine),
@@ -202,13 +219,18 @@ private fun Library(
 }
 
 @Composable
-private fun BinPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun Pill(
+    @DrawableRes icon: Int,
+    @StringRes label: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -222,12 +244,12 @@ private fun BinPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
                     .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
             ) {
                 Icon(
-                    painterResource(R.drawable.ic_bin),
+                    painterResource(icon),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
-            Text(stringResource(R.string.albums_bin), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(label), style = MaterialTheme.typography.titleSmall)
         }
     }
 }

@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.PhotoPermissions
+import com.dculus.tepal.core.places.PlaceName
 import com.dculus.tepal.core.ui.DateLabels
 import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
@@ -72,6 +73,7 @@ fun PhotosScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val placeNames = viewModel.placeNames.collectAsStateWithLifecycle()
     // So Android's "fully drawn" time means the photos are there, not just an empty screen.
     ReportDrawnWhen { state != PhotosUiState.Loading }
     val request = rememberAccessRequest(
@@ -101,6 +103,7 @@ fun PhotosScreen(
         ),
         selection = selection,
         modifier = modifier,
+        placeNames = { placeNames.value },
     )
 }
 
@@ -112,6 +115,7 @@ internal fun PhotosContent(
     actions: PhotosActions,
     modifier: Modifier = Modifier,
     selection: SelectionState = remember { SelectionState() },
+    placeNames: () -> Map<Long, PlaceName> = { emptyMap() },
 ) {
     // There is nothing to select on these screens, and no way to leave selection from them.
     val nothingToSelect = state == PhotosUiState.NoAccess || state is PhotosUiState.Empty
@@ -137,7 +141,7 @@ internal fun PhotosContent(
                 }
             }
             is PhotosUiState.Empty -> Empty(state, canChooseSome, actions)
-            is PhotosUiState.Content -> Library(state, selection, canChooseSome, actions)
+            is PhotosUiState.Content -> Library(state, selection, canChooseSome, actions, placeNames)
         }
     }
 }
@@ -211,6 +215,7 @@ private fun Library(
     selection: SelectionState,
     canChooseSome: Boolean,
     actions: PhotosActions,
+    placeNames: () -> Map<Long, PlaceName>,
 ) {
     val timeline = state.timeline
     var view by rememberSaveable { mutableStateOf(PhotosView.Days) }
@@ -254,7 +259,10 @@ private fun Library(
         val index = remember(timeline, columns, leading) { DaysIndex(timeline.days, columns, leading) }
         when (shown) {
             PhotosView.Days ->
-                DaysGrid(timeline, index, columns, daysState, labels, banner, selection, actions.onOpen)
+                DaysGrid(
+                    timeline, index, columns, daysState, labels, banner, selection, actions.onOpen,
+                    placeNames = placeNames,
+                )
             PhotosView.Months -> MonthsList(timeline.months, monthsState, labels, banner, onMonth = { i ->
                 val month = timeline.months[i].month
                 daysState.requestScrollToItem(index.headerOfDay(timeline.firstDayOf(month)))

@@ -11,11 +11,14 @@ fun List<MediaItem>.forSource(
     source: ViewerSource,
     keepId: Long?,
     showWhatsApp: Boolean = true,
+    /** The ids in the source's place; only used for [ViewerSource.Place]. */
+    placed: Set<Long> = emptySet(),
 ): List<MediaItem> = when (source) {
     // The library is what Photos shows, so it follows the same choice.
     ViewerSource.Library -> if (showWhatsApp) this else withoutWhatsApp(keepId)
     ViewerSource.Favourites -> filter { it.isFavourite || it.id == keepId }
     is ViewerSource.Album -> filter { it.album == source.key }
+    is ViewerSource.Place -> filter { it.id in placed || it.id == keepId }
 }
 
 /**

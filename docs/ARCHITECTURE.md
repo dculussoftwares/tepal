@@ -52,6 +52,22 @@ and merged into `takenAtMillis`. Nothing is written to MediaStore or the file.
 with nulls means "read, nothing there". They are filled off the main thread, in batches, only while needed and the app is
 on screen, and can be deleted at any time without losing anything. None of it leaves the phone or enters statistics.
 
+## Places
+
+- `core/places` names points from `assets/places.bin` (made by `tools/places/generate.py`, see [REUSE.md](REUSE.md)). No
+  network, statistics or logs: a test reads the sources to keep it so.
+- `core/media/SpotFiller` fills `photo_spot` from photos and videos. Only with `ACCESS_MEDIA_LOCATION` and only from the
+  untouched original: a blanked file must never be stored as having no location.
+- Features read `PlaceRepository`, the one interface (search is meant to use it too):
+  - `index: StateFlow<PlaceIndex>`: `names` maps item id to `PlaceName`, `places` lists each place with its items
+    (newest first), `ready` is false until the library has been read. Empty without the permission.
+  - `PlaceName`: `label` as shown ("Munnar, Kerala"), and `place` with `town`, `region`, `country` and `countryCode` to
+    match against. `place.id` is stable only for one version of the list, so never store it.
+  - `nameAt(coordinates)`: for a file that is not in the index yet.
+- A point gets the nearest town within 40 km, a larger one being preferred when nearly as close. Further out it gets no
+  name. Near a border the nearest town can be on the other side of it.
+- "The person's own country" (state shown, not country) is the language setting's region or the SIM's country.
+
 ## Delete and undo
 
 - Without media management access, Android's own confirmation is the only one shown.

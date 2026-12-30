@@ -45,6 +45,7 @@ fun ViewerTopBar(
     onFavourite: () -> Unit,
     onDetails: () -> Unit,
     modifier: Modifier = Modifier,
+    town: String? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -54,7 +55,7 @@ fun ViewerTopBar(
     ) {
         TopIconButton(R.drawable.ic_viewer_back, stringResource(R.string.viewer_back), onBack)
         Column(Modifier.weight(1f)) {
-            if (item != null) Title(item)
+            if (item != null) Title(item, town)
         }
         if (item != null) {
             TopIconButton(
@@ -77,7 +78,7 @@ fun ViewerTopBar(
 }
 
 @Composable
-private fun Title(item: MediaItem) {
+private fun Title(item: MediaItem, town: String?) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     Text(
@@ -90,7 +91,11 @@ private fun Title(item: MediaItem) {
     )
     val time = timeOfDay(context, item.takenAtMillis)
     Text(
-        text = if (item.isVideo) "$time, ${Formatter.formatShortFileSize(context, item.sizeBytes)}" else time,
+        text = listOfNotNull(
+            time,
+            Formatter.formatShortFileSize(context, item.sizeBytes).takeIf { item.isVideo },
+            town,
+        ).joinToString(),
         style = MaterialTheme.typography.bodySmall.copy(
             fontSize = TepalViewerSizes.SubtitleText,
             lineHeight = TepalViewerSizes.SubtitleLineHeight,

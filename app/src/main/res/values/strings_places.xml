@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="places_title">Places</string>
+    <plurals name="places_count">
+        <item quantity="one">%,d place</item>
+        <item quantity="other">%,d places</item>
+    </plurals>
+    <string name="places_open">Open place</string>
+    <string name="places_empty_title">No places yet</string>
+    <string name="places_empty_body">Places appear when your photos say where they were taken.</string>
+    <string name="places_gone_title">No photos here any more</string>
+    <string name="places_gone_body">They may have been moved or deleted.</string>
+    <string name="places_credit">Place names from GeoNames, CC BY 4.0</string>
+</resources>
