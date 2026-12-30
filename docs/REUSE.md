@@ -32,12 +32,12 @@ In use:
 |---|---|---|---|---|
 | Plus Jakarta Sans | Font project | OFL 1.1 | `app/src/main/res/font` | Licence in `docs/licenses/` |
 | Pull request checks | `dculussoftwares/lumen` | MIT | `.github/workflows/ci.yml` | Our own project |
+| Release workflow | `dculussoftwares/lumen` | MIT | `.github/workflows/release.yml` | Our own project |
 
 Planned for version 1:
 
 | What | From | Licence | Phase | Note |
 |---|---|---|---|---|
-| Release workflow | `dculussoftwares/lumen` | MIT | 10 | Our own project |
 | Fast scroller | Lumen Photos, `a01d3ea` | Apache 2.0 | 2 | Carry over its `NOTICE` credit |
 | Crop tool | ReFra 5.2.2, `libs/cropper` | Apache 2.0 | 7 | Also credit [Compose-Cropper](https://github.com/SmartToolFactory/Compose-Cropper), **MIT**: ReFra's copy has no notice in its folder |
 | Crop gestures | ReFra 5.2.2, `libs/gesture` | Apache 2.0 | 7 | From [Compose-Extended-Gestures](https://github.com/SmartToolFactory/Compose-Extended-Gestures), Apache 2.0 |
