@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,7 +41,9 @@ import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.openAppSettings
 import com.dculus.tepal.core.ui.ScreenTitle
+import com.dculus.tepal.core.ui.Swap
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.selection.SelectionState
 
 /** What the person can do from this screen, apart from browsing what is on it. */
 data class PhotosActions(
@@ -57,6 +60,7 @@ data class PhotosActions(
 @Composable
 fun PhotosScreen(
     onOpen: (MediaItem) -> Unit,
+    selection: SelectionState,
     modifier: Modifier = Modifier,
     viewModel: PhotosViewModel = hiltViewModel(),
 ) {
@@ -88,6 +92,7 @@ fun PhotosScreen(
             onRetry = viewModel::retry,
             onOpenCamera = if (hasCamera) context::openCamera else null,
         ),
+        selection = selection,
         modifier = modifier,
     )
 }
@@ -99,9 +104,19 @@ internal fun PhotosContent(
     canChooseSome: Boolean,
     actions: PhotosActions,
     modifier: Modifier = Modifier,
+    selection: SelectionState = remember { SelectionState() },
 ) {
+    // There is nothing to select on these screens, and no way to leave selection from them.
+    val nothingToSelect = state == PhotosUiState.NoAccess || state is PhotosUiState.Empty
+    LaunchedEffect(nothingToSelect) {
+        if (nothingToSelect) selection.stop()
+    }
     Column(modifier.fillMaxSize()) {
-        ScreenTitle(stringResource(R.string.tab_photos))
+        if (state is PhotosUiState.Content) {
+            PhotosHeader(state.timeline, selection)
+        } else {
+            ScreenTitle(stringResource(R.string.tab_photos))
+        }
         when (state) {
             PhotosUiState.Loading -> Unit
             PhotosUiState.NoAccess -> NoAccess(canAskAgain, canChooseSome, actions)
@@ -115,7 +130,7 @@ internal fun PhotosContent(
                 }
             }
             is PhotosUiState.Empty -> Empty(state.partial, canChooseSome, actions)
-            is PhotosUiState.Content -> Library(state, canChooseSome, actions)
+            is PhotosUiState.Content -> Library(state, selection, canChooseSome, actions)
         }
     }
 }
@@ -183,7 +198,12 @@ private fun Empty(partial: Boolean, canChooseSome: Boolean, actions: PhotosActio
 }
 
 @Composable
-private fun Library(state: PhotosUiState.Content, canChooseSome: Boolean, actions: PhotosActions) {
+private fun Library(
+    state: PhotosUiState.Content,
+    selection: SelectionState,
+    canChooseSome: Boolean,
+    actions: PhotosActions,
+) {
     val timeline = state.timeline
     var view by rememberSaveable { mutableStateOf(PhotosView.Days) }
     val daysState = rememberLazyGridState()
@@ -213,13 +233,20 @@ private fun Library(state: PhotosUiState.Content, canChooseSome: Boolean, action
         null
     }
 
-    ViewSwitch(view, { view = it }, Modifier.padding(horizontal = TepalSizes.ScreenPadding))
+    // Selecting happens among the photos themselves; the view chosen before comes back afterwards.
+    val shown = if (selection.active) PhotosView.Days else view
+    Swap(
+        showSecond = selection.active,
+        first = { ViewSwitch(shown, { view = it }, Modifier.padding(horizontal = TepalSizes.ScreenPadding)) },
+        second = { SelectionHint() },
+    )
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val room = maxWidth - TepalSizes.ScreenPadding * 2 + TepalSizes.TileGap
         val columns = (room / (TepalSizes.TileTarget + TepalSizes.TileGap)).toInt().coerceAtLeast(3)
         val index = remember(timeline, columns, leading) { DaysIndex(timeline.days, columns, leading) }
-        when (view) {
-            PhotosView.Days -> DaysGrid(timeline.days, index, columns, daysState, labels, banner, actions.onOpen)
+        when (shown) {
+            PhotosView.Days ->
+                DaysGrid(timeline, index, columns, daysState, labels, banner, selection, actions.onOpen)
             PhotosView.Months -> MonthsList(timeline.months, monthsState, labels, banner, onMonth = { i ->
                 val month = timeline.months[i].month
                 daysState.requestScrollToItem(index.headerOfDay(timeline.firstDayOf(month)))

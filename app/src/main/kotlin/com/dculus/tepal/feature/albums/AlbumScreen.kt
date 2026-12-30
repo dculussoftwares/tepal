@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -33,7 +34,12 @@ import com.dculus.tepal.core.ui.PhotoTile
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.SubPageHeader
+import com.dculus.tepal.core.ui.Swap
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.selection.SelectButton
+import com.dculus.tepal.core.ui.selection.SelectionState
+import com.dculus.tepal.core.ui.selection.SelectionTopBar
+import com.dculus.tepal.core.ui.selection.dragSelect
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
@@ -41,6 +47,7 @@ import java.time.ZoneId
 @Composable
 fun AlbumScreen(
     viewModel: AlbumViewModel,
+    selection: SelectionState,
     onBack: () -> Unit,
     onOpen: (MediaItem) -> Unit,
     onAddPhotos: () -> Unit,
@@ -49,6 +56,7 @@ fun AlbumScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     AlbumContent(
         state = state,
+        selection = selection,
         isFavourites = viewModel.key == null,
         // Android lets apps add files only to some folders.
         canAdd = viewModel.key?.let { allows(it, photos = true, videos = false) } == true,
@@ -62,6 +70,7 @@ fun AlbumScreen(
 @Composable
 internal fun AlbumContent(
     state: AlbumUiState,
+    selection: SelectionState,
     isFavourites: Boolean,
     canAdd: Boolean,
     onBack: () -> Unit,
@@ -70,13 +79,26 @@ internal fun AlbumContent(
     modifier: Modifier = Modifier,
 ) {
     val content = state as? AlbumUiState.Content
+    // A photo that left the album, or is no longer a favourite, must not stay selected out of sight.
+    LaunchedEffect(content?.items) {
+        val items = content?.items ?: return@LaunchedEffect
+        if (items.isEmpty()) selection.stop() else selection.retain(items.mapTo(HashSet()) { it.id })
+    }
     val locale = LocalConfiguration.current.locales[0]
     val labels = remember(locale) { DateLabels(locale) }
     Column(modifier.fillMaxSize()) {
-        SubPageHeader(
-            title = if (isFavourites) stringResource(R.string.albums_favourites) else content?.name.orEmpty(),
-            subtitle = content?.let { subtitle(it, labels) },
-            onBack = onBack,
+        Swap(
+            showSecond = selection.active,
+            first = {
+                SubPageHeader(
+                    title = if (isFavourites) stringResource(R.string.albums_favourites) else content?.name.orEmpty(),
+                    subtitle = content?.let { subtitle(it, labels) },
+                    onBack = onBack,
+                ) {
+                    if (!content?.items.isNullOrEmpty()) SelectButton(selection::start)
+                }
+            },
+            second = { SelectionTopBar(content?.items.orEmpty(), selection) },
         )
         when {
             state == AlbumUiState.Unavailable -> MessagePage {
@@ -105,7 +127,7 @@ internal fun AlbumContent(
                     }
                 }
             }
-            else -> Grid(content.items, labels, if (canAdd) onAddPhotos else null, onOpen)
+            else -> Grid(content.items, labels, selection, if (canAdd) onAddPhotos else null, onOpen)
         }
     }
 }
@@ -124,7 +146,13 @@ private fun subtitle(content: AlbumUiState.Content, labels: DateLabels): String 
 }
 
 @Composable
-private fun Grid(items: List<MediaItem>, labels: DateLabels, onAddPhotos: (() -> Unit)?, onOpen: (MediaItem) -> Unit) {
+private fun Grid(
+    items: List<MediaItem>,
+    labels: DateLabels,
+    selection: SelectionState,
+    onAddPhotos: (() -> Unit)?,
+    onOpen: (MediaItem) -> Unit,
+) {
     val state = rememberLazyGridState()
     val zone = remember { ZoneId.systemDefault() }
     val noDate = stringResource(R.string.photos_no_date)
@@ -145,7 +173,9 @@ private fun Grid(items: List<MediaItem>, labels: DateLabels, onAddPhotos: (() ->
                 ),
                 horizontalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
                 verticalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .dragSelect(state, selection, items, TepalSizes.ScreenPadding),
             ) {
                 if (onAddPhotos != null) {
                     item(key = "add", span = { GridItemSpan(maxLineSpan) }) {
@@ -166,6 +196,7 @@ private fun Grid(items: List<MediaItem>, labels: DateLabels, onAddPhotos: (() ->
                         item,
                         date(item)?.let(labels::date) ?: noDate,
                         labels.length(item.durationMillis),
+                        selection,
                         onOpen,
                         Modifier.aspectRatio(1f),
                     )

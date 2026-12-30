@@ -8,9 +8,6 @@ import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -31,17 +28,6 @@ class TransferCenterTest {
     private val gateway get() = harness.gateway
     private val thread = Executors.newSingleThreadExecutor().asCoroutineDispatcher()
     private val scopes = mutableListOf<CoroutineScope>()
-    private val library = MutableStateFlow<MediaState>(MediaState.Ready(emptyList()))
-    private val repository = object : MediaRepository {
-        override val access = MutableStateFlow(PhotoAccess.All)
-        override val library = this@TransferCenterTest.library
-        override val bin = MutableStateFlow<MediaState>(MediaState.Loading)
-        override val albums: Flow<List<Album>> = emptyFlow()
-
-        override fun onAccessMayHaveChanged() = Unit
-
-        override fun refresh() = Unit
-    }
     private val target = AlbumKey(FakeGateway.PRIMARY, "Pictures/Trip/")
 
     @After
@@ -49,7 +35,7 @@ class TransferCenterTest {
 
     private fun center(changes: DefaultMediaChanges = harness.changes()): TransferCenter {
         val scope = CoroutineScope(SupervisorJob() + thread).also(scopes::add)
-        return TransferCenter(changes, repository, scope)
+        return TransferCenter(changes, scope)
     }
 
     private fun <T> onThread(block: suspend () -> T): T = runBlocking { withContext(thread) { block() } }
@@ -96,7 +82,7 @@ class TransferCenterTest {
         assertEquals(items.map { it.uri }, trashedByRequest())
         onThread { center.launched(Any()) }
         bin(items)
-        onThread { center.answered(approvedRequests = 1, refused = false) }
+        onThread { center.answered(agreed = true) }
         val report = center.report()
 
         assertEquals(2, report.done)
@@ -113,13 +99,71 @@ class TransferCenterTest {
         center.start(items, isMove = true)
         center.ask()
         onThread { center.launched(Any()) }
-        onThread { center.answered(approvedRequests = 0, refused = true) }
+        onThread { center.answered(agreed = false) }
         val report = center.report()
 
         assertEquals(0, report.done)
         assertEquals(2, report.keptBoth)
         assertEquals(2, gateway.publishedCopies().size)
         assertTrue(items.all { gateway.files.getValue(it.uri).isTrashed.not() })
+    }
+
+    private fun largeMove(): Pair<TransferCenter, List<MediaItem>> {
+        val items = List(5) { gateway.add("$it.jpg") }
+        val center = center(harness.changes(requestLimit = 2))
+        center.start(items, isMove = true)
+        return center to items
+    }
+
+    /** Agrees to the open request, as Android does it, and returns how many items it was about. */
+    private fun TransferCenter.agree(): Int {
+        ask()
+        val asked = gateway.trashed.single().toList()
+        gateway.trashed.clear()
+        asked.forEach { gateway.files.getValue(it).isTrashed = true }
+        onThread { launched(Any()) }
+        onThread { answered(agreed = true) }
+        return asked.size
+    }
+
+    @Test
+    fun `a move larger than one request asks again after each answer`() {
+        val (center, items) = largeMove()
+
+        assertEquals(listOf(2, 2, 1), List(3) { center.agree() })
+        val report = center.report()
+
+        assertEquals(5, report.done)
+        assertEquals(0, report.keptBoth)
+        assertTrue(items.all { gateway.files.getValue(it.uri).isTrashed })
+    }
+
+    @Test
+    fun `refusing the second request of a large move reports exactly what moved`() {
+        val (center, _) = largeMove()
+
+        center.agree()
+        center.ask()
+        onThread { center.answered(agreed = false) }
+        val report = center.report()
+
+        assertEquals(2, report.done)
+        assertEquals(3, report.keptBoth)
+    }
+
+    @Test
+    fun `an answer that changed nothing is not asked about for ever`() {
+        val a = gateway.add("a.jpg")
+        val center = center()
+        center.start(listOf(a), isMove = true)
+        center.ask()
+
+        onThread { center.answered(agreed = true) }
+        val report = center.report()
+
+        assertEquals(0, report.done)
+        assertEquals(1, report.keptBoth)
+        assertNull(center.state.value.ask)
     }
 
     @Test
@@ -134,7 +178,7 @@ class TransferCenterTest {
         assertEquals(listOf(good.uri), trashedByRequest())
         onThread { center.launched(Any()) }
         bin(listOf(good))
-        onThread { center.answered(1, false) }
+        onThread { center.answered(agreed = true) }
         val report = center.report()
 
         assertEquals(1, report.done)
@@ -156,7 +200,7 @@ class TransferCenterTest {
         assertEquals(listOf(a.uri), trashedByRequest())
         onThread { center.launched(Any()) }
         bin(listOf(a))
-        onThread { center.answered(1, false) }
+        onThread { center.answered(agreed = true) }
         val report = center.report()
 
         assertEquals(1, report.done)
@@ -183,7 +227,6 @@ class TransferCenterTest {
     @Test
     fun `an empty request list with the original still there is not a move`() {
         val a = gateway.add("a.jpg")
-        library.value = MediaState.Ready(listOf(a))
         val changes = harness.changes()
         // Android cannot build the request, so the original stays and that is said.
         val center = center(changes)
@@ -248,7 +291,7 @@ class TransferCenterTest {
         center.ask()
         onThread { center.launched(Any()) }
         bin(items)
-        onThread { center.answered(1, false) }
+        onThread { center.answered(agreed = true) }
 
         assertEquals(2, center.report().done)
     }
@@ -334,7 +377,7 @@ class TransferCenterTest {
         onThread { center.markFavourites(report.key) }
         center.ask()
         onThread { center.launched(Any()) }
-        onThread { center.answered(1, false) }
+        onThread { center.answered(agreed = true) }
 
         assertEquals(report.favouritesNotKept, gateway.favourited.flatten())
         assertTrue(center.state.value.reports.single().favouritesNotKept.isEmpty())

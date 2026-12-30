@@ -2,9 +2,20 @@ package com.dculus.tepal.feature.photos
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import com.dculus.tepal.core.ui.TepalSizes
+
+/** Which of the three tiles in a [Mosaic] of this [width] is at [at], counted from its start. */
+internal fun mosaicTile(at: Offset, width: Float, gap: Float): Int {
+    val small = (width - 2 * gap) / 3
+    return when {
+        at.x < width - small - gap / 2 -> 0
+        at.y < small + gap / 2 -> 1
+        else -> 2
+    }
+}
 
 /** One tile two cells wide and tall, with two ordinary tiles stacked beside it. */
 @Composable

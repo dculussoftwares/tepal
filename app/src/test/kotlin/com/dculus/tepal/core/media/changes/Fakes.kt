@@ -345,9 +345,14 @@ class Harness(val gateway: FakeGateway = FakeGateway()) {
     var now = 0L
 
     /** A new one is what a restarted app has. */
-    fun changes() = DefaultMediaChanges(
-        gateway, journal, CoroutineScope(SupervisorJob() + Dispatchers.Default + ignoreKill), Dispatchers.Default,
-    ) { now += 30; now }
+    fun changes(requestLimit: Int = 2_000) = DefaultMediaChanges(
+        gateway,
+        journal,
+        CoroutineScope(SupervisorJob() + Dispatchers.Default + ignoreKill),
+        Dispatchers.Default,
+        clock = { now += 30; now },
+        requestLimit = requestLimit,
+    )
 
     internal fun recovery() = Recovery(gateway, journal)
 

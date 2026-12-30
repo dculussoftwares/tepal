@@ -13,12 +13,12 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -36,6 +36,7 @@ import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TransferCard
 import com.dculus.tepal.core.ui.TransferRequests
 import com.dculus.tepal.core.ui.transferCardShown
+import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.feature.albums.AlbumFilter
 import com.dculus.tepal.feature.albums.CopyMoveRoute
 import com.dculus.tepal.feature.albums.albumsScreens
@@ -43,9 +44,13 @@ import com.dculus.tepal.feature.albums.albumsTab
 import com.dculus.tepal.feature.albums.openAlbum
 import com.dculus.tepal.feature.albums.openAllAlbums
 import com.dculus.tepal.feature.albums.rememberCopyMove
+import com.dculus.tepal.feature.bin.BinRoute
+import com.dculus.tepal.feature.bin.binDestination
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.editor.editorScreen
 import com.dculus.tepal.feature.photos.photosDestination
+import com.dculus.tepal.feature.select.SelectionScaffold
+import com.dculus.tepal.feature.select.SelectionViewModel
 import com.dculus.tepal.feature.viewer.ViewerRoute
 import com.dculus.tepal.feature.viewer.ViewerSource
 import com.dculus.tepal.feature.viewer.viewerScreen
@@ -94,8 +99,8 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges) {
                             onOpen = { navController.view(ViewerSource.Library, it) },
                             onOpenAlbum = navController::openAlbum,
                             onSeeAll = navController::openAllAlbums,
-                            // Connect the bin screen here.
-                            onOpenBin = null,
+                            onOpenBin = { navController.navigate(BinRoute) { launchSingleTop = true } },
+                            onAddToAlbum = { copyMove(it, null) },
                         )
                     }
                     albumsScreens(
@@ -104,6 +109,12 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges) {
                             navController.view(album?.let(ViewerSource::Album) ?: ViewerSource.Favourites, item)
                         },
                         copyMove = copyMove,
+                        selectable = { content -> Selectable(onAddToAlbum = { copyMove(it, null) }, content) },
+                    )
+                    binDestination(
+                        repository,
+                        changes,
+                        onBack = { navController.popBackStack<BinRoute>(inclusive = true) },
                     )
                     viewerScreen(
                         repository,
@@ -126,12 +137,25 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges) {
 private fun NavHostController.view(source: ViewerSource, item: MediaItem) =
     navigate(ViewerRoute.of(source, item.id)) { launchSingleTop = true }
 
+/** A full screen page whose photos can be selected. Each page has a selection of its own. */
+@Composable
+private fun Selectable(
+    onAddToAlbum: (List<MediaItem>) -> Unit,
+    content: @Composable (SelectionState) -> Unit,
+) {
+    val model = hiltViewModel<SelectionViewModel>()
+    SelectionScaffold(model, onAddToAlbum = onAddToAlbum) { padding ->
+        Box(Modifier.padding(padding).consumeWindowInsets(padding)) { content(model.selection) }
+    }
+}
+
 @Composable
 private fun Tabs(
     onOpen: (MediaItem) -> Unit,
     onOpenAlbum: (AlbumKey?) -> Unit,
     onSeeAll: (AlbumFilter) -> Unit,
-    onOpenBin: (() -> Unit)?,
+    onOpenBin: () -> Unit,
+    onAddToAlbum: (List<MediaItem>) -> Unit,
 ) {
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
@@ -139,13 +163,13 @@ private fun Tabs(
         entry?.destination?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
     } ?: TopLevelTab.Photos
 
-    Scaffold(
-        bottomBar = {
-            Column {
-                TransferCard()
-                TepalBottomBar(selected, onSelect = navController::switchTo)
-            }
-        },
+    val selecting = hiltViewModel<SelectionViewModel>()
+
+    SelectionScaffold(
+        model = selecting,
+        aboveBar = { TransferCard() },
+        bottomBar = { TepalBottomBar(selected, onSelect = navController::switchTo) },
+        onAddToAlbum = onAddToAlbum,
     ) { padding ->
         NavHost(
             navController = navController,
@@ -154,7 +178,7 @@ private fun Tabs(
             exitTransition = { ExitTransition.None },
             modifier = Modifier.padding(padding),
         ) {
-            photosDestination(onOpen)
+            photosDestination(selecting.selection, onOpen)
             albumsTab(onOpenAlbum, onSeeAll, onOpenBin)
         }
     }

@@ -21,6 +21,7 @@ import androidx.navigation.toRoute
 import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.CopyMoveHandoff
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.navigation.AlbumsRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -62,8 +63,7 @@ fun rememberCopyMove(navController: NavHostController): (List<MediaItem>, AlbumK
 fun NavGraphBuilder.albumsTab(
     onOpenAlbum: (AlbumKey?) -> Unit,
     onSeeAll: (AlbumFilter) -> Unit,
-    /** Null until there is a bin screen; the row is then left out. */
-    onOpenBin: (() -> Unit)?,
+    onOpenBin: () -> Unit,
 ) {
     composable<AlbumsRoute> { AlbumsScreen(onOpenAlbum, onSeeAll, onOpenBin) }
 }
@@ -76,11 +76,13 @@ fun NavHostController.openAllAlbums(filter: AlbumFilter) = navigate(AllAlbumsRou
  * The full screen pages and the picker, which go beside the tabs.
  *
  * @param onOpen a photo in an album was tapped; the album is null for Favourites.
+ * @param selectable puts the actions on selected photos around a page that lets people select them.
  */
 fun NavGraphBuilder.albumsScreens(
     navController: NavHostController,
     onOpen: (MediaItem, AlbumKey?) -> Unit,
     copyMove: (List<MediaItem>, AlbumKey?) -> Unit,
+    selectable: @Composable (content: @Composable (SelectionState) -> Unit) -> Unit,
 ) {
     composable<AllAlbumsRoute> { entry ->
         Page {
@@ -95,13 +97,16 @@ fun NavGraphBuilder.albumsScreens(
         val route = entry.toRoute<AlbumRoute>()
         val key = route.volume?.let { AlbumKey(it, route.relativePath.orEmpty()) }
         val viewModel = hiltViewModel<AlbumViewModel, AlbumViewModel.Factory> { it.create(key) }
-        Page {
-            AlbumScreen(
-                viewModel = viewModel,
-                onBack = { navController.popBackStack() },
-                onOpen = { onOpen(it, key) },
-                onAddPhotos = { key?.let { navController.navigate(AddPhotosRoute(it.volume, it.relativePath)) } },
-            )
+        selectable { selection ->
+            Page {
+                AlbumScreen(
+                    viewModel = viewModel,
+                    selection = selection,
+                    onBack = { navController.popBackStack() },
+                    onOpen = { onOpen(it, key) },
+                    onAddPhotos = { key?.let { navController.navigate(AddPhotosRoute(it.volume, it.relativePath)) } },
+                )
+            }
         }
     }
     composable<AddPhotosRoute> { entry ->

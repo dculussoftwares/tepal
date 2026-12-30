@@ -99,7 +99,7 @@ class FakeChanges : MediaChanges {
     override fun copy(items: List<MediaItem>, to: AlbumKey) = error("not used")
     override fun move(items: List<MediaItem>, to: AlbumKey) = error("not used")
     override fun cancelTransfer() = Unit
-    override suspend fun originalsToBinRequests(transferId: Long): BinOriginals = error("not used")
+    override suspend fun originalsToBinRequest(transferId: Long): BinOriginals = error("not used")
     override suspend fun onOriginalsHandled(transferId: Long, binned: Boolean) = Unit
 }
 
