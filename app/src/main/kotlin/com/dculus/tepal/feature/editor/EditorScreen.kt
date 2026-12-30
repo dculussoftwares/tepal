@@ -1,6 +1,7 @@
 package com.dculus.tepal.feature.editor
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.PillButton
@@ -109,14 +111,19 @@ fun EditorScreen(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (andr
 private fun DarkStatusBar(key: Any) {
     val view = LocalView.current
     val lightPanel = MaterialTheme.colorScheme.surfaceContainer == TepalColors.Surface
-    DisposableEffect(view, lightPanel, key) {
-        val controller = view.windowInsetsController
-        val before = controller?.systemBarsAppearance ?: 0
-        val status = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-        val navigation = android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+    val activity = LocalActivity.current
+    DisposableEffect(activity, view, lightPanel, key) {
+        // The compat controller: on Android 11 the platform call cannot clear what edge to edge has set.
+        val controller = activity?.let { WindowCompat.getInsetsController(it.window, view) }
+        val statusBefore = controller?.isAppearanceLightStatusBars == true
+        val navigationBefore = controller?.isAppearanceLightNavigationBars == true
+        controller?.isAppearanceLightStatusBars = false
         // The navigation bar sits on the tools panel, which follows the theme.
-        controller?.setSystemBarsAppearance(if (lightPanel) navigation else 0, status or navigation)
-        onDispose { controller?.setSystemBarsAppearance(before, status or navigation) }
+        controller?.isAppearanceLightNavigationBars = lightPanel
+        onDispose {
+            controller?.isAppearanceLightStatusBars = statusBefore
+            controller?.isAppearanceLightNavigationBars = navigationBefore
+        }
     }
 }
 
