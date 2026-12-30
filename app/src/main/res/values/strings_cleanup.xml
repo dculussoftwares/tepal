@@ -5,6 +5,7 @@
     <string name="cleanup_card_button">Clean up</string>
     <string name="cleanup_reading">Looking at your photos: %1$,d of %2$,d</string>
     <string name="cleanup_partial">Looking only at the photos you shared with Tepal.</string>
+    <string name="cleanup_no_location">Exact copies are not shown: Tepal may not see where photos were taken, so it cannot be sure that two files are the same.</string>
     <string name="cleanup_empty_title">Nothing to clean up</string>
     <string name="cleanup_empty_body">No copies, look-alikes, old screenshots or large videos were found.</string>
 

@@ -167,6 +167,14 @@ private fun Results(
             modifier = margin,
         )
     }
+    if (!content.canProveCopies) {
+        Text(
+            stringResource(R.string.cleanup_no_location),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = margin,
+        )
+    }
     if (findings.isEmpty) {
         if (!content.reading) {
             MessagePage {

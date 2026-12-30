@@ -44,6 +44,7 @@ private class FakeDao(vararg saved: PhotoPrint) : PhotoPrintDao {
 }
 
 private class FakeReader : PrintReader {
+    override var seesWholeFiles = true
     val printed = mutableListOf<Long>()
     val hashed = mutableListOf<Long>()
     val content = mutableMapOf<Long, String>()
@@ -57,7 +58,7 @@ private class FakeReader : PrintReader {
 
     override suspend fun digest(item: MediaItem): String? {
         hashed += item.id
-        return content[item.id]
+        return content[item.id].takeIf { seesWholeFiles }
     }
 }
 
@@ -181,6 +182,29 @@ class CleanUpViewModelTest {
             // Asked again, the person has seen the page as it now is.
             advanceUntilIdle()
         }
+    }
+
+    @Test
+    fun `without the right to see locations nothing is called an exact copy, not even from memory`() = test {
+        val items = copies(1, 2)
+        items.forEach { memory.put(it, "same") }
+        reader.seesWholeFiles = false
+        val model = model(FakeMedia(items))
+        advanceUntilIdle()
+
+        assertTrue(model.content().findings.exact.isEmpty())
+        assertEquals(false, model.content().canProveCopies)
+        assertTrue(reader.hashed.isEmpty())
+    }
+
+    @Test
+    fun `losing that right before deleting keeps the copy`() = test {
+        val items = copies(1, 2)
+        val model = model(FakeMedia(items))
+        advanceUntilIdle()
+        reader.seesWholeFiles = false
+
+        assertEquals(emptyList<MediaItem>(), model.verify(listOf(items[1])))
     }
 
     @Test

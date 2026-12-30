@@ -1,8 +1,11 @@
 package com.dculus.tepal.core.media
 
+import android.Manifest.permission.ACCESS_MEDIA_LOCATION
 import android.content.ContentResolver
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.provider.MediaStore
 import android.util.Log
 import android.util.Size
 import com.dculus.tepal.core.data.PhotoPrint
@@ -27,7 +30,13 @@ interface PrintReader {
     /** Null when the file cannot be opened now; a print without hashes when it opens but is no picture. */
     fun print(item: MediaItem): PhotoPrint?
 
-    /** SHA-256 of the whole file as it is now, or null when it cannot be read. Can be cancelled midway. */
+    /**
+     * False when Android blanks out where photos were taken. A photo and a copy that has lost its location then read
+     * the same, so nothing may be called an exact copy.
+     */
+    val seesWholeFiles: Boolean
+
+    /** SHA-256 of the whole file as it is now, or null when it cannot be read whole. Can be cancelled midway. */
     suspend fun digest(item: MediaItem): String?
 }
 
@@ -48,9 +57,12 @@ class DigestMemory @Inject constructor() {
 }
 
 internal class AndroidPrintReader @Inject constructor(
-    @ApplicationContext context: Context,
+    @param:ApplicationContext private val context: Context,
 ) : PrintReader {
     private val resolver: ContentResolver = context.contentResolver
+
+    override val seesWholeFiles: Boolean
+        get() = context.checkSelfPermission(ACCESS_MEDIA_LOCATION) == PackageManager.PERMISSION_GRANTED
 
     override fun print(item: MediaItem): PhotoPrint? = try {
         val bitmap = resolver.loadThumbnail(item.uri, Size(THUMBNAIL_PX, THUMBNAIL_PX), null)
@@ -71,8 +83,9 @@ internal class AndroidPrintReader @Inject constructor(
         false
     }
 
-    override suspend fun digest(item: MediaItem): String? = try {
-        resolver.openInputStream(item.uri)?.use { stream ->
+    override suspend fun digest(item: MediaItem): String? = if (!seesWholeFiles) null else try {
+        // Fails rather than giving a file with its location blanked, should the permission go in the meantime.
+        resolver.openInputStream(MediaStore.setRequireOriginal(item.uri))?.use { stream ->
             val sha = MessageDigest.getInstance("SHA-256")
             val buffer = ByteArray(BUFFER_BYTES)
             while (true) {

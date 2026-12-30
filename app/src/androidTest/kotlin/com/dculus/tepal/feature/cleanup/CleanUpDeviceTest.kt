@@ -1,5 +1,6 @@
 package com.dculus.tepal.feature.cleanup
 
+import android.Manifest
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
@@ -7,6 +8,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.net.Uri
+import android.os.Build
+import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.provider.MediaStore.MediaColumns
 import androidx.core.graphics.createBitmap
@@ -14,14 +17,19 @@ import androidx.core.graphics.scale
 import androidx.exifinterface.media.ExifInterface
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.dculus.tepal.core.media.AndroidPrintReader
 import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.MediaStoreReader
 import java.io.ByteArrayOutputStream
+import java.io.File
 import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -32,6 +40,15 @@ class CleanUpDeviceTest {
     private val resolver = context.contentResolver
     private val folder = "Pictures/TepalCleanUp-${System.nanoTime()}/"
     private val made = mutableListOf<Uri>()
+
+    @Before
+    fun allow() {
+        val read = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE
+        for (permission in listOf(read, Manifest.permission.ACCESS_MEDIA_LOCATION)) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation
+                .grantRuntimePermission(context.packageName, permission)
+        }
+    }
 
     @After
     fun removeOurOwnTestFiles() {
@@ -81,6 +98,44 @@ class CleanUpDeviceTest {
         }
         resolver.update(uri, ContentValues().apply { put(MediaColumns.IS_PENDING, 0) }, null, null)
         return uri.lastPathSegment!!.toLong()
+    }
+
+    private fun shell(command: String): String {
+        val output = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
+        return ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes().decodeToString() }
+    }
+
+    /** Files of another app, the same but for where they were taken. */
+    @Test
+    fun aCopyWithAnotherLocationIsNoExactCopy(): Unit = runBlocking {
+        val name = "TepalCleanUp-${System.nanoTime()}"
+        val own = File(context.getExternalFilesDir(null), "$name.jpg")
+        fun place(suffix: String, latitude: Double, longitude: Double) {
+            own.writeBytes(jpeg(scene(4)))
+            ExifInterface(own).apply {
+                setLatLong(latitude, longitude)
+                saveAttributes()
+            }
+            shell("cp ${own.path} /sdcard/Pictures/$name-$suffix.jpg")
+            shell("content call --uri content://media/ --method scan_file --arg /storage/emulated/0/Pictures/$name-$suffix.jpg")
+        }
+        try {
+            place("a", 10.0889, 77.0595)
+            place("b", 9.9252, 78.1198)
+            place("c", 10.0889, 77.0595)
+            val items = (MediaStoreReader(resolver).read(binned = false) as MediaState.Ready)
+                .items.filter { it.name.startsWith(name) }.sortedBy { it.name }
+            assertEquals(3, items.size)
+            assertEquals(1, items.map { it.sizeBytes }.distinct().size)
+            val reader = AndroidPrintReader(context)
+            val (a, b, c) = items.map { reader.digest(it) }
+            assertNotNull(a)
+            assertNotEquals(a, b)
+            assertEquals(a, c)
+        } finally {
+            own.delete()
+            shell("rm -f /sdcard/Pictures/$name-a.jpg /sdcard/Pictures/$name-b.jpg /sdcard/Pictures/$name-c.jpg")
+        }
     }
 
     @Test

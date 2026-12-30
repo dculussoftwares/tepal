@@ -47,6 +47,8 @@ internal sealed interface CleanUpState {
         val read: Int,
         val toRead: Int,
         val partial: Boolean,
+        /** False when copies cannot be told apart from photos that lost their location. */
+        val canProveCopies: Boolean = true,
     ) : CleanUpState {
         val reading get() = read < toRead
     }
@@ -110,7 +112,7 @@ internal class CleanUpViewModel(
         val byId = items.associateBy { it.id }
         val shots = items.map { it.toShot() }
         loadPrints(byId)
-        val unhashed = sameSize(shots)
+        val unhashed = (if (reader.seesWholeFiles) sameSize(shots) else emptyList())
             .map { byId.getValue(it.id) }
             .filter { memory.get(it) == null && it.version() !in unreadable }
         val unprinted = items.filter { !it.isVideo && !prints.matches(it) && it.version() !in unreadable }
@@ -179,13 +181,14 @@ internal class CleanUpViewModel(
     ): CleanUpState.Content {
         val current = byId.values.filter { prints.matches(it) }.associate { it.id to prints.getValue(it.id) }
         val digests = HashMap<Long, String>()
-        for (item in byId.values) memory.get(item)?.let { digests[item.id] = it }
+        val wholeFiles = reader.seesWholeFiles
+        if (wholeFiles) for (item in byId.values) memory.get(item)?.let { digests[item.id] = it }
         val findings = findings(shots, current, digests, now())
         for (group in findings.exact) {
             val offer = Offer(digests.getValue(group.first().id), group.map { it.id })
             group.forEach { offered[it.id] = offer }
         }
-        return CleanUpState.Content(findings, byId, read, toRead, partial)
+        return CleanUpState.Content(findings, byId, read, toRead, partial, wholeFiles)
     }
 
     /**
