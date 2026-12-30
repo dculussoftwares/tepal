@@ -1,0 +1,18 @@
+# Weekly updates against the default branch (main), one grouped pull request per ecosystem.
+# No target-branch: setting it would stop these settings applying to security updates.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      gradle:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
