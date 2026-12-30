@@ -129,6 +129,9 @@ object TepalSizes {
     val WelcomeMark = 72.dp
     val WelcomePointIconBox = 40.dp
     val WelcomePointIcon = 20.dp
+    /** Less height than this, as with a keyboard on a phone held sideways, has no room for a title. */
+    val ShortHeight = 200.dp
+
     /** Keeps lines readable on wide screens. */
     val ContentMaxWidth = 560.dp
 }

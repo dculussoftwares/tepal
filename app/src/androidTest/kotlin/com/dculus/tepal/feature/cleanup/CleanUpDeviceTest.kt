@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.provider.MediaStore.MediaColumns
@@ -109,7 +110,9 @@ class CleanUpDeviceTest {
     @Test
     fun aCopyWithAnotherLocationIsNoExactCopy(): Unit = runBlocking {
         val name = "TepalCleanUp-${System.nanoTime()}"
-        val own = File(context.getExternalFilesDir(null), "$name.jpg")
+        // In a shared folder, because the shell cannot read the app's own one on Android 11.
+        val pictures = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
+        val own = File(pictures, "Source-$name.jpg")
         fun place(suffix: String, latitude: Double, longitude: Double) {
             own.writeBytes(jpeg(scene(4)))
             ExifInterface(own).apply {

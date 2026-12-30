@@ -1,0 +1,158 @@
+package com.dculus.tepal.core.search
+
+import com.dculus.tepal.core.media.Album
+import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.media.albumsOf
+import com.dculus.tepal.core.places.PlaceGroup
+import com.dculus.tepal.core.places.PlaceIndex
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Locale
+
+/** What was found. [items] are newest first; [places] and [albums] are those the words name. */
+data class SearchResult(
+    val items: List<MediaItem>,
+    val places: List<PlaceGroup> = emptyList(),
+    val albums: List<Album> = emptyList(),
+)
+
+/** Words worth offering before anything is typed. Each one finds something. */
+data class Suggestions(
+    val places: List<String> = emptyList(),
+    val albums: List<String> = emptyList(),
+    val years: List<Int> = emptyList(),
+    val videos: Boolean = false,
+    val favourites: Boolean = false,
+    val screenshots: Boolean = false,
+)
+
+/**
+ * One reading of the library made ready to search: built once, then only read.
+ *
+ * Every name is kept as `" word word"`, so that "a word starts with this" is one `contains`. Items of one album or
+ * one town share its text.
+ *
+ * @param items newest first.
+ */
+class SearchIndex(
+    private val items: List<MediaItem>,
+    places: PlaceIndex = PlaceIndex(),
+    locale: Locale = Locale.getDefault(),
+    zone: ZoneId = ZoneId.systemDefault(),
+) {
+    private val parser = QueryParser(locale)
+
+    private val albums = albumsOf(items)
+    private val albumTexts: List<String> = albums.map { textOf(it.name) }
+    private val placeGroups = places.places
+    private val placeTexts: List<String> = placeGroups.map { group ->
+        val place = group.name.place
+        textOf(listOfNotNull(place.town, place.region, place.country).joinToString(" "))
+    }
+
+    private val names = Array(items.size) { textOf(items[it].name) }
+    private val albumOf: Array<String>
+    private val placeOf: Array<String>
+
+    /** `year * 10000 + month * 100 + day`, or 0 for an item with no date. */
+    private val dates = IntArray(items.size)
+    private val epochDays = IntArray(items.size)
+    private val kinds = ByteArray(items.size)
+
+    init {
+        val byAlbum = albums.indices.associate { albums[it].key to albumTexts[it] }
+        albumOf = Array(items.size) { byAlbum.getValue(items[it].album) }
+        val byItem = HashMap<Long, String>()
+        placeGroups.forEachIndexed { i, group -> group.items.forEach { byItem[it.id] = placeTexts[i] } }
+        placeOf = Array(items.size) { byItem[items[it].id].orEmpty() }
+        val rules = zone.rules
+        items.forEachIndexed { i, item ->
+            kinds[i] = kindOf(item).toByte()
+            if (item.takenAtMillis <= 0) return@forEachIndexed
+            val instant = Instant.ofEpochMilli(item.takenAtMillis)
+            val seconds = instant.epochSecond + rules.getOffset(instant).totalSeconds
+            val date = LocalDate.ofEpochDay(Math.floorDiv(seconds, SECONDS_IN_DAY))
+            dates[i] = date.year * 10_000 + date.monthValue * 100 + date.dayOfMonth
+            epochDays[i] = date.toEpochDay().toInt()
+        }
+    }
+
+    /** Null when [query] has nothing to search for. */
+    fun search(query: String, today: LocalDate = LocalDate.now()): SearchResult? {
+        val words = wordsOf(query.take(MAX_QUERY))
+        if (words.isEmpty()) return null
+        val clauses = parser.parse(words, today).map { clause -> clause to clause.words.map { " $it" } }
+        val found = items.filterIndexed { i, _ ->
+            clauses.all { (clause, needles) ->
+                clause.filter != null && matches(clause.filter, i) || needles.all { has(i, it) }
+            }
+        }
+        val needles = words.map { " $it" }
+        fun named(text: String) = needles.all { it in text }
+        return SearchResult(
+            items = found,
+            places = placeGroups.filterIndexed { i, _ -> named(placeTexts[i]) },
+            albums = albums.filterIndexed { i, _ -> named(albumTexts[i]) },
+        )
+    }
+
+    private fun has(i: Int, needle: String) = needle in names[i] || needle in albumOf[i] || needle in placeOf[i]
+
+    private fun matches(filter: Filter, i: Int): Boolean {
+        if (filter is Filter.OfKind) return kinds[i].toInt() and filter.bits != 0
+        val date = dates[i]
+        if (date == 0) return false
+        return when (filter) {
+            is Filter.OnDate -> (filter.months == null || date / 100 % 100 in filter.months) &&
+                (filter.day == null || date % 100 == filter.day)
+            is Filter.InYear -> (date / 10_000).toString().startsWith(filter.prefix)
+            // Day 0, 1 January 1970, was a Thursday.
+            is Filter.OnWeekday -> DayOfWeek.THURSDAY.plus(Math.floorMod(epochDays[i], 7).toLong()) in filter.days
+            is Filter.Between -> epochDays[i] >= filter.first && epochDays[i] <= filter.last
+            is Filter.OfKind -> false
+        }
+    }
+
+    /** Built when first asked for. */
+    val suggestions: Suggestions by lazy {
+        // Screenshots have a suggestion of their own, and a name with no words could not be searched for.
+        val named = albums.indices
+            .filter { albumTexts[it].isNotEmpty() && !albumTexts[it].startsWith(" screenshot") }
+            .sortedByDescending { albums[it].count }
+            .map { albums[it].name }
+        Suggestions(
+            places = placeGroups.sortedByDescending { it.items.size }.map { it.name.place.town }.distinct()
+                .take(SUGGESTED),
+            albums = named.distinctBy { it.lowercase() }.take(SUGGESTED),
+            years = dates.asSequence().filter { it != 0 }.map { it / 10_000 }.distinct().sortedDescending()
+                .take(SUGGESTED).toList(),
+            videos = kinds.any { it.toInt() and Kind.VIDEO != 0 },
+            favourites = kinds.any { it.toInt() and Kind.FAVOURITE != 0 },
+            screenshots = kinds.any { it.toInt() and Kind.SCREENSHOT != 0 },
+        )
+    }
+
+    private fun textOf(name: String): String = wordsOf(name).joinToString("") { " $it" }
+
+    private fun kindOf(item: MediaItem): Int {
+        var bits = if (item.isVideo) Kind.VIDEO else Kind.PHOTO
+        if (item.isFavourite) bits = bits or Kind.FAVOURITE
+        if (item.mimeType == "image/gif") bits = bits or Kind.GIF
+        if (!item.isVideo && isScreenshot(item)) bits = bits or Kind.SCREENSHOT
+        return bits
+    }
+
+    private fun isScreenshot(item: MediaItem): Boolean =
+        item.name.startsWith("screenshot", ignoreCase = true) ||
+            item.album.relativePath.split('/').any { it.equals("screenshots", ignoreCase = true) }
+
+    private companion object {
+        const val SECONDS_IN_DAY = 86_400L
+        const val SUGGESTED = 4
+    }
+}
+
+/** More than anyone types; a pasted page must not slow the search. */
+const val MAX_QUERY = 100

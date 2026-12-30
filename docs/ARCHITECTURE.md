@@ -70,6 +70,16 @@ on screen, and can be deleted at any time without losing anything. None of it le
   name. Near a border the nearest town can be on the other side of it.
 - "The person's own country" (state shown, not country) is the language setting's region or the SIM's country.
 
+## Search
+
+- `core/search` is the engine: `SearchIndex` is one reading of the library and `PlaceRepository.index` made ready to
+  search, built off the main thread only while `SearchRepository.index` is collected, and held in memory only.
+- The viewer gets the words (`ViewerSource.Search`), not the ids, and searches again, so it survives the app being
+  killed. The words are never stored elsewhere, logged or counted.
+- Search finds everything the app may see, whatever the WhatsApp-in-Photos setting says.
+- Month and weekday names are the phone language's and English. "today", "yesterday", "last week" and the type words
+  are English, like the rest of the app. "Last week" is the calendar week before this one.
+
 ## Delete and undo
 
 - A screen may hand `SelectionScaffold` a `beforeDelete` check that holds items back just before Android is asked.

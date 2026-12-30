@@ -18,6 +18,7 @@ import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.places.PlaceRepository
+import com.dculus.tepal.core.search.SearchRepository
 import kotlinx.serialization.Serializable
 
 /** What the viewer swipes through. */
@@ -38,11 +39,15 @@ sealed interface ViewerSource {
     /** A handful of items picked out by another screen, to compare them. */
     @Serializable
     data class Group(val ids: List<Long>) : ViewerSource
+
+    /** What a search for these words finds, worked out again here rather than carried as thousands of ids. */
+    @Serializable
+    data class Search(val query: String) : ViewerSource
 }
 
 @Keep
 @Serializable
-enum class ViewerSourceKind { Library, Favourites, Album, Place, Group }
+enum class ViewerSourceKind { Library, Favourites, Album, Place, Group, Search }
 
 /** Flat, because type-safe navigation only takes simple values. Build it with [ViewerRoute.of]. */
 @Serializable
@@ -53,6 +58,7 @@ data class ViewerRoute(
     val relativePath: String = "",
     val placeId: Int = 0,
     val ids: List<Long> = emptyList(),
+    val query: String = "",
 ) {
     val source: ViewerSource
         get() = when (kind) {
@@ -61,6 +67,7 @@ data class ViewerRoute(
             ViewerSourceKind.Album -> ViewerSource.Album(AlbumKey(volume, relativePath))
             ViewerSourceKind.Place -> ViewerSource.Place(placeId)
             ViewerSourceKind.Group -> ViewerSource.Group(ids)
+            ViewerSourceKind.Search -> ViewerSource.Search(query)
         }
 
     companion object {
@@ -71,6 +78,7 @@ data class ViewerRoute(
                 ViewerRoute(startId, ViewerSourceKind.Album, source.key.volume, source.key.relativePath)
             is ViewerSource.Place -> ViewerRoute(startId, ViewerSourceKind.Place, placeId = source.id)
             is ViewerSource.Group -> ViewerRoute(startId, ViewerSourceKind.Group, ids = source.ids)
+            is ViewerSource.Search -> ViewerRoute(startId, ViewerSourceKind.Search, query = source.query)
         }
     }
 }
@@ -99,6 +107,7 @@ fun NavGraphBuilder.viewerScreen(
     showWhatsApp: () -> Boolean = { true },
     places: PlaceRepository? = null,
     video: VideoActions? = null,
+    search: SearchRepository? = null,
 ) {
     composable<ViewerRoute>(
         enterTransition = { fadeIn() },
@@ -120,6 +129,7 @@ fun NavGraphBuilder.viewerScreen(
                         saved = createSavedStateHandle(),
                         showWhatsApp = showWhatsApp(),
                         places = places,
+                        search = search,
                     )
                 }
             },

@@ -58,8 +58,11 @@ import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.editor.editorScreen
 import com.dculus.tepal.feature.photos.photosDestination
 import com.dculus.tepal.feature.places.PlacesRoute
+import com.dculus.tepal.feature.places.PlaceRoute
 import com.dculus.tepal.feature.places.PlacesViewModel
 import com.dculus.tepal.feature.places.placesScreens
+import com.dculus.tepal.feature.search.SearchViewModel
+import com.dculus.tepal.feature.search.searchDestination
 import com.dculus.tepal.feature.select.SelectionScaffold
 import com.dculus.tepal.feature.select.SelectionViewModel
 import com.dculus.tepal.feature.settings.openSettings
@@ -102,6 +105,8 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
     val openBin = { navController.navigate(BinRoute) { launchSingleTop = true } }
     val places = hiltViewModel<PlacesViewModel>()
     val placeIndex = places.index.collectAsStateWithLifecycle()
+    // For the viewer opened from a search; the tab has a model of its own.
+    val search = hiltViewModel<SearchViewModel>().search
 
     TransferRequests()
     TrackScreens(navController)
@@ -130,6 +135,8 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             onOpenBin = openBin,
                             onOpenPlaces = { navController.navigate(PlacesRoute) { launchSingleTop = true } },
                             hasPlaces = { placeIndex.value.places.isNotEmpty() },
+                            onOpenFound = { item, query -> navController.view(ViewerSource.Search(query), item) },
+                            onOpenPlace = { navController.navigate(PlaceRoute(it)) { launchSingleTop = true } },
                             onAddToAlbum = { copyMove(it, null) },
                             onSettings = navController::openSettings,
                             onCleanUp = { navController.navigate(CleanUpRoute) { launchSingleTop = true } },
@@ -169,6 +176,7 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                         showWhatsApp = { settings.settings.value?.whatsAppInPhotos ?: false },
                         places = places.repository,
                         video = videoActions,
+                        search = search,
                     )
                     videoScreens(onClose = { navController.popBackStack() })
                     settingsScreens(navController, openBin)
@@ -210,6 +218,8 @@ private fun Tabs(
     onOpenBin: () -> Unit,
     onOpenPlaces: () -> Unit,
     hasPlaces: () -> Boolean,
+    onOpenFound: (MediaItem, String) -> Unit,
+    onOpenPlace: (Int) -> Unit,
     onAddToAlbum: (List<MediaItem>) -> Unit,
     onSettings: () -> Unit,
     onCleanUp: () -> Unit,
@@ -234,10 +244,11 @@ private fun Tabs(
             startDestination = PhotosRoute,
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },
-            modifier = Modifier.padding(padding),
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
             photosDestination(selecting.selection, onOpen, onSettings)
             albumsTab(onOpenAlbum, onSeeAll, onOpenBin, onSettings, onOpenPlaces, hasPlaces) { CleanUpCard(onCleanUp) }
+            searchDestination(selecting.selection, onOpenFound, onOpenAlbum, onOpenPlace, onSettings)
         }
     }
 }

@@ -76,7 +76,7 @@ class AccessibilityTest {
     }
 
     @Test
-    fun consentPhotosAlbumsSettingsAndLicencesPass() {
+    fun consentPhotosAlbumsSearchSettingsAndLicencesPass() {
         // Asked once per installation, so not again when the test is repeated.
         if (compose.onAllNodes(hasText(text(R.string.consent_not_now))).fetchSemanticsNodes().isNotEmpty()) {
             check()
@@ -84,6 +84,8 @@ class AccessibilityTest {
         }
         check()
         press(R.string.tab_albums)
+        check()
+        press(R.string.tab_search)
         check()
         press(R.string.settings_title)
         check()
