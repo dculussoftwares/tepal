@@ -90,6 +90,7 @@ class FakeChanges(var skipsConfirmation: Boolean = false) : MediaChanges {
     override fun skipsSystemConfirmation() = skipsConfirmation
 
     override fun canKeepLocation() = true
+    override fun needsLocationAccess(isMove: Boolean) = false
 
     override suspend fun binRequests(items: Collection<Uri>) = request("bin", items)
 

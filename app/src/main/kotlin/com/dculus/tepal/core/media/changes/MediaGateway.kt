@@ -38,7 +38,13 @@ interface MediaGateway {
 
     fun openDestination(uri: Uri): DurableOutput
 
-    /** True when Android can decode the image bounds, or finds a video. */
+    /**
+     * False when a file read without its location may be damaged. Android 11 blanks one byte too many, which can
+     * destroy the marker after the EXIF block. Android 14 was checked and is right; 12 and 13 were not checked.
+     */
+    fun hidesLocationCleanly(): Boolean
+
+    /** True when Android can decode the whole image, or finds a video. */
     fun decodes(uri: Uri, isVideo: Boolean): Boolean
 
     /** Best effort. */

@@ -1,6 +1,7 @@
 package com.dculus.tepal.feature.viewer
 
 import android.content.Context
+import android.os.Build
 import androidx.exifinterface.media.ExifInterface
 import com.dculus.tepal.core.media.MediaItem
 import java.io.File
@@ -108,6 +109,10 @@ class AndroidLocationRemover(private val context: Context) : LocationRemover {
     override fun supports(mimeType: String) = mimeType in WRITABLE
 
     override suspend fun writeWithoutLocation(item: MediaItem, out: OutputStream) = withContext(Dispatchers.IO) {
+        // Before Android 14 a file read with its location hidden may be damaged: see MediaGateway.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE && !context.canReadLocation()) {
+            throw IOException("Only the original can be cleaned")
+        }
         // Cleaned and checked in our own cache first, so nothing unchecked ever reaches shared storage.
         val temp = File.createTempFile("no-location", null, context.cacheDir)
         try {

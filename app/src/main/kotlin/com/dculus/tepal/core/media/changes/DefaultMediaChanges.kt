@@ -83,6 +83,9 @@ class DefaultMediaChanges internal constructor(
 
     override fun canKeepLocation() = gateway.canReadOriginal()
 
+    override fun needsLocationAccess(isMove: Boolean) =
+        (isMove || !gateway.hidesLocationCleanly()) && !gateway.canReadOriginal()
+
     override suspend fun binRequests(items: Collection<Uri>) =
         requests(items, { !it.isPending }) { gateway.trashRequest(it, trashed = true) }
 
@@ -243,6 +246,9 @@ class DefaultMediaChanges internal constructor(
         requireSpace(to.volume, maxOf(info.sizeBytes, item.sizeBytes))
 
         var original = gateway.canReadOriginal()
+        // Checking the copy cannot find this: it would be compared with the same damaged bytes.
+        val mustBeOriginal = isMove || !gateway.hidesLocationCleanly()
+        if (mustBeOriginal && !original) throw TransferException(FailureReason.LocationHidden)
         val name = info.name.ifEmpty { item.name }
         val entry = planned.copy(
             name = name,
@@ -270,8 +276,7 @@ class DefaultMediaChanges internal constructor(
                 val input = try {
                     gateway.openSource(item.uri, original)
                 } catch (e: Exception) {
-                    // A move must not quietly drop the location from the only copy that will remain.
-                    if (!original || isMove) throw ReadFailure(e)
+                    if (!original || mustBeOriginal) throw ReadFailure(e)
                     original = false
                     try {
                         gateway.openSource(item.uri, original = false)

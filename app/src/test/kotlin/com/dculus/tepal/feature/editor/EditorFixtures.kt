@@ -71,6 +71,7 @@ class FakeChanges : MediaChanges {
     var throwWhileWriting: Throwable? = null
 
     override fun canKeepLocation() = keepsLocation
+    override fun needsLocationAccess(isMove: Boolean) = !keepsLocation
 
     override suspend fun saveCopy(
         source: MediaItem,
