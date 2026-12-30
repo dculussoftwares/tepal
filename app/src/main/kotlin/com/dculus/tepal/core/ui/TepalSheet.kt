@@ -1,6 +1,7 @@
 package com.dculus.tepal.core.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -13,10 +14,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 /** The bottom sheet from the designs: 30 top corners, a small handle, content that scrolls when it has to. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -24,6 +27,8 @@ import androidx.compose.ui.graphics.Color
 fun TepalSheet(
     onDismiss: () -> Unit,
     scrim: Color = TepalViewerColors.Scrim,
+    /** True when what stays visible above the sheet is dark in both themes, so the status bar needs light icons. */
+    overMedia: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(
@@ -33,6 +38,10 @@ fun TepalSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
         scrimColor = scrim,
+        properties = ModalBottomSheetProperties(
+            isAppearanceLightStatusBars = !overMedia && !isSystemInDarkTheme(),
+            isAppearanceLightNavigationBars = MaterialTheme.colorScheme.surfaceContainer.luminance() > 0.5f,
+        ),
         dragHandle = {
             Box(
                 Modifier

@@ -125,6 +125,15 @@ class LocationFreeCopyTest {
     }
 
     @Test
+    fun `every GPS tag the library knows is cleared`() {
+        val known = ExifInterface::class.java.fields
+            .filter { it.name.startsWith("TAG_GPS_") }
+            .map { it.get(null) as String }
+
+        assertEquals(known.toSet(), GPS_TAGS.toSet())
+    }
+
+    @Test
     fun `formats that can't be written are not offered`() {
         val remover = AndroidLocationRemover(org.robolectric.RuntimeEnvironment.getApplication())
 

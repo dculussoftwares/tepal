@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.dculus.tepal.R
@@ -70,7 +71,8 @@ fun MediaPager(
             date,
         )
         val settled = pagerState.settledPage == page
-        Box(Modifier.fillMaxSize()) {
+        // A zoomed or resizing picture must never spill over the page beside it.
+        Box(Modifier.fillMaxSize().clipToBounds()) {
             if (item.isVideo) {
                 VideoPage(item, playback?.takeIf { settled && it.id == item.id }, controls, description, onTap)
             } else {

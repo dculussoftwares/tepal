@@ -4,13 +4,17 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
@@ -125,7 +129,9 @@ private fun ViewerContent(
 
     BoxWithConstraints(Modifier.fillMaxSize().background(TepalColors.MediaBackground)) {
         val compact = maxHeight < TepalViewerSizes.CompactHeight
-        Column(Modifier.fillMaxSize().then(if (controls) Modifier.safeDrawingPadding() else Modifier)) {
+        // Not the keyboard: the picture behind the rename dialog should not move when it opens.
+        val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+        Column(Modifier.fillMaxSize().then(if (controls) Modifier.windowInsetsPadding(bars) else Modifier)) {
             if (controls) {
                 ViewerTopBar(current, onBack, onFavourite = model::toggleFavourite, onDetails = model::showDetails)
             }
@@ -136,7 +142,7 @@ private fun ViewerContent(
                         if (controls) {
                             Modifier.padding(
                                 horizontal = TepalViewerSizes.FrameMargin,
-                                vertical = TepalViewerSizes.FrameTopGap,
+                                vertical = if (compact) TepalViewerSizes.StripGap else TepalViewerSizes.FrameTopGap,
                             )
                         } else {
                             Modifier
@@ -152,7 +158,7 @@ private fun ViewerContent(
             }
             if (controls && current != null) {
                 if (current.isVideo) {
-                    if (playback != null) VideoControls(playback)
+                    if (playback != null && !playback.failed) VideoControls(playback, compact)
                 }
                 if (pager != null && !compact) {
                     FilmStrip(
@@ -170,6 +176,7 @@ private fun ViewerContent(
                     },
                     onDelete = model::delete,
                     onMore = model::showMore,
+                    compact = compact,
                 )
             }
         }

@@ -44,7 +44,7 @@ fun MoreSheet(
     onUseAs: () -> Unit,
     onRename: () -> Unit,
 ) {
-    TepalSheet(onDismiss, scrim = Color.Transparent) {
+    TepalSheet(onDismiss, scrim = Color.Transparent, overMedia = true) {
         MoreActions(item, onDismiss, onAlbum, onPrint, onUseAs, onRename)
     }
 }

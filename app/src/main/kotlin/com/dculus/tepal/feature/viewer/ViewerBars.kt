@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -108,6 +109,8 @@ private fun TopIconButton(
     }
 }
 
+private const val LARGE_FONT = 1.5f
+
 /** Edit appears only for photos, and only when the app can open an editor. */
 @Composable
 fun ViewerBottomBar(
@@ -117,17 +120,20 @@ fun ViewerBottomBar(
     onDelete: () -> Unit,
     onMore: () -> Unit,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
-    // Wraps when large text needs more than one line.
+    // With large text each worded button gets its own line, or the words would break apart.
+    val large = LocalDensity.current.fontScale >= LARGE_FONT
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(TepalViewerSizes.ButtonGap),
+        horizontalArrangement = Arrangement.spacedBy(TepalViewerSizes.ButtonGap, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(TepalViewerSizes.ButtonGap),
         itemVerticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = TepalViewerSizes.BottomBarMargin)
-            .padding(bottom = TepalViewerSizes.BottomBarBottom),
+            .padding(bottom = if (compact) TepalViewerSizes.StripGap else TepalViewerSizes.BottomBarBottom),
     ) {
+        val pill = if (large) Modifier.fillMaxWidth() else Modifier.weight(1f)
         if (!isVideo && onEdit != null) {
             PillButton(
                 text = stringResource(R.string.viewer_edit),
@@ -135,7 +141,7 @@ fun ViewerBottomBar(
                 onClick = onEdit,
                 container = TepalColors.Background,
                 content = TepalColors.Ink,
-                modifier = Modifier.weight(1f),
+                modifier = pill,
             )
         }
         PillButton(
@@ -144,7 +150,7 @@ fun ViewerBottomBar(
             onClick = onShare,
             content = TepalColors.OnDark,
             border = outline(),
-            modifier = Modifier.weight(1f),
+            modifier = pill,
         )
         CircleButton(R.drawable.ic_viewer_delete, stringResource(R.string.viewer_delete), onDelete)
         CircleButton(R.drawable.ic_viewer_more, stringResource(R.string.viewer_more), onMore)

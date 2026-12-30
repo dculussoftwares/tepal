@@ -38,7 +38,7 @@ import java.util.Locale
 @Composable
 fun DetailsSheet(model: ViewerViewModel, item: MediaItem, saving: Boolean) {
     val details by produceState<MediaDetails?>(null, item.uri, item.modifiedAtSeconds) { value = model.details(item) }
-    TepalSheet(model::dismissSheet, scrim = Color.Transparent) {
+    TepalSheet(model::dismissSheet, scrim = Color.Transparent, overMedia = true) {
         DetailsContent(
             item = item,
             details = details,

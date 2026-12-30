@@ -268,6 +268,8 @@ object TepalViewerSizes {
     val StripCurrentRadius = 12.dp
     val StripRing = 3.dp
 
+    val SeekThumb = 16.dp
+    val SeekTrack = 6.dp
     val PlayButton = 72.dp
     val PlayIcon = 28.dp
 

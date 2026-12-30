@@ -20,8 +20,9 @@ fun ConfirmSheet(
     cancel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    overMedia: Boolean = false,
 ) {
-    TepalSheet(onDismiss) {
+    TepalSheet(onDismiss, overMedia = overMedia) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge.copy(

@@ -1,6 +1,7 @@
 package com.dculus.tepal.feature.viewer
 
 import androidx.annotation.OptIn
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -8,20 +9,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,59 +108,96 @@ private fun PlayButton(playback: VideoPlayback) {
     }
 }
 
+/** Under the video as designed; in one line when there is little height, as in landscape. */
 @Composable
-fun VideoControls(playback: VideoPlayback, modifier: Modifier = Modifier) {
+fun VideoControls(playback: VideoPlayback, compact: Boolean, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
-    val duration = playback.durationMillis.coerceAtLeast(1)
-    val position = playback.positionMillis.coerceIn(0, duration)
-    val label = stringResource(R.string.viewer_position)
-    Column(modifier.fillMaxWidth().padding(horizontal = TepalViewerSizes.BottomBarMargin)) {
-        Slider(
-            value = position.toFloat() / duration,
-            onValueChange = { playback.seekTo((it * duration).toLong()) },
-            enabled = !playback.failed,
-            colors = SliderDefaults.colors(
-                thumbColor = TepalColors.HeroGreen,
-                activeTrackColor = TepalColors.HeroGreen,
-                inactiveTrackColor = TepalViewerColors.SliderTrack,
-            ),
-            modifier = Modifier.semantics { contentDescription = label },
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
+    val time = stringResource(
+        R.string.viewer_time_of,
+        formatDuration(playback.positionMillis.coerceAtMost(playback.durationMillis), locale),
+        formatDuration(playback.durationMillis, locale),
+    )
+    val padded = modifier.fillMaxWidth().padding(horizontal = TepalViewerSizes.BottomBarMargin)
+    if (compact) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TepalViewerSizes.ButtonGap),
+            modifier = padded,
         ) {
-            Text(
-                text = stringResource(
-                    R.string.viewer_time_of,
-                    formatDuration(position, locale),
-                    formatDuration(playback.durationMillis, locale),
-                ),
-                style = MaterialTheme.typography.labelLarge,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(TepalViewerSizes.PillIconGap)) {
-                PillButton(
-                    text = stringResource(if (playback.muted) R.string.viewer_muted else R.string.viewer_sound),
-                    icon = if (playback.muted) R.drawable.ic_viewer_muted else R.drawable.ic_viewer_sound,
-                    onClick = playback::toggleSound,
-                    content = TepalColors.OnDark,
-                    border = outline(),
-                    height = TepalViewerSizes.SmallPillHeight,
-                    textSize = TepalViewerSizes.SmallPillTextSize,
-                )
-                val speed = if (playback.speed < 1f) "0.5" else playback.speed.toInt().toString()
-                val speedLabel = stringResource(R.string.viewer_speed_description, speed)
-                PillButton(
-                    text = stringResource(R.string.viewer_speed, speed),
-                    onClick = playback::nextSpeed,
-                    content = TepalColors.OnDark,
-                    border = outline(),
-                    height = TepalViewerSizes.SmallPillHeight,
-                    textSize = TepalViewerSizes.SmallPillTextSize,
-                    modifier = Modifier.semantics { contentDescription = speedLabel },
-                )
+            Text(time, style = MaterialTheme.typography.labelLarge)
+            SeekBar(playback, Modifier.weight(1f))
+            SoundAndSpeed(playback)
+        }
+    } else {
+        Column(padded) {
+            SeekBar(playback, Modifier.fillMaxWidth())
+            FlowRow(
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(time, style = MaterialTheme.typography.labelLarge)
+                SoundAndSpeed(playback)
             }
         }
+    }
+}
+
+@kotlin.OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SeekBar(playback: VideoPlayback, modifier: Modifier) {
+    val duration = playback.durationMillis.coerceAtLeast(1)
+    val fraction = (playback.positionMillis.toFloat() / duration).coerceIn(0f, 1f)
+    val label = stringResource(R.string.viewer_position)
+    val state = remember { SliderState(value = fraction) }
+    SideEffect { state.value = fraction }
+    Slider(
+        state = state,
+        onValueChange = { playback.seekTo((it * duration).toLong()) },
+        thumb = {
+            Box(Modifier.size(TepalViewerSizes.SeekThumb).background(TepalColors.HeroGreen, CircleShape))
+        },
+        track = {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(TepalViewerSizes.SeekTrack)
+                    .background(TepalViewerColors.SliderTrack, CircleShape),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(it.value)
+                        .fillMaxHeight()
+                        .background(TepalColors.HeroGreen, CircleShape),
+                )
+            }
+        },
+        modifier = modifier.semantics { contentDescription = label },
+    )
+}
+
+@Composable
+private fun SoundAndSpeed(playback: VideoPlayback) {
+    Row(horizontalArrangement = Arrangement.spacedBy(TepalViewerSizes.PillIconGap)) {
+        PillButton(
+            text = stringResource(if (playback.muted) R.string.viewer_muted else R.string.viewer_sound),
+            icon = if (playback.muted) R.drawable.ic_viewer_muted else R.drawable.ic_viewer_sound,
+            onClick = playback::toggleSound,
+            content = TepalColors.OnDark,
+            border = outline(),
+            height = TepalViewerSizes.SmallPillHeight,
+            textSize = TepalViewerSizes.SmallPillTextSize,
+        )
+        val speed = if (playback.speed < 1f) "0.5" else playback.speed.toInt().toString()
+        val speedLabel = stringResource(R.string.viewer_speed_description, speed)
+        PillButton(
+            text = stringResource(R.string.viewer_speed, speed),
+            onClick = playback::nextSpeed,
+            content = TepalColors.OnDark,
+            border = outline(),
+            height = TepalViewerSizes.SmallPillHeight,
+            textSize = TepalViewerSizes.SmallPillTextSize,
+            modifier = Modifier.semantics { contentDescription = speedLabel },
+        )
     }
 }

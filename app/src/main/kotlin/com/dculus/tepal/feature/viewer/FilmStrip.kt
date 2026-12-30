@@ -1,5 +1,6 @@
 package com.dculus.tepal.feature.viewer
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -101,7 +102,9 @@ private fun Thumbnail(item: MediaItem, index: Int, count: Int, selected: Boolean
                     if (selected) TepalViewerSizes.StripCurrentHeight else TepalViewerSizes.StripItemHeight,
                 )
                 .then(if (selected) Modifier.border(TepalViewerSizes.StripRing, TepalColors.HeroGreen, shape) else Modifier)
-                .clip(shape),
+                .clip(shape)
+                // Visible as a tile even when there is no picture to show.
+                .background(TepalColors.Ink),
         )
     }
 }

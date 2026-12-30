@@ -1,10 +1,9 @@
 package com.dculus.tepal.feature.viewer
 
 import android.graphics.ImageDecoder
-import android.graphics.drawable.Animatable
 import android.graphics.drawable.AnimatedImageDrawable
-import android.widget.ImageView
 import androidx.compose.animation.core.SnapSpec
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.dculus.tepal.R
@@ -55,7 +54,6 @@ import com.dculus.tepal.core.ui.TepalViewerSizes
 import com.dculus.tepal.core.ui.mediaThumbnail
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import me.saket.telephoto.zoomable.ZoomableContentLocation
 import me.saket.telephoto.zoomable.ZoomableState
 import me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage
 import me.saket.telephoto.zoomable.rememberZoomableImageState
@@ -83,7 +81,7 @@ fun PhotoPage(
     val animated = rememberAnimation(item)
     when {
         failed -> UnreadableFile(stringResource(R.string.viewer_cannot_open), onTap)
-        animated != null -> AnimatedPhoto(animated, zoomable, settled, radius, description, onTap)
+        animated != null -> AnimatedPhoto(animated, settled, radius, description, onTap)
         else -> {
             val context = LocalContext.current
             val state = rememberZoomableImageState(zoomable)
@@ -207,33 +205,37 @@ private fun rememberAnimation(item: MediaItem): AnimatedImageDrawable? {
 @Composable
 private fun AnimatedPhoto(
     drawable: AnimatedImageDrawable,
-    zoomable: ZoomableState,
     settled: Boolean,
     radius: Dp,
     description: String,
     onTap: () -> Unit,
 ) {
-    LaunchedEffect(drawable) {
-        zoomable.setContentLocation(
-            ZoomableContentLocation.scaledInsideAndCenterAligned(
-                Size(drawable.intrinsicWidth.toFloat(), drawable.intrinsicHeight.toFloat()),
-            ),
-        )
+    // Its own state: the still picture shown while loading leaves telephoto's state set up for itself.
+    val zoomable = rememberZoomableState()
+    if (!settled) LaunchedEffect(Unit) { zoomable.resetZoom(SnapSpec()) }
+    val painter = remember(drawable) { AnimatedDrawablePainter(drawable) }
+    DisposableEffect(drawable, settled) {
+        drawable.callback = painter
+        if (settled) drawable.start()
+        onDispose {
+            drawable.stop()
+            drawable.callback = null
+        }
     }
-    LaunchedEffect(drawable, settled) {
-        (drawable as Animatable).let { if (settled) it.start() else it.stop() }
-    }
-    AndroidView(
-        factory = { context ->
-            ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_INSIDE }
-        },
-        update = {
-            it.setImageDrawable(drawable)
-            it.contentDescription = description
-        },
+    // The whole page zooms, not just the picture's rectangle: telling telephoto where an animation sits left it
+    // drawn at the wrong size after the controls were hidden and shown.
+    Box(
+        contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxSize()
-            .roundContent(zoomable, radius)
             .zoomable(zoomable, onClick = { onTap() }),
-    )
+    ) {
+        Image(
+            painter = painter,
+            contentDescription = description,
+            modifier = Modifier
+                .aspectRatio(painter.intrinsicSize.width / painter.intrinsicSize.height)
+                .clip(RoundedCornerShape(radius)),
+        )
+    }
 }

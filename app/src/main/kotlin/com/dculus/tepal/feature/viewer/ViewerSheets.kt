@@ -47,6 +47,7 @@ fun ViewerSheets(model: ViewerViewModel, state: ViewerState, onAddToAlbum: ((Med
             cancel = stringResource(R.string.viewer_cancel),
             onConfirm = model::confirmBin,
             onDismiss = model::dismissSheet,
+            overMedia = true,
         )
         is ViewerSheet.Rename -> RenameDialog(
             name = sheet.item.name,

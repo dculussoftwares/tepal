@@ -132,6 +132,8 @@ fun rememberVideoPlayback(item: MediaItem?, model: ViewerViewModel): VideoPlayba
                     true,
                 )
                 .setHandleAudioBecomingNoisy(true)
+                // The screen is kept on by the view while playing, so no wake lock and no permission for one.
+                .setWakeMode(C.WAKE_MODE_NONE)
                 .build()
             val memory = model.videoMemory.takeIf { memory -> memory.id == it.id } ?: VideoMemory()
             player.setMediaItem(PlayerItem.fromUri(it.uri), memory.positionMillis)
