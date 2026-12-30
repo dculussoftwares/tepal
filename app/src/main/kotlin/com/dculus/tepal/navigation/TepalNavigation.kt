@@ -16,7 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.dculus.tepal.feature.albums.AlbumsScreen
-import com.dculus.tepal.feature.photos.PhotosScreen
+import com.dculus.tepal.feature.photos.photosDestination
 
 @Composable
 fun TepalNavigation() {
@@ -36,7 +36,8 @@ fun TepalNavigation() {
             exitTransition = { ExitTransition.None },
             modifier = Modifier.padding(padding),
         ) {
-            composable<PhotosRoute> { PhotosScreen() }
+            // Connect the viewer here: onOpen receives the tapped item.
+            photosDestination(onOpen = {})
             composable<AlbumsRoute> { AlbumsScreen() }
         }
     }

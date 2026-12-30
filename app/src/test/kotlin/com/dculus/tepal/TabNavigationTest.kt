@@ -1,5 +1,8 @@
 package com.dculus.tepal
 
+import android.Manifest.permission.READ_MEDIA_IMAGES
+import android.Manifest.permission.READ_MEDIA_VIDEO
+import android.app.Application
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -11,15 +14,27 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import com.dculus.tepal.core.ui.TepalSizes
 import org.junit.Rule
+import org.junit.rules.ExternalResource
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class TabNavigationTest {
-    @get:Rule
+    // With access there is no welcome screen in front of the tabs.
+    @get:Rule(order = 0)
+    val access = object : ExternalResource() {
+        override fun before() {
+            shadowOf(ApplicationProvider.getApplicationContext<Application>())
+                .grantPermissions(READ_MEDIA_IMAGES, READ_MEDIA_VIDEO)
+        }
+    }
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)

@@ -37,6 +37,10 @@ object TepalColors {
 
 object TepalRadii {
     val Card = 30.dp
+    val LargeTile = 20.dp
+    val Cover = 20.dp
+    val SmallTile = 12.dp
+    val IconBox = 22.dp
     val Hero = 36.dp
     val PhotoTile = 14.dp
     val LargePhoto = 30.dp
@@ -59,6 +63,55 @@ object TepalSizes {
     val TitlePaddingTop = 18.dp
     val TitlePaddingEnd = 12.dp
     val TitlePaddingBottom = 6.dp
+
+    val Space4 = 4.dp
+    val Space8 = 8.dp
+    val Space10 = 10.dp
+    val Space12 = 12.dp
+    val Space14 = 14.dp
+    val Space16 = 16.dp
+    val Space20 = 20.dp
+    val Space24 = 24.dp
+    val Space28 = 28.dp
+
+    val Icon = 24.dp
+    val ButtonIcon = 18.dp
+    val ButtonPadding = 16.dp
+    val Divider = 1.dp
+
+    /** The side margin of screen content. */
+    val ScreenPadding = 20.dp
+
+    val TileGap = 8.dp
+    val TileTarget = 110.dp
+    val BadgeHeight = 20.dp
+    val BadgeInset = 6.dp
+    val BadgeIcon = 12.dp
+
+    val SwitchHeight = 48.dp
+    val SwitchTrackInset = 2.dp
+    val SwitchPadding = 4.dp
+
+    val MonthTileHeight = 82.dp
+    val MonthTileGap = 6.dp
+    val YearCoverWidth = 150.dp
+    val YearCoverHeight = 104.dp
+
+    val ScrollerThumbWidth = 6.dp
+
+    /** Cards for the empty and refused screens. */
+    val MessageCardTop = 90.dp
+    val MessageCardPadding = 24.dp
+    val MessageCardPaddingTop = 34.dp
+    val MessageIconBox = 72.dp
+    val MessageIcon = 34.dp
+
+    val WelcomeTop = 60.dp
+    val WelcomeMark = 72.dp
+    val WelcomePointIconBox = 40.dp
+    val WelcomePointIcon = 20.dp
+    /** Keeps lines readable on wide screens. */
+    val ContentMaxWidth = 560.dp
 }
 
 private val LightColors = lightColorScheme(
@@ -131,20 +184,24 @@ private val TepalTypography = with(Typography()) {
     val title = FontWeight.Bold
     val number = FontWeight.ExtraLight
     Typography(
-        displayLarge = displayLarge.jakarta(number),
+        // The welcome headline.
+        displayLarge = displayLarge.jakarta(number)
+            .copy(fontSize = 42.sp, lineHeight = 45.sp, letterSpacing = (-1.6).sp),
         displayMedium = displayMedium.jakarta(number)
             .copy(fontSize = 44.sp, lineHeight = 44.sp, letterSpacing = (-2).sp),
-        displaySmall = displaySmall.jakarta(number),
+        // Year numbers and the shared-items count.
+        displaySmall = displaySmall.jakarta(number)
+            .copy(fontSize = 52.sp, lineHeight = 56.sp, letterSpacing = (-2).sp),
         headlineLarge = headlineLarge.jakarta(title).copy(fontSize = 30.sp, lineHeight = 38.sp),
         headlineMedium = headlineMedium.jakarta(title),
         headlineSmall = headlineSmall.jakarta(title),
         titleLarge = titleLarge.jakarta(title),
-        titleMedium = titleMedium.jakarta(title),
+        titleMedium = titleMedium.jakarta(title).copy(lineHeight = 20.sp),
         titleSmall = titleSmall.jakarta(title),
-        bodyLarge = bodyLarge.jakarta(body),
+        bodyLarge = bodyLarge.jakarta(body).copy(fontSize = 15.sp, lineHeight = 22.sp),
         bodyMedium = bodyMedium.jakarta(body),
-        bodySmall = bodySmall.jakarta(body),
-        labelLarge = labelLarge.jakarta(title),
+        bodySmall = bodySmall.jakarta(body).copy(fontSize = 13.sp, lineHeight = 17.sp),
+        labelLarge = labelLarge.jakarta(title).copy(fontSize = 15.sp),
         labelMedium = labelMedium.jakarta(title),
         labelSmall = labelSmall.jakarta(title),
     )

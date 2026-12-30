@@ -38,7 +38,6 @@ Planned for version 1:
 
 | What | From | Licence | Phase | Note |
 |---|---|---|---|---|
-| Fast scroller | Lumen Photos, `a01d3ea` | Apache 2.0 | 2 | Carry over its `NOTICE` credit |
 | Crop tool | ReFra 5.2.2, `libs/cropper` | Apache 2.0 | 7 | Also credit [Compose-Cropper](https://github.com/SmartToolFactory/Compose-Cropper), **MIT**: ReFra's copy has no notice in its folder |
 | Crop gestures | ReFra 5.2.2, `libs/gesture` | Apache 2.0 | 7 | From [Compose-Extended-Gestures](https://github.com/SmartToolFactory/Compose-Extended-Gestures), Apache 2.0 |
 

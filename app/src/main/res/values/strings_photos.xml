@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome_title">Every photo you have. Only on your phone.</string>
+    <string name="welcome_body">Tepal needs to see your photos and videos to show them.</string>
+    <string name="welcome_uploaded">Never uploaded</string>
+    <string name="welcome_uploaded_detail">No account, no cloud copy</string>
+    <string name="welcome_originals">Never changes your originals</string>
+    <string name="welcome_originals_detail">Edits are saved as copies</string>
+    <string name="welcome_undo">30 days to undo a delete</string>
+    <string name="welcome_undo_detail">Deleted items wait in the bin</string>
+    <string name="welcome_allow">Allow all photos</string>
+
+    <string name="photos_choose_some">Choose some photos</string>
+
+    <string name="photos_days">Days</string>
+    <string name="photos_months">Months</string>
+    <string name="photos_years">Years</string>
+    <string name="photos_no_date">No date</string>
+    <plurals name="photos_items">
+        <item quantity="one">%,d item</item>
+        <item quantity="other">%,d items</item>
+    </plurals>
+    <string name="photos_open">Open</string>
+    <string name="photos_photo_description">Photo, %1$s</string>
+    <string name="photos_video_description">Video, %1$s, length %2$s</string>
+    <string name="thumbnail_broken">This file can’t be shown</string>
+
+    <string name="photos_count" translatable="false">%,d</string>
+    <plurals name="photos_shared">
+        <item quantity="one">item shared with Tepal.</item>
+        <item quantity="other">items shared with Tepal.</item>
+    </plurals>
+    <string name="photos_shared_only">Only these are shown here.</string>
+    <string name="photos_add_more">Add more</string>
+    <string name="photos_allow_all">Allow all</string>
+
+    <string name="photos_no_access_title">Tepal can’t see your photos</string>
+    <string name="photos_no_access_ask">Allow access to show your photos and videos here.</string>
+    <string name="photos_no_access_blocked">Android is blocking access. Turn on Photos and videos for Tepal, then come back here.</string>
+    <string name="photos_no_access_blocked_old">Android is blocking access. Turn on the storage permission for Tepal, then come back here.</string>
+    <string name="photos_open_settings">Open Android settings</string>
+
+    <string name="photos_empty_title">Nothing here yet</string>
+    <string name="photos_empty_body">Take a photo or save one from another app. It appears here on its own.</string>
+    <string name="photos_open_camera">Open camera</string>
+
+    <string name="photos_failed_title">Couldn’t read your photos</string>
+    <string name="photos_failed_body">Your files are safe. Try again in a moment.</string>
+    <string name="photos_try_again">Try again</string>
+</resources>
