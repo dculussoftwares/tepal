@@ -177,6 +177,21 @@ class MediaStoreRepositoryTest {
     }
 
     @Test
+    fun `a failed read keeps what is already shown`() = runTest {
+        binned = listOf(item(9))
+        val repository = repository()
+        advanceUntilIdle()
+
+        failing = true
+        repository.refresh()
+        advanceUntilIdle()
+
+        assertEquals(2, reads)
+        assertEquals(MediaState.Ready(items), repository.library.value)
+        assertEquals(MediaState.Ready(binned), repository.bin.value)
+    }
+
+    @Test
     fun `a failed read recovers on the next refresh`() = runTest {
         failing = true
         val repository = repository()

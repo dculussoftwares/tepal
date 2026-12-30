@@ -141,7 +141,7 @@ class TimelineTest {
 
         // Banner, header, mosaic (3 items), 7 tiles; then header, 2 tiles.
         val index = DaysIndex(days, columns = 3, leading = 1)
-        assertEquals(true, index.hasMosaic)
+        assertEquals(0, index.mosaicDay)
         assertEquals(1, index.headerOfDay(0))
         assertEquals(10, index.headerOfDay(1))
         assertNull(index.dayAt(0))
@@ -150,8 +150,21 @@ class TimelineTest {
 
         // Wider screens have no mosaic, so every item takes its own cell.
         val wide = DaysIndex(days, columns = 5, leading = 0)
-        assertEquals(false, wide.hasMosaic)
+        assertEquals(-1, wide.mosaicDay)
         assertEquals(11, wide.headerOfDay(1))
+    }
+
+    @Test
+    fun `a newest day with few items leaves the mosaic to the next day that has enough`() {
+        val items = listOf(item(1, utc("2025-05-09T12:00:00")), item(2, utc("2025-05-09T11:00:00"))) +
+            (3L..12L).map { item(it, utc("2025-05-05T12:00:00") - it) } +
+            item(13, utc("2025-05-01T12:00:00"))
+        val index = DaysIndex(Timeline.of(items, ZoneOffset.UTC).days, columns = 3, leading = 0)
+
+        assertEquals(1, index.mosaicDay)
+        // Header, 2 tiles; header, mosaic (3 items), 7 tiles.
+        assertEquals(3, index.headerOfDay(1))
+        assertEquals(12, index.headerOfDay(2))
     }
 
     @Test

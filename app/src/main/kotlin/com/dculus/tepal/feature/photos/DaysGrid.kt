@@ -65,7 +65,7 @@ internal fun DaysGrid(
                     DayHeader(day, labels)
                 }
                 var tiles = day.items
-                if (number == 0 && index.hasMosaic) {
+                if (number == index.mosaicDay) {
                     val large = tiles.take(MOSAIC_ITEMS)
                     tiles = tiles.subList(MOSAIC_ITEMS, tiles.size)
                     item(key = "mosaic", span = { GridItemSpan(maxLineSpan) }, contentType = "mosaic") {

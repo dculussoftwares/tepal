@@ -8,17 +8,18 @@ const val MOSAIC_ITEMS = 3
 
 /**
  * Where each day sits in the Days grid: an optional banner, then for every day a header and its
- * tiles. On the newest day the first three tiles are one mosaic block.
+ * tiles. On the newest day with enough items the first three tiles are one mosaic block.
  */
 class DaysIndex(private val days: List<DayGroup>, columns: Int, leading: Int) {
-    val hasMosaic = columns == 3 && days.firstOrNull().let { it != null && it.items.size >= MOSAIC_MIN_ITEMS }
+    /** The day that gets the mosaic, or -1. */
+    val mosaicDay = if (columns == 3) days.indexOfFirst { it.items.size >= MOSAIC_MIN_ITEMS } else -1
 
     /** The grid index of each day's header. */
     private val starts = IntArray(days.size).also { starts ->
         var next = leading
         days.forEachIndexed { i, day ->
             starts[i] = next
-            next += 1 + day.items.size - if (i == 0 && hasMosaic) MOSAIC_ITEMS - 1 else 0
+            next += 1 + day.items.size - if (i == mosaicDay) MOSAIC_ITEMS - 1 else 0
         }
     }
 

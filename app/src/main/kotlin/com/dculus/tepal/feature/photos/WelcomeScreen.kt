@@ -29,6 +29,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -71,11 +73,20 @@ internal fun WelcomeContent(canChooseSome: Boolean, onAsk: () -> Unit, modifier:
                     .padding(horizontal = TepalSizes.Space28),
             ) {
                 Column {
-                    Image(
-                        painterResource(R.drawable.ic_mark),
-                        contentDescription = null,
-                        modifier = Modifier.padding(top = TepalSizes.Space24).size(TepalSizes.WelcomeMark),
-                    )
+                    // The app icon. Its picture leaves a wide margin for Android to crop, which is not needed here.
+                    Box(
+                        Modifier
+                            .padding(top = TepalSizes.Space24)
+                            .size(TepalSizes.WelcomeMark)
+                            .clip(RoundedCornerShape(TepalRadii.LargeTile))
+                            .background(TepalColors.Ink),
+                    ) {
+                        Image(
+                            painterResource(R.drawable.ic_launcher_foreground),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize().scale(ICON_ZOOM),
+                        )
+                    }
                     Text(
                         stringResource(R.string.welcome_title),
                         style = MaterialTheme.typography.displayLarge,
@@ -158,3 +169,5 @@ private fun Point(@DrawableRes icon: Int, @StringRes title: Int, @StringRes deta
         }
     }
 }
+
+private const val ICON_ZOOM = 1.35f

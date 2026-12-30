@@ -106,12 +106,17 @@ internal class MediaStoreRepository(
             return@withContext
         }
         // StateFlow drops a value equal to the current one, so nothing is re-emitted for no change.
-        _library.value = read(false)
-        _bin.value = read(true)
+        _library.keep(read(false))
+        _bin.keep(read(true))
         // Access may have been withdrawn while the query ran.
         if (readAccess() == PhotoAccess.None) {
             publish(MediaState.Ready(emptyList()), MediaState.Ready(emptyList()))
         }
+    }
+
+    /** One failed read must not take away photos that are already on screen. */
+    private fun MutableStateFlow<MediaState>.keep(next: MediaState) {
+        if (next != MediaState.Failed || value !is MediaState.Ready) value = next
     }
 
     private fun publish(library: MediaState, bin: MediaState) {
