@@ -46,6 +46,7 @@ import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.ScreenTitle
+import com.dculus.tepal.core.ui.SettingsButton
 import com.dculus.tepal.core.ui.TepalAlbumSizes
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
@@ -62,6 +63,7 @@ fun AlbumsScreen(
     onOpenAlbum: (AlbumKey?) -> Unit,
     onSeeAll: (AlbumFilter) -> Unit,
     onOpenBin: () -> Unit,
+    onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AlbumsViewModel = hiltViewModel(),
 ) {
@@ -76,6 +78,7 @@ fun AlbumsScreen(
         onNewAlbum = { creating = true },
         onOpenSettings = context::openAppSettings,
         onRetry = viewModel::retry,
+        onSettings = onSettings,
         modifier = modifier,
     )
     if (creating) {
@@ -99,15 +102,16 @@ internal fun AlbumsContent(
     onOpenSettings: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onSettings: () -> Unit = {},
 ) {
     Column(modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ScreenTitle(stringResource(R.string.tab_albums), Modifier.weight(1f))
+        ScreenTitle(stringResource(R.string.tab_albums)) {
             if (state is AlbumsUiState.Content) {
-                IconButton(onNewAlbum, Modifier.padding(top = TepalSizes.Space12, end = TepalSizes.Space12)) {
+                IconButton(onNewAlbum) {
                     Icon(painterResource(R.drawable.ic_add), stringResource(R.string.albums_new))
                 }
             }
+            SettingsButton(onSettings)
         }
         when (state) {
             AlbumsUiState.Loading -> Unit

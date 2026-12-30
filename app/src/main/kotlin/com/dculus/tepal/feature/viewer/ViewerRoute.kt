@@ -74,6 +74,7 @@ fun NavGraphBuilder.viewerScreen(
     onBack: () -> Unit,
     onEdit: ((MediaItem) -> Unit)? = null,
     onAddToAlbum: ((MediaItem) -> Unit)? = null,
+    showWhatsApp: () -> Boolean = { true },
 ) {
     composable<ViewerRoute>(
         enterTransition = { fadeIn() },
@@ -93,6 +94,7 @@ fun NavGraphBuilder.viewerScreen(
                         source = route.source,
                         startId = route.startId,
                         saved = createSavedStateHandle(),
+                        showWhatsApp = showWhatsApp(),
                     )
                 }
             },

@@ -62,3 +62,18 @@ private val appFolders = setOf(
     "twitter", "x", "facebook", "messenger", "snapchat", "signal", "reddit", "pinterest",
     "tiktok", "discord", "sharechat", "quickshare", "bluetooth",
 )
+
+/** WhatsApp's folders, both the ordinary and the business app, wherever Android version put them. */
+internal fun isWhatsApp(relativePath: String): Boolean =
+    relativePath.split('/').any { it.lowercase() in whatsAppFolders }
+
+private val whatsAppFolders = setOf(
+    "whatsapp", "whatsapp business", "com.whatsapp", "com.whatsapp.w4b",
+    "whatsapp images", "whatsapp video", "whatsapp animated gifs",
+)
+
+/** These items without WhatsApp's, asking once for each folder. */
+fun List<MediaItem>.withoutWhatsApp(keepId: Long? = null): List<MediaItem> {
+    val hidden = HashMap<AlbumKey, Boolean>()
+    return filter { it.id == keepId || !hidden.getOrPut(it.album) { isWhatsApp(it.album.relativePath) } }
+}

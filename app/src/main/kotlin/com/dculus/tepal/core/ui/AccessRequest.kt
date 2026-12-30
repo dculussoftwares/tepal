@@ -1,4 +1,4 @@
-package com.dculus.tepal.feature.photos
+package com.dculus.tepal.core.ui
 
 import android.os.Build
 import androidx.activity.compose.LocalActivity
@@ -14,7 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dculus.tepal.core.media.PhotoPermissions
 
-internal class AccessRequest(
+class AccessRequest(
     /** Android will still show its dialog after a refusal. False before the first ask too. */
     val canAskAgain: Boolean,
     /** Shows Android's dialog, once. Never called without a tap. */
@@ -26,7 +26,7 @@ internal class AccessRequest(
  * @param onBlocked when Android refused without asking: only its settings can change that now.
  */
 @Composable
-internal fun rememberAccessRequest(onAnswer: () -> Unit, onBlocked: () -> Unit = {}): AccessRequest {
+fun rememberAccessRequest(onAnswer: () -> Unit, onBlocked: () -> Unit = {}): AccessRequest {
     val activity = LocalActivity.current
     val primary = PhotoPermissions.primary(Build.VERSION.SDK_INT)
     fun rationale() = activity?.shouldShowRequestPermissionRationale(primary) == true

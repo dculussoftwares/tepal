@@ -1,6 +1,7 @@
 package com.dculus.tepal.feature.viewer
 
 import androidx.lifecycle.SavedStateHandle
+import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.FailureReason
 import com.dculus.tepal.core.media.MediaRequestLauncher.Outcome
 import com.dculus.tepal.core.media.MediaState
@@ -389,5 +390,28 @@ class ViewerViewModelTest {
 
         assertEquals(3, again.shown)
         assertNotNull(again.state.value.current)
+    }
+
+    @Test
+    fun `swiping from Photos skips WhatsApp when Photos does, but its album still has it`() {
+        val whatsApp = item(2).copy(album = AlbumKey("external_primary", "WhatsApp/Media/WhatsApp Images/"))
+        repository = FakeRepository(item(1), whatsApp, item(3))
+        fun open(source: ViewerSource, show: Boolean) = ViewerViewModel(
+            repository, changes, NoDetails, FakeLocationRemover(), source, startId = 1, SavedStateHandle(), show,
+        )
+
+        assertEquals(listOf(1L, 3L), open(ViewerSource.Library, show = false).ids)
+        assertEquals(listOf(1L, 2L, 3L), open(ViewerSource.Library, show = true).ids)
+        assertEquals(listOf(2L), open(ViewerSource.Album(whatsApp.album), show = false).ids)
+    }
+
+    @Test
+    fun `asks the file rules whether the location permission is what is missing`() {
+        val model = viewer(1)
+        assertFalse(model.needsLocationAccess())
+
+        changes.locationNeeded = true
+
+        assertTrue(model.needsLocationAccess())
     }
 }

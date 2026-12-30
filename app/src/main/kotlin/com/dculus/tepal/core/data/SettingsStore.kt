@@ -1,0 +1,105 @@
+package com.dculus.tepal.core.data
+
+import android.content.Context
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStoreFile
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class ThemeChoice { System, Light, Dark }
+
+data class Settings(
+    val theme: ThemeChoice = ThemeChoice.System,
+    /** Off keeps WhatsApp's photos in their albums only. */
+    val whatsAppInPhotos: Boolean = false,
+)
+
+/**
+ * The person's choices. A file that is damaged or cannot be read gives the defaults, and one that cannot be written
+ * keeps the choice until the app closes: settings are never a reason to crash.
+ */
+@Singleton
+class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
+    @Inject constructor(@ApplicationContext context: Context) : this(
+        { context.preferencesDataStoreFile("settings") },
+        CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    )
+
+    private val store = PreferenceDataStoreFactory.create(
+        corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+        scope = scope,
+        produceFile = file,
+    )
+
+    private val current = MutableStateFlow<Settings?>(null)
+
+    /** Null until the file has been read. */
+    val settings: StateFlow<Settings?> = current.asStateFlow()
+
+    init {
+        scope.launch {
+            val saved = try {
+                store.data.first().toSettings()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                Settings()
+            }
+            current.compareAndSet(null, saved)
+        }
+    }
+
+    fun setTheme(theme: ThemeChoice) = change({ it.copy(theme = theme) }) { this[THEME] = theme.name }
+
+    fun setWhatsAppInPhotos(shown: Boolean) =
+        change({ it.copy(whatsAppInPhotos = shown) }) { this[WHATSAPP] = shown }
+
+    private fun change(
+        next: (Settings) -> Settings,
+        write: androidx.datastore.preferences.core.MutablePreferences.() -> Unit,
+    ) {
+        // Shown at once; saving follows.
+        current.update { next(it ?: Settings()) }
+        scope.launch {
+            try {
+                store.edit { it.write() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // A full disk only means the choice is forgotten when the app closes.
+            }
+        }
+    }
+
+    private fun Preferences.toSettings(): Settings {
+        // By name and type, so a value of an unexpected type is ignored rather than cast.
+        val values = asMap().entries.associate { it.key.name to it.value }
+        return Settings(
+            theme = ThemeChoice.entries.firstOrNull { it.name == values[THEME.name] } ?: ThemeChoice.System,
+            whatsAppInPhotos = values[WHATSAPP.name] as? Boolean ?: false,
+        )
+    }
+
+    internal companion object {
+        val THEME = stringPreferencesKey("theme")
+        val WHATSAPP = booleanPreferencesKey("whatsapp_in_photos")
+    }
+}

@@ -1,6 +1,8 @@
 package com.dculus.tepal.core.media
 
 import com.dculus.tepal.core.data.EmptyAlbum
+import com.dculus.tepal.core.data.PhotoDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -8,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
@@ -31,9 +34,19 @@ internal class MediaStoreRepository(
     /** New albums that hold nothing yet, which MediaStore cannot see. */
     emptyAlbums: Flow<List<EmptyAlbum>> = flowOf(emptyList()),
     private val forgetEmptyAlbum: suspend (EmptyAlbum) -> Unit = {},
+    /** Dates Tepal read itself, merged into the library. */
+    photoDates: Flow<List<PhotoDate>> = flowOf(emptyList()),
 ) : MediaRepository {
     private val _access = MutableStateFlow(readAccess())
     override val access: StateFlow<PhotoAccess> = _access.asStateFlow()
+
+    private val _asRead = MutableStateFlow(initialState())
+
+    /** The library as MediaStore describes it, without [library]'s dates. */
+    val asRead: StateFlow<MediaState> = _asRead.asStateFlow()
+
+    private var dates = emptyMap<Long, PhotoDate>()
+    private val datesLoaded = CompletableDeferred<Unit>()
 
     private val _library = MutableStateFlow(initialState())
     override val library: StateFlow<MediaState> = _library.asStateFlow()
@@ -53,6 +66,17 @@ internal class MediaStoreRepository(
     private var firstAccessCheck = true
 
     init {
+        scope.launch {
+            photoDates
+                // A cache that cannot be read only means dates as Android has them.
+                .catch { emit(emptyList()) }
+                .map { list -> list.associateBy { it.id } }
+                .flowOn(io)
+                .collect {
+                    withContext(io) { show(dates = it) }
+                    datesLoaded.complete(Unit)
+                }
+        }
         signals.trySend(true)
         // Once MediaStore reports the folder it is an ordinary album, and may later vanish like any other.
         scope.launch {
@@ -61,6 +85,8 @@ internal class MediaStoreRepository(
                 .collect { found -> found.forEach { forgetEmptyAlbum(it) } }
         }
         scope.launch {
+            // Waiting this moment for the cache saves the grid from moving right after it appears.
+            datesLoaded.await()
             for (urgent in signals) {
                 if (!urgent) settle()
                 while (signals.tryReceive().isSuccess) {
@@ -114,7 +140,9 @@ internal class MediaStoreRepository(
             return@withContext
         }
         // StateFlow drops a value equal to the current one, so nothing is re-emitted for no change.
-        _library.keep(read(false))
+        val next = read(false)
+        // One failed read must not take away photos that are already on screen.
+        if (next != MediaState.Failed || _asRead.value !is MediaState.Ready) show(next)
         _bin.keep(read(true))
         // Access may have been withdrawn while the query ran.
         if (readAccess() == PhotoAccess.None) {
@@ -122,13 +150,24 @@ internal class MediaStoreRepository(
         }
     }
 
-    /** One failed read must not take away photos that are already on screen. */
+    @Synchronized
+    private fun show(library: MediaState = _asRead.value, dates: Map<Long, PhotoDate> = this.dates) {
+        this.dates = dates
+        _asRead.value = library
+        _library.value = when (library) {
+            is MediaState.Ready -> library.items.dated(dates).let {
+                if (it === library.items) library else MediaState.Ready(it)
+            }
+            else -> library
+        }
+    }
+
     private fun MutableStateFlow<MediaState>.keep(next: MediaState) {
         if (next != MediaState.Failed || value !is MediaState.Ready) value = next
     }
 
     private fun publish(library: MediaState, bin: MediaState) {
-        _library.value = library
+        show(library)
         _bin.value = bin
     }
 

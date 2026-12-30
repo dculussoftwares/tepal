@@ -1,0 +1,224 @@
+package com.dculus.tepal.feature.settings
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import android.provider.Settings.ACTION_REQUEST_MANAGE_MEDIA
+import android.widget.Toast
+import androidx.core.net.toUri
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dculus.tepal.R
+import com.dculus.tepal.core.data.Settings
+import com.dculus.tepal.core.data.ThemeChoice
+import com.dculus.tepal.core.media.PhotoAccess
+import com.dculus.tepal.core.ui.SubPageHeader
+import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.openAppSettings
+import com.dculus.tepal.core.ui.rememberAccessRequest
+
+private const val SOURCE_URL = "https://github.com/dculussoftwares/tepal"
+private const val PRIVACY_URL = "https://dculussoftwares.github.io/tepal/privacy/"
+
+/** What the screen shows. [managesMedia] is null where Android has no such setting. */
+internal data class SettingsUi(
+    val settings: Settings,
+    val access: PhotoAccess,
+    val managesMedia: Boolean?,
+    val version: String,
+)
+
+internal data class SettingsActions(
+    val onBack: () -> Unit = {},
+    val onChangeAccess: () -> Unit = {},
+    val onWhatsApp: (Boolean) -> Unit = {},
+    val onOpenBin: () -> Unit = {},
+    val onManageMedia: () -> Unit = {},
+    val onTheme: (ThemeChoice) -> Unit = {},
+    val onSource: () -> Unit = {},
+    val onPrivacy: () -> Unit = {},
+    val onLicences: () -> Unit = {},
+)
+
+@Composable
+internal fun SettingsScreen(
+    onBack: () -> Unit,
+    onOpenBin: () -> Unit,
+    onLicences: () -> Unit,
+    privacyChoices: @Composable () -> Unit = {},
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
+    val context = LocalContext.current
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val access by viewModel.access.collectAsStateWithLifecycle()
+    var managesMedia by remember { mutableStateOf(context.managesMedia()) }
+    val request = rememberAccessRequest(viewModel::onAccessMayHaveChanged, context::openAppSettings)
+    LifecycleResumeEffect(viewModel) {
+        // Both may have been changed in Android's settings while we were away.
+        viewModel.onAccessMayHaveChanged()
+        managesMedia = context.managesMedia()
+        onPauseOrDispose {}
+    }
+    val version = remember(context) { context.versionName() }
+    SettingsContent(
+        ui = SettingsUi(settings ?: return, access, managesMedia, version),
+        actions = SettingsActions(
+            onBack = onBack,
+            // With full access Android's dialog has nothing to offer; only its settings can reduce it.
+            onChangeAccess = if (access == PhotoAccess.All) context::openAppSettings else request.ask,
+            onWhatsApp = viewModel::setWhatsAppInPhotos,
+            onOpenBin = onOpenBin,
+            onManageMedia = context::openManageMedia,
+            onTheme = viewModel::setTheme,
+            onSource = { context.openWeb(SOURCE_URL) },
+            onPrivacy = { context.openWeb(PRIVACY_URL) },
+            onLicences = onLicences,
+        ),
+        privacyChoices = privacyChoices,
+    )
+}
+
+@Composable
+internal fun SettingsContent(
+    ui: SettingsUi,
+    actions: SettingsActions,
+    modifier: Modifier = Modifier,
+    /** The consent choices for statistics and crash reports, with their own title and card. */
+    privacyChoices: @Composable () -> Unit = {},
+) {
+    var choosingTheme by rememberSaveable { mutableStateOf(false) }
+    Column(modifier.fillMaxSize()) {
+        SubPageHeader(stringResource(R.string.settings_title), actions.onBack)
+        Column(
+            verticalArrangement = Arrangement.Top,
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = TepalSizes.Space28),
+        ) {
+            SettingsCard {
+                SettingsRow(
+                    stringResource(R.string.settings_access),
+                    stringResource(ui.access.label),
+                    stringResource(R.string.settings_change),
+                    actions.onChangeAccess,
+                )
+                RowDivider()
+                SwitchRow(
+                    stringResource(R.string.settings_whatsapp),
+                    stringResource(R.string.settings_whatsapp_hint),
+                    ui.settings.whatsAppInPhotos,
+                    actions.onWhatsApp,
+                )
+                RowDivider()
+                SettingsRow(
+                    stringResource(R.string.settings_bin),
+                    stringResource(R.string.settings_bin_hint),
+                    stringResource(R.string.settings_open),
+                    actions.onOpenBin,
+                )
+                ui.managesMedia?.let { allowed ->
+                    RowDivider()
+                    SwitchRow(
+                        stringResource(R.string.settings_manage_media),
+                        stringResource(R.string.settings_manage_media_hint),
+                        allowed,
+                    ) { actions.onManageMedia() }
+                }
+            }
+            SectionTitle(stringResource(R.string.settings_app))
+            SettingsCard {
+                SettingsRow(
+                    stringResource(R.string.settings_theme),
+                    stringResource(ui.settings.theme.label),
+                    stringResource(R.string.settings_change),
+                ) { choosingTheme = true }
+            }
+            privacyChoices()
+            SectionTitle(stringResource(R.string.settings_about))
+            SettingsCard {
+                SettingsRow(stringResource(R.string.settings_version), ui.version)
+                RowDivider()
+                SettingsRow(
+                    stringResource(R.string.settings_source),
+                    stringResource(R.string.settings_source_hint),
+                    stringResource(R.string.settings_open),
+                    actions.onSource,
+                )
+                RowDivider()
+                SettingsRow(
+                    stringResource(R.string.settings_privacy),
+                    stringResource(R.string.settings_privacy_hint),
+                    stringResource(R.string.settings_open),
+                    actions.onPrivacy,
+                )
+                RowDivider()
+                SettingsRow(
+                    stringResource(R.string.settings_licence),
+                    stringResource(R.string.settings_licence_value),
+                )
+                RowDivider()
+                SettingsRow(
+                    stringResource(R.string.settings_licences),
+                    stringResource(R.string.settings_licences_hint),
+                    stringResource(R.string.settings_see),
+                    actions.onLicences,
+                )
+            }
+        }
+    }
+    if (choosingTheme) {
+        ThemeSheet(
+            selected = ui.settings.theme,
+            onSelect = {
+                choosingTheme = false
+                actions.onTheme(it)
+            },
+            onDismiss = { choosingTheme = false },
+        )
+    }
+}
+
+private val PhotoAccess.label: Int
+    get() = when (this) {
+        PhotoAccess.All -> R.string.settings_access_all
+        PhotoAccess.Partial -> R.string.settings_access_some
+        PhotoAccess.None -> R.string.settings_access_none
+    }
+
+private fun Context.managesMedia(): Boolean? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaStore.canManageMedia(this) else null
+
+private fun Context.openManageMedia() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    open(Intent(ACTION_REQUEST_MANAGE_MEDIA, Uri.fromParts("package", packageName, null)), R.string.settings_no_screen)
+}
+
+private fun Context.openWeb(url: String) =
+    open(Intent(Intent.ACTION_VIEW, url.toUri()), R.string.settings_no_browser)
+
+private fun Context.open(intent: Intent, failure: Int) {
+    try {
+        startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, failure, Toast.LENGTH_SHORT).show()
+    }
+}
+
+private fun Context.versionName(): String = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()

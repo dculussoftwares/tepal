@@ -7,6 +7,10 @@ import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.navigation.PhotosRoute
 
 /** [selection] is shared with whoever draws the actions for the selected items. */
-fun NavGraphBuilder.photosDestination(selection: SelectionState, onOpen: (MediaItem) -> Unit) {
-    composable<PhotosRoute> { PhotosScreen(onOpen, selection) }
+fun NavGraphBuilder.photosDestination(
+    selection: SelectionState,
+    onOpen: (MediaItem) -> Unit,
+    onSettings: () -> Unit,
+) {
+    composable<PhotosRoute> { PhotosScreen(onOpen, selection, onSettings) }
 }

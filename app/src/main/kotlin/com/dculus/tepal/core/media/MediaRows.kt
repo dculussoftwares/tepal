@@ -31,7 +31,7 @@ internal object MediaRows {
     )
 
     /** Newest first; the id settles ties, so the order never changes between reads. */
-    private val newestFirst =
+    val newestFirst: Comparator<MediaItem> =
         compareByDescending<MediaItem> { it.takenAtMillis }.thenByDescending { it.id }
 
     fun read(cursor: Cursor, binned: Boolean, nowMillis: Long): List<MediaItem> {
@@ -72,6 +72,7 @@ internal object MediaRows {
             val width = long(FileColumns.WIDTH).coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
             val height = long(FileColumns.HEIGHT).coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
             val modified = long(FileColumns.DATE_MODIFIED).coerceAtLeast(0)
+            val taken = long(FileColumns.DATE_TAKEN)
             return MediaItem(
                 id = id,
                 uri = uri(volume, id, isVideo),
@@ -81,8 +82,9 @@ internal object MediaRows {
                 album = AlbumKey(volume, path),
                 albumName = string(FileColumns.BUCKET_DISPLAY_NAME)
                     ?: path.trimEnd('/').substringAfterLast('/'),
+                hasDateTaken = plausible(taken, nowMillis),
                 takenAtMillis = takenAt(
-                    long(FileColumns.DATE_TAKEN),
+                    taken,
                     modified,
                     long(FileColumns.DATE_ADDED),
                     nowMillis,
@@ -117,7 +119,7 @@ internal object MediaRows {
      */
     private fun takenAt(takenMillis: Long, modifiedSeconds: Long, addedSeconds: Long, nowMillis: Long): Long {
         val latest = nowMillis + FUTURE_SLACK_MILLIS
-        fun Long.plausible() = this in EARLIEST_MILLIS..latest
+        fun Long.plausible() = plausible(this, nowMillis)
         fun Long.secondsToMillis() = if (this in 0..latest / 1000) this * 1000 else 0
 
         return takenMillis.takeIf { it.plausible() }
@@ -125,6 +127,10 @@ internal object MediaRows {
             ?: addedSeconds.secondsToMillis().takeIf { it.plausible() }
             ?: 0
     }
+
+    /** A time a camera can have meant. */
+    fun plausible(millis: Long, nowMillis: Long): Boolean =
+        millis in EARLIEST_MILLIS..nowMillis + FUTURE_SLACK_MILLIS
 
     /** 1 January 1971. */
     private const val EARLIEST_MILLIS = 31_536_000_000L

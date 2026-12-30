@@ -72,6 +72,8 @@ class ViewerViewModel(
     private val source: ViewerSource,
     startId: Long,
     private val saved: SavedStateHandle,
+    /** Whether Photos includes WhatsApp, so that swiping from there matches it. */
+    private val showWhatsApp: Boolean = true,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ViewerState(currentId = saved[KEY_CURRENT] ?: startId))
     val state = mutableState.asStateFlow()
@@ -119,7 +121,7 @@ class ViewerViewModel(
         val all = library ?: return
         mutableState.update { old ->
             val returned = restoring?.takeIf { waiting -> all.any { it.id == waiting.id } }
-            val items = all.forSource(source, keepId = returned?.id ?: old.currentId)
+            val items = all.forSource(source, returned?.id ?: old.currentId, showWhatsApp)
             val next = when {
                 returned != null && items.any { it.id == returned.id } -> returned.id
                 // A start item that is already gone has no neighbours to fall back to: close rather than guess.
@@ -162,6 +164,9 @@ class ViewerViewModel(
     }
 
     fun retry() = repository.refresh()
+
+    /** True when a photo that will not open may only be missing the location permission. */
+    fun needsLocationAccess(): Boolean = changes.needsLocationAccess(isMove = false)
 
     fun toggleControls() = mutableState.update { it.copy(controlsVisible = !it.controlsVisible) }
 

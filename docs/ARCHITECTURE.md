@@ -5,7 +5,7 @@ Shared decisions, so separate parts can be built at the same time. Change this f
 ## Layers
 
 - `core/media`: reads MediaStore, photo access, and the only code that changes files
-- `core/data`: Room (move journal, empty albums) and DataStore (settings)
+- `core/data`: Room (move journal, empty albums, dates read from files) and DataStore (settings)
 - `core/ui`: theme tokens and shared components
 - `feature/*`: one package per feature, each with its screen, view model and route. Features never import each other;
   they meet only in the app's navigation graph.
@@ -20,6 +20,10 @@ Each feature has its own strings file, `strings_<feature>.xml`, and exposes one 
   A `ContentObserver`, a change of access and returning to the app all refresh it, with bursts merged.
 - `PhotoAccess` is `All`, `Partial` or `None`. It is re-read every time the app returns to the front.
 - An item can vanish at any time. Every screen must handle that without crashing.
+
+Android ignores an EXIF date without a time zone when it is more than a day from the file's modified date. For photos
+with no `DATE_TAKEN`, the date is read from the file while the app is visible, cached in Room by id and modified time,
+and merged into `takenAtMillis`. Nothing is written to MediaStore or the file.
 
 ## Changing files
 

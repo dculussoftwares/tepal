@@ -6,6 +6,7 @@ import com.dculus.tepal.core.media.PhotoAccess
 import com.dculus.tepal.core.media.item
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -55,6 +56,26 @@ class PhotosViewModelTest {
 
             repository.library.value = MediaState.Failed
             assertEquals(PhotosUiState.Failed, awaitItem())
+        }
+    }
+
+    @Test
+    fun `WhatsApp is left out or shown as the setting says, while the app is open`() = runTest(dispatcher) {
+        val whatsApp = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/"
+        val show = MutableStateFlow(false)
+        repository.library.value = MediaState.Ready(listOf(item(1), item(2, path = whatsApp)))
+
+        PhotosViewModel(repository, dispatcher, show).state.test {
+            val without = awaitItem() as PhotosUiState.Content
+            assertEquals(1, without.timeline.count)
+            assertEquals("everything shared is still counted", 2, without.shared)
+
+            show.value = true
+            assertEquals(2, (awaitItem() as PhotosUiState.Content).timeline.count)
+
+            show.value = false
+            repository.library.value = MediaState.Ready(listOf(item(2, path = whatsApp)))
+            assertEquals(PhotosUiState.Empty(partial = false, shared = 1), expectMostRecentItem())
         }
     }
 }

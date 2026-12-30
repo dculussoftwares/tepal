@@ -26,6 +26,8 @@ data class MediaItem(
     val isFavourite: Boolean,
     /** When Android removes the item from the bin. Null outside the bin. */
     val binExpiresAtSeconds: Long? = null,
+    /** False when MediaStore has no date taken, so [takenAtMillis] is a stand-in that may still be improved. */
+    val hasDateTaken: Boolean = true,
 )
 
 /** A folder on one storage volume. The same path on the phone and on an SD card is two albums. */

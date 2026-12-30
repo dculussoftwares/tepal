@@ -2,19 +2,24 @@ package com.dculus.tepal.feature.photos
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.tepal.core.data.SettingsStore
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.PhotoAccess
+import com.dculus.tepal.core.media.withoutWhatsApp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -26,23 +31,33 @@ sealed interface PhotosUiState {
 
     data object Failed : PhotosUiState
 
-    data class Empty(val partial: Boolean) : PhotosUiState
+    /** [shared] is above zero when there are photos, but all are ones the person left out of Photos. */
+    data class Empty(val partial: Boolean, val shared: Int = 0) : PhotosUiState
 
-    data class Content(val timeline: Timeline, val partial: Boolean) : PhotosUiState
+    /** [shared] counts everything Tepal may see, including what Photos leaves out. */
+    data class Content(val timeline: Timeline, val partial: Boolean, val shared: Int = timeline.count) : PhotosUiState
 }
 
 @HiltViewModel
 class PhotosViewModel(
     private val repository: MediaRepository,
     dispatcher: CoroutineDispatcher,
+    showWhatsApp: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
-    @Inject constructor(repository: MediaRepository) : this(repository, Dispatchers.Default)
+    @Inject constructor(repository: MediaRepository, settings: SettingsStore) : this(
+        repository,
+        Dispatchers.Default,
+        settings.settings.filterNotNull().map { it.whatsAppInPhotos }.distinctUntilChanged(),
+    )
 
     private val zone = MutableStateFlow(ZoneId.systemDefault())
 
-    private val timeline = combine(repository.library, zone) { library, zone ->
+    private val timeline = combine(repository.library, zone, showWhatsApp) { library, zone, showWhatsApp ->
         when (library) {
-            is MediaState.Ready -> Loaded.Items(Timeline.of(library.items, zone))
+            is MediaState.Ready -> {
+                val shown = if (showWhatsApp) library.items else library.items.withoutWhatsApp()
+                Loaded.Items(Timeline.of(shown, zone), library.items.size)
+            }
             MediaState.Loading -> Loaded.Not(PhotosUiState.Loading)
             MediaState.Failed -> Loaded.Not(PhotosUiState.Failed)
         }
@@ -54,8 +69,12 @@ class PhotosViewModel(
             when {
                 access == PhotoAccess.None -> PhotosUiState.NoAccess
                 loaded is Loaded.Not -> loaded.state
-                else -> (loaded as Loaded.Items).timeline.let {
-                    if (it.count == 0) PhotosUiState.Empty(partial) else PhotosUiState.Content(it, partial)
+                else -> with(loaded as Loaded.Items) {
+                    if (timeline.count == 0) {
+                        PhotosUiState.Empty(partial, total)
+                    } else {
+                        PhotosUiState.Content(timeline, partial, total)
+                    }
                 }
             }
         }
@@ -73,7 +92,7 @@ class PhotosViewModel(
     fun retry() = repository.refresh()
 
     private sealed interface Loaded {
-        data class Items(val timeline: Timeline) : Loaded
+        data class Items(val timeline: Timeline, val total: Int) : Loaded
 
         data class Not(val state: PhotosUiState) : Loaded
     }

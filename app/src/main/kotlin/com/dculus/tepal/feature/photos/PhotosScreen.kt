@@ -8,6 +8,7 @@ import android.provider.MediaStore
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -39,8 +41,10 @@ import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
+import com.dculus.tepal.core.ui.rememberAccessRequest
 import com.dculus.tepal.core.ui.openAppSettings
 import com.dculus.tepal.core.ui.ScreenTitle
+import com.dculus.tepal.core.ui.SettingsButton
 import com.dculus.tepal.core.ui.Swap
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.selection.SelectionState
@@ -53,6 +57,7 @@ data class PhotosActions(
     val onAllowAll: () -> Unit = {},
     val onOpenSettings: () -> Unit = {},
     val onRetry: () -> Unit = {},
+    val onSettings: () -> Unit = {},
     /** Null when the device has no camera app. */
     val onOpenCamera: (() -> Unit)? = null,
 )
@@ -61,6 +66,7 @@ data class PhotosActions(
 fun PhotosScreen(
     onOpen: (MediaItem) -> Unit,
     selection: SelectionState,
+    onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PhotosViewModel = hiltViewModel(),
 ) {
@@ -90,6 +96,7 @@ fun PhotosScreen(
             onAllowAll = if (request.canAskAgain) request.ask else context::openAppSettings,
             onOpenSettings = context::openAppSettings,
             onRetry = viewModel::retry,
+            onSettings = onSettings,
             onOpenCamera = if (hasCamera) context::openCamera else null,
         ),
         selection = selection,
@@ -113,9 +120,9 @@ internal fun PhotosContent(
     }
     Column(modifier.fillMaxSize()) {
         if (state is PhotosUiState.Content) {
-            PhotosHeader(state.timeline, selection)
+            PhotosHeader(state.timeline, selection, actions.onSettings)
         } else {
-            ScreenTitle(stringResource(R.string.tab_photos))
+            ScreenTitle(stringResource(R.string.tab_photos)) { SettingsButton(actions.onSettings) }
         }
         when (state) {
             PhotosUiState.Loading -> Unit
@@ -129,7 +136,7 @@ internal fun PhotosContent(
                     PillButton(stringResource(R.string.photos_try_again), actions.onRetry, Modifier.fillMaxWidth())
                 }
             }
-            is PhotosUiState.Empty -> Empty(state.partial, canChooseSome, actions)
+            is PhotosUiState.Empty -> Empty(state, canChooseSome, actions)
             is PhotosUiState.Content -> Library(state, selection, canChooseSome, actions)
         }
     }
@@ -174,15 +181,16 @@ private fun messageTop(): Dp =
     if (LocalConfiguration.current.fontScale > 1.3f) 0.dp else TepalSizes.MessageCardTop - TepalSizes.Space16
 
 @Composable
-private fun Empty(partial: Boolean, canChooseSome: Boolean, actions: PhotosActions) {
+private fun Empty(state: PhotosUiState.Empty, canChooseSome: Boolean, actions: PhotosActions) {
+    val partial = state.partial
     MessagePage {
         if (partial) {
-            LimitedBanner(0, canChooseSome, actions.onAskAccess, actions.onAllowAll)
+            LimitedBanner(state.shared, canChooseSome, actions.onAskAccess, actions.onAllowAll)
         }
         MessageCard(
             R.drawable.ic_photos,
             stringResource(R.string.photos_empty_title),
-            stringResource(R.string.photos_empty_body),
+            stringResource(if (state.shared > 0) R.string.photos_empty_hidden else R.string.photos_empty_body),
             modifier = if (partial) Modifier else Modifier.padding(top = messageTop()),
         ) {
             actions.onOpenCamera?.let {
@@ -228,7 +236,7 @@ private fun Library(
     }
 
     val banner: (@Composable () -> Unit)? = if (state.partial) {
-        { LimitedBanner(timeline.count, canChooseSome, actions.onAskAccess, actions.onAllowAll) }
+        { LimitedBanner(state.shared, canChooseSome, actions.onAskAccess, actions.onAllowAll) }
     } else {
         null
     }

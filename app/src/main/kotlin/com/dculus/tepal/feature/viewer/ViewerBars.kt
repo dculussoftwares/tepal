@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -123,8 +124,12 @@ fun ViewerBottomBar(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    // With large text each worded button gets its own line, or the words would break apart.
+    // With large text each worded button gets its own line, or the words would break apart. Where there is width for
+    // one line, as in landscape, it is kept: stacked buttons would leave the photo almost no height.
     val large = LocalDensity.current.fontScale >= LARGE_FONT
+    val narrow = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.width.toDp() < TepalViewerSizes.OneLineWidth
+    }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(TepalViewerSizes.ButtonGap, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(TepalViewerSizes.ButtonGap),
@@ -134,7 +139,7 @@ fun ViewerBottomBar(
             .padding(horizontal = TepalViewerSizes.BottomBarMargin)
             .padding(bottom = if (compact) TepalViewerSizes.StripGap else TepalViewerSizes.BottomBarBottom),
     ) {
-        val pill = if (large) Modifier.fillMaxWidth() else Modifier.weight(1f)
+        val pill = if (large && narrow) Modifier.fillMaxWidth() else Modifier.weight(1f)
         if (!isVideo && onEdit != null) {
             PillButton(
                 text = stringResource(R.string.viewer_edit),
