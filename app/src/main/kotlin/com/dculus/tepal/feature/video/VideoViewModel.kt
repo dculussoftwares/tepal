@@ -182,7 +182,13 @@ class VideoViewModel @Inject constructor(
 
     private fun bin() {
         val item = mutable.value.item ?: return
+        val copy = mutable.value.saved ?: return
         viewModelScope.launch {
+            // Looked at again just before: the copy may have been deleted or damaged since it was saved.
+            if (!saver.opens(copy.uri)) {
+                Stats.log(StatsEvent.ErrorSeen(VideoError.CopyGone.errorType))
+                return@launch mutable.update { it.copy(saved = null, error = VideoError.CopyGone) }
+            }
             val requests = changes.binRequests(listOf(item.uri))
             // Nothing to ask for means the original is already gone.
             if (requests.isEmpty()) return@launch mutable.update { it.copy(done = true) }
@@ -200,7 +206,7 @@ class VideoViewModel @Inject constructor(
 internal val VideoError.errorType: ErrorType
     get() = when (this) {
         VideoError.NoSpace -> ErrorType.NoSpace
-        VideoError.Gone -> ErrorType.SourceMissing
+        VideoError.Gone, VideoError.CopyGone -> ErrorType.SourceMissing
         VideoError.Damaged -> ErrorType.Unreadable
         VideoError.NotVerified, VideoError.NotSmaller -> ErrorType.NotVerified
         else -> ErrorType.Other

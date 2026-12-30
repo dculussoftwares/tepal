@@ -109,6 +109,22 @@ class VideoSaverTest {
     }
 
     @Test
+    fun `a copy that lost its HDR says so, and one that kept it does not`() {
+        source = source.copy(isHdr = true)
+        assertEquals(VideoOutcome.Saved(COPY, 300, lostHdr = true), trim())
+
+        made = made.copy(isHdr = true)
+        assertEquals(VideoOutcome.Saved(COPY, 300), trim())
+    }
+
+    @Test
+    fun `a saved copy that is gone does not open`() = runBlocking {
+        assertTrue(saver().opens(COPY))
+        sourceProblem = VideoError.Gone
+        assertEquals(false, saver().opens(SOURCE))
+    }
+
+    @Test
     fun `no silent track is added to a video without sound`() {
         source = info(duration = 10_000, hasAudio = false)
         made = info(duration = 5_000, hasAudio = false)

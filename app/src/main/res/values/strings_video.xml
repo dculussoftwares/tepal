@@ -15,6 +15,7 @@
     <string name="video_too_short">This video is too short to trim.</string>
     <string name="video_save_copy">Save copy</string>
     <string name="video_trim_saved">Saved the trimmed video beside the original.</string>
+    <string name="video_trim_lost_hdr">The original is HDR, but this phone could only save the copy without it.</string>
     <string name="video_done">Done</string>
 
     <string name="video_now">Now: %1$dp, %2$s</string>
@@ -44,6 +45,7 @@
     <string name="video_error_gone">This video is no longer there.</string>
     <string name="video_error_not_verified">The new video didn’t come out right, so it was thrown away.</string>
     <string name="video_error_not_smaller">The copy wasn’t smaller than the original, so it was thrown away.</string>
+    <string name="video_error_copy_gone">The smaller copy can’t be opened any more, so the original stays where it is.</string>
     <string name="video_error_frame">This phone can’t save a frame from this video.</string>
     <string name="video_error_failed">That didn’t work. Please try again.</string>
 

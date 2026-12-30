@@ -79,6 +79,7 @@ internal fun TrimScreen(model: VideoViewModel, onClose: () -> Unit) {
                 progress != null -> Working(progress, model::cancel)
                 state.saved != null -> {
                     Announced(stringResource(R.string.video_trim_saved))
+                    if (state.saved?.lostHdr == true) Announced(stringResource(R.string.video_trim_lost_hdr))
                     LocationNote(state.keepsLocation)
                     MainButton(stringResource(R.string.video_done), onClose)
                 }

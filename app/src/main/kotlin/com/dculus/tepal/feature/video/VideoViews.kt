@@ -35,7 +35,8 @@ internal val VideoError.message: Int
         VideoError.Gone -> R.string.video_error_gone
         VideoError.NotVerified -> R.string.video_error_not_verified
         VideoError.NotSmaller -> R.string.video_error_not_smaller
-        VideoError.NoFrame -> R.string.video_error_frame
+        VideoError.CopyGone -> R.string.video_error_copy_gone
+    VideoError.NoFrame -> R.string.video_error_frame
         VideoError.Failed -> R.string.video_error_failed
     }
 

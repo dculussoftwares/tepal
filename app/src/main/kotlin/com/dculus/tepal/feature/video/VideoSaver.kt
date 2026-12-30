@@ -35,7 +35,8 @@ interface FreeSpace {
 }
 
 sealed interface VideoOutcome {
-    data class Saved(val uri: Uri, val bytes: Long) : VideoOutcome
+    /** [lostHdr] when the original is HDR and the phone could only write an ordinary (SDR) copy. */
+    data class Saved(val uri: Uri, val bytes: Long, val lostHdr: Boolean = false) : VideoOutcome
 
     data class Failed(val error: VideoError) : VideoOutcome
 }
@@ -56,6 +57,16 @@ class VideoSaver(
     private val one = Mutex()
 
     suspend fun info(item: MediaItem): VideoInfo = withContext(io) { probe.read(item.uri) }
+
+    /** False when a saved copy is gone or damaged, so the original must not go to the bin in its favour. */
+    suspend fun opens(copy: Uri): Boolean = withContext(io) {
+        try {
+            probe.read(copy)
+            true
+        } catch (_: VideoFailure) {
+            false
+        }
+    }
 
     suspend fun trim(item: MediaItem, range: TrimRange, onProgress: (Float) -> Unit): VideoOutcome =
         run(item, onProgress) { source ->
@@ -122,8 +133,8 @@ class VideoSaver(
                 if (!folder.mkdirs()) throw VideoFailure(VideoError.NoSpace)
                 val made = File(folder, "video.mp4")
                 exporter.export(planned.job, made) { onProgress(it * EXPORT_SHARE) }
-                check(made, source, planned)
-                publish(item, made, onProgress)
+                val copy = check(made, source, planned)
+                publish(item, made, lostHdr = source.isHdr && !copy.isHdr, onProgress)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: VideoFailure) {
@@ -145,7 +156,7 @@ class VideoSaver(
         if (short) throw VideoFailure(VideoError.NoSpace)
     }
 
-    private fun check(made: File, source: VideoInfo, plan: Plan) {
+    private fun check(made: File, source: VideoInfo, plan: Plan): VideoInfo {
         val info = try {
             probe.read(Uri.fromFile(made))
         } catch (e: VideoFailure) {
@@ -153,9 +164,15 @@ class VideoSaver(
         }
         problemWith(info, source, made.length(), plan.expectedMillis, plan.shortSide, plan.mustBeUnder)
             ?.let { throw VideoFailure(it) }
+        return info
     }
 
-    private suspend fun publish(item: MediaItem, made: File, onProgress: (Float) -> Unit): VideoOutcome {
+    private suspend fun publish(
+        item: MediaItem,
+        made: File,
+        lostHdr: Boolean,
+        onProgress: (Float) -> Unit,
+    ): VideoOutcome {
         val bytes = made.length()
         // The size is what core/media needs room for; the name, folder and date are still the original's.
         val result = changes.saveCopy(item.copy(sizeBytes = bytes), MP4) { output ->
@@ -164,7 +181,7 @@ class VideoSaver(
             }
         }
         return when (result) {
-            is SaveResult.Saved -> VideoOutcome.Saved(result.uri, bytes)
+            is SaveResult.Saved -> VideoOutcome.Saved(result.uri, bytes, lostHdr)
             is SaveResult.Failed -> VideoOutcome.Failed(errorFor(result.reason))
         }
     }

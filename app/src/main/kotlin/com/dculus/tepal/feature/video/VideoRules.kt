@@ -18,7 +18,7 @@ data class VideoInfo(
     val shortSide: Int get() = min(width, height)
 }
 
-enum class VideoError { NoSpace, Unsupported, Damaged, Protected, Gone, NotVerified, NotSmaller, NoFrame, Failed }
+enum class VideoError { NoSpace, Unsupported, Damaged, Protected, Gone, NotVerified, NotSmaller, NoFrame, CopyGone, Failed }
 
 class VideoFailure(val error: VideoError, cause: Throwable? = null) : Exception(error.name, cause)
 
