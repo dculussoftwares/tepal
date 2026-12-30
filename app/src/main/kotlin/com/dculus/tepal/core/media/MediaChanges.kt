@@ -31,7 +31,10 @@ interface MediaChanges {
     /** The copy or move that is running, or null. One runs at a time; it outlives the screen. */
     val transfer: StateFlow<TransferProgress?>
 
-    /** How finished transfers ended, including ones that were interrupted when the app was killed. */
+    /**
+     * How finished transfers ended, including ones that were interrupted when the app was killed. Each result is
+     * delivered once, to one collector, and waits until somebody collects.
+     */
     val results: Flow<TransferResult>
 
     /** Starts copying. Returns false if another transfer is running. */
@@ -39,11 +42,18 @@ interface MediaChanges {
 
     /**
      * Copies and verifies. The originals are untouched when this finishes: launch
-     * [TransferResult.originalsToBin] through [binRequests] to complete the move.
+     * [originalsToBinRequests] to complete the move. Never pass [TransferResult.originalsToBin] to [binRequests],
+     * which checks nothing about the copies.
      */
     fun move(items: List<MediaItem>, to: AlbumKey): Boolean
 
     fun cancelTransfer()
+
+    /**
+     * The last step of a move. Checks again, right now, that every verified copy still exists and that every original
+     * is unchanged since it was copied. Only originals that pass are in the requests.
+     */
+    suspend fun originalsToBinRequests(transferId: Long): BinOriginals
 
     /** Tell the journal how the last step of a move ended, once the person answered Android's request. */
     suspend fun onOriginalsHandled(transferId: Long, binned: Boolean)
@@ -80,6 +90,28 @@ data class TransferResult(
     val originalsToBin: List<Uri>,
     val failures: Map<Uri, FailureReason>,
     val cancelled: Boolean,
+    /** Copies of favourites that Android did not let us mark. Offer [MediaChanges.favouriteRequests] for them. */
+    val favouritesNotKept: List<Uri> = emptyList(),
 )
 
-enum class FailureReason { NoSpace, StorageRemoved, SourceMissing, SourceChanged, NotReadable, CouldNotWrite, NotVerified }
+/** [kept] lists originals that must stay where they are, and why. */
+data class BinOriginals(val requests: List<IntentSender>, val kept: Map<Uri, FailureReason>)
+
+enum class FailureReason {
+    NoSpace,
+    StorageRemoved,
+    SourceMissing,
+    SourceChanged,
+    NotReadable,
+    CouldNotWrite,
+    NotVerified,
+
+    /** Android does not let apps create this kind of file in that folder. */
+    FolderNotAllowed,
+
+    /** A move into the folder the item is already in. */
+    AlreadyThere,
+
+    /** The app was stopped before this item was finished. */
+    Interrupted,
+}
