@@ -40,9 +40,12 @@ sealed interface LoadResult {
     data object Unreadable : LoadResult
 }
 
-/** What to tell the person before saving. */
-data class SaveNotice(val reducedTo: OutputSize?, val losesLocation: Boolean) {
-    val isNeeded: Boolean get() = reducedTo != null || losesLocation
+/**
+ * How a save will go, decided before it starts so that the person can be told. The copy is made at [size] or not at
+ * all: memory that shrinks in between must not quietly shrink the photo.
+ */
+data class SavePlan(val size: OutputSize, val losesLocation: Boolean) {
+    val needsTelling: Boolean get() = size.reduced || losesLocation
 }
 
 enum class SaveError { NoSpace, NoMemory, Gone, Unreadable, Failed }
@@ -56,10 +59,10 @@ sealed interface SaveOutcome {
 interface EditorImages {
     suspend fun load(item: MediaItem, maxPreviewPixels: Long): LoadResult
 
-    fun notice(photo: LoadedPhoto, params: EditParams): SaveNotice
+    fun plan(photo: LoadedPhoto, params: EditParams): SavePlan
 
-    /** Saves a copy. [onProgress] goes from 0 to 1. Cancelling leaves nothing behind. */
-    suspend fun save(item: MediaItem, params: EditParams, onProgress: (Float) -> Unit): SaveOutcome
+    /** Saves a copy of the size in [plan]. [onProgress] goes from 0 to 1. Cancelling leaves nothing behind. */
+    suspend fun save(item: MediaItem, params: EditParams, plan: SavePlan, onProgress: (Float) -> Unit): SaveOutcome
 }
 
 fun outputFormat(sourceType: String, hasAlpha: Boolean): CopyFormat {
@@ -94,20 +97,25 @@ class EditSaver(
         }
     }
 
-    override fun notice(photo: LoadedPhoto, params: EditParams): SaveNotice {
+    override fun plan(photo: LoadedPhoto, params: EditParams): SavePlan {
         val size = outputSize(photo.image, params, maxOutputPixels())
         val canHaveLocation = photo.image.mimeType in setOf("image/jpeg", "image/heic", "image/heif")
-        return SaveNotice(size.takeIf { it.reduced }, canHaveLocation && !changes.canKeepLocation())
+        return SavePlan(size, canHaveLocation && !changes.canKeepLocation())
     }
 
-    override suspend fun save(item: MediaItem, params: EditParams, onProgress: (Float) -> Unit): SaveOutcome =
+    override suspend fun save(
+        item: MediaItem,
+        params: EditParams,
+        plan: SavePlan,
+        onProgress: (Float) -> Unit,
+    ): SaveOutcome =
         withContext(io) {
             saving.withLock {
                 clearLeftovers()
                 val folder = File(root, UUID.randomUUID().toString())
                 try {
                     if (!folder.mkdirs()) throw IOException("no cache folder")
-                    write(item, params, folder, onProgress)
+                    write(item, params, plan.size, folder, onProgress)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: FileNotFoundException) {
@@ -129,6 +137,7 @@ class EditSaver(
     private suspend fun write(
         item: MediaItem,
         params: EditParams,
+        size: OutputSize,
         folder: File,
         onProgress: (Float) -> Unit,
     ): SaveOutcome {
@@ -140,7 +149,8 @@ class EditSaver(
 
         val source = ByteSource { snapshot.inputStream() }
         val image = SourceImage.read(source)
-        val size = outputSize(image, params, maxOutputPixels())
+        // A full size plan that no longer fits the file means the file was changed under us.
+        if (!size.reduced && size != outputSize(image, params, Long.MAX_VALUE)) throw IOException("changed")
         val encoded = File(folder, "copy")
         val bitmap = render(snapshot, image, params, size, context) { onProgress(0.1f + 0.6f * it) }
         val format: CopyFormat

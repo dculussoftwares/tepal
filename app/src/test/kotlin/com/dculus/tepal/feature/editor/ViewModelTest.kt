@@ -19,8 +19,8 @@ import com.dculus.tepal.feature.editor.edit.LoadedPhoto
 import com.dculus.tepal.feature.editor.edit.Orientation
 import com.dculus.tepal.feature.editor.edit.OutputSize
 import com.dculus.tepal.feature.editor.edit.SaveError
-import com.dculus.tepal.feature.editor.edit.SaveNotice
 import com.dculus.tepal.feature.editor.edit.SaveOutcome
+import com.dculus.tepal.feature.editor.edit.SavePlan
 import com.dculus.tepal.feature.editor.edit.SourceImage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -60,16 +60,22 @@ class FakeImages : EditorImages {
             Bitmap.createBitmap(40, 30, Bitmap.Config.ARGB_8888),
         ),
     )
-    var notice = SaveNotice(null, false)
+    var plan = SavePlan(OutputSize(400, 300, false), false)
     var outcome = CompletableDeferred<SaveOutcome>()
     val saves = mutableListOf<EditParams>()
     var cancelled = false
 
     override suspend fun load(item: MediaItem, maxPreviewPixels: Long) = result
 
-    override fun notice(photo: LoadedPhoto, params: EditParams) = notice
+    override fun plan(photo: LoadedPhoto, params: EditParams) = plan
 
-    override suspend fun save(item: MediaItem, params: EditParams, onProgress: (Float) -> Unit): SaveOutcome {
+    override suspend fun save(
+        item: MediaItem,
+        params: EditParams,
+        plan: SavePlan,
+        onProgress: (Float) -> Unit,
+    ): SaveOutcome {
+        assertEquals("saved as planned", this.plan, plan)
         saves += params
         onProgress(0.5f)
         return try {
@@ -233,7 +239,7 @@ class ViewModelTest {
 
     @Test
     fun `a smaller copy or a lost location is confirmed first`() {
-        images.notice = SaveNotice(OutputSize(10, 10, true), false)
+        images.plan = SavePlan(OutputSize(10, 10, true), false)
         val model = model()
         model.rotate()
 

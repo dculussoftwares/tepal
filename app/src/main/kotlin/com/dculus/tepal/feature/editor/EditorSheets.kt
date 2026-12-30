@@ -17,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -32,7 +33,7 @@ import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalEditorSizes
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.feature.editor.edit.SaveError
-import com.dculus.tepal.feature.editor.edit.SaveNotice
+import com.dculus.tepal.feature.editor.edit.SavePlan
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,6 +46,11 @@ private fun Sheet(
     val colors = MaterialTheme.colorScheme
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        // The sheet has a window of its own: the screen behind it is dark, and the sheet follows the theme.
+        properties = ModalBottomSheetProperties(
+            isAppearanceLightStatusBars = false,
+            isAppearanceLightNavigationBars = colors.surfaceContainer == TepalColors.Surface,
+        ),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RoundedCornerShape(topStart = TepalRadii.Card, topEnd = TepalRadii.Card),
         containerColor = colors.surfaceContainer,
@@ -98,10 +104,15 @@ fun UnsavedSheet(onKeep: () -> Unit, onDiscard: () -> Unit) {
 }
 
 @Composable
-fun NoticeSheet(notice: SaveNotice, onCancel: () -> Unit, onSave: () -> Unit) {
+fun NoticeSheet(plan: SavePlan, onCancel: () -> Unit, onSave: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val reduced = notice.reducedTo?.let { stringResource(R.string.editor_notice_smaller, it.width, it.height) }
-    val location = if (notice.losesLocation) stringResource(R.string.editor_notice_location) else null
+    val size = plan.size
+    val reduced = if (size.reduced) {
+        stringResource(R.string.editor_notice_smaller, size.width, size.height)
+    } else {
+        null
+    }
+    val location = if (plan.losesLocation) stringResource(R.string.editor_notice_location) else null
     Sheet(
         title = stringResource(R.string.editor_notice_title),
         paragraphs = listOfNotNull(reduced, location),

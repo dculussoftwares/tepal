@@ -19,8 +19,8 @@ import com.dculus.tepal.feature.editor.edit.LoadResult
 import com.dculus.tepal.feature.editor.edit.LoadedPhoto
 import com.dculus.tepal.feature.editor.edit.Orientation
 import com.dculus.tepal.feature.editor.edit.SaveError
-import com.dculus.tepal.feature.editor.edit.SaveNotice
 import com.dculus.tepal.feature.editor.edit.SaveOutcome
+import com.dculus.tepal.feature.editor.edit.SavePlan
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Optional
 import javax.inject.Inject
@@ -47,7 +47,8 @@ data class EditorState(
     /** 0..1 while a copy is being saved, otherwise null. */
     val saving: Float? = null,
     val askToLeave: Boolean = false,
-    val notice: SaveNotice? = null,
+    /** A save waiting for the person to agree to what it will lose. */
+    val notice: SavePlan? = null,
     val saveError: SaveError? = null,
     /** Set once the copy exists. The screen reports it and closes. */
     val saved: Uri? = null,
@@ -212,14 +213,14 @@ class EditorViewModel(
         val photo = current.photo ?: return
         if (current.saving != null || current.saved != null || !current.hasChanges) return
         endChange()
-        val notice = images.notice(photo, current.params)
-        if (notice.isNeeded) mutable.update { it.copy(notice = notice) } else startSave()
+        val plan = images.plan(photo, current.params)
+        if (plan.needsTelling) mutable.update { it.copy(notice = plan) } else startSave(plan)
     }
 
     fun confirmSave() {
-        if (mutable.value.notice == null) return
+        val plan = mutable.value.notice ?: return
         mutable.update { it.copy(notice = null) }
-        startSave()
+        startSave(plan)
     }
 
     fun dismissNotice() = mutable.update { it.copy(notice = null) }
@@ -230,12 +231,12 @@ class EditorViewModel(
         saveJob?.cancel()
     }
 
-    private fun startSave() {
+    private fun startSave(plan: SavePlan) {
         val source = item ?: return
         val params = mutable.value.params
         mutable.update { it.copy(saving = 0f) }
         saveJob = viewModelScope.launch {
-            val outcome = images.save(source, params) { progress ->
+            val outcome = images.save(source, params, plan) { progress ->
                 mutable.update { if (it.saving == null) it else it.copy(saving = progress) }
             }
             mutable.update {

@@ -19,6 +19,13 @@ import com.dculus.tepal.feature.editor.edit.SaveError
 import com.dculus.tepal.feature.editor.edit.SaveOutcome
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.FileNotFoundException
+import com.dculus.tepal.feature.editor.edit.outputSize
+import com.dculus.tepal.feature.editor.edit.SourceImage
+import com.dculus.tepal.feature.editor.edit.SavePlan
+import com.dculus.tepal.feature.editor.edit.OutputSize
+import com.dculus.tepal.feature.editor.edit.ByteSource
+import com.dculus.tepal.core.media.MediaItem
 import java.io.IOException
 import java.nio.ByteBuffer
 import kotlin.math.abs
@@ -55,7 +62,7 @@ class SaveTest {
 
     private fun save(content: ByteArray, params: EditParams, mimeType: String = "image/jpeg") = runBlocking {
         val item = put(content, mimeType)
-        val outcome = saver.save(item, params) {}
+        val outcome = saver.saveNow(item, params)
         assertTrue("$outcome", outcome is SaveOutcome.Saved)
         assertArrayEquals("the original changed", content, bytes.files[item.uri])
         assertNothingCached()
@@ -94,7 +101,7 @@ class SaveTest {
             arrange()
             val item = put(original)
 
-            val outcome = runBlocking { saver.save(item, edit) {} }
+            val outcome = runBlocking { saver.saveNow(item, edit) }
 
             assertEquals(SaveOutcome.Failed(expected), outcome)
             assertArrayEquals(original, bytes.files[item.uri])
@@ -105,8 +112,8 @@ class SaveTest {
 
     @Test
     fun `a photo that has vanished or cannot be decoded is reported, not saved`() {
-        val gone = runBlocking { saver.save(item(id = 9), edit) {} }
-        val damaged = runBlocking { saver.save(put("not a picture".toByteArray()), edit) {} }
+        val gone = runBlocking { saver.saveNow(item(id = 9), edit) }
+        val damaged = runBlocking { saver.saveNow(put("not a picture".toByteArray()), edit) }
 
         assertEquals(SaveOutcome.Failed(SaveError.Gone), gone)
         assertEquals(SaveOutcome.Failed(SaveError.Unreadable), damaged)
@@ -122,7 +129,7 @@ class SaveTest {
             runBlocking {
                 lateinit var job: kotlinx.coroutines.Job
                 job = launch(start = CoroutineStart.LAZY) {
-                    saver.save(item, edit) { if (it >= at) job.cancel() }
+                    saver.saveNow(item, edit) { if (it >= at) job.cancel() }
                 }
                 job.start()
                 joinAll(job)
@@ -259,10 +266,10 @@ class SaveTest {
     fun `without the location permission the person is told, and a refused original still saves`() {
         val source = quadrants().encode()
         val photo = runBlocking { loaded(source) }
-        assertFalse(saver.notice(photo, edit).losesLocation)
+        assertFalse(saver.plan(photo, edit).losesLocation)
 
         changes.keepsLocation = false
-        assertTrue(saver.notice(photo, edit).losesLocation)
+        assertTrue(saver.plan(photo, edit).losesLocation)
 
         changes.keepsLocation = true
         bytes.refuseOriginal = true
@@ -339,19 +346,33 @@ class SaveTest {
         val source = rows(64, 3000).encode(Bitmap.CompressFormat.PNG)
         val photo = runBlocking { loaded(source, "image/png") }
 
-        val told = saver.notice(photo, edit).reducedTo!!
+        val told = saver.plan(photo, edit).size
         val result = save(source, EditParams(), "image/png").decode()
 
+        assertTrue(told.reduced)
         assertEquals(32 to 1500, told.width to told.height)
         assertEquals(32 to 1500, result.width to result.height)
         for (y in 0 until result.height) assertNear(grey(y * 2), result.getPixel(16, y), 2, "row $y")
     }
 
     @Test
+    fun `memory that shrinks after the person was asked does not shrink the copy`() {
+        val source = rows(64, 3000).encode(Bitmap.CompressFormat.PNG)
+        val item = put(source, "image/png")
+        val plan = saver.plan(runBlocking { loaded(source, "image/png") }, edit)
+        maxPixels = 48_000
+
+        runBlocking { saver.save(item, edit, plan) {} }
+
+        val result = changes.saved.single().second.decode()
+        assertEquals(64 to 3000, result.width to result.height)
+    }
+
+    @Test
     fun `a photo that fits is saved at full size with no notice`() {
         val photo = runBlocking { loaded(quadrants(200, 100).encode()) }
 
-        assertFalse(saver.notice(photo, edit).isNeeded)
+        assertFalse(saver.plan(photo, edit).needsTelling)
     }
 
     @Test
@@ -363,5 +384,21 @@ class SaveTest {
         ).decode()
 
         assertEquals(1 to 1, result.width to result.height)
+    }
+
+    /** Plans and saves in one go, as the screen does when there is nothing to tell. */
+    private suspend fun EditSaver.saveNow(
+        item: MediaItem,
+        params: EditParams,
+        onProgress: (Float) -> Unit = {},
+    ): SaveOutcome {
+        val source = ByteSource { bytes.files[item.uri]?.inputStream() ?: throw FileNotFoundException() }
+        val size = try {
+            outputSize(SourceImage.read(source), params, maxPixels)
+        } catch (_: IOException) {
+            // Saving will report what is wrong with it.
+            OutputSize(1, 1, true)
+        }
+        return save(item, params, SavePlan(size, false), onProgress)
     }
 }

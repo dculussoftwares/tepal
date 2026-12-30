@@ -77,6 +77,7 @@ fun ToolsPanel(state: EditorState, viewModel: EditorViewModel, modifier: Modifie
                 Modifier
                     .weight(1f, fill = sideways)
                     .verticalScroll(rememberScrollState())
+                    .heightIn(min = TepalEditorSizes.PanelContentHeight)
                     .padding(TepalEditorSizes.PanelPadding),
             ) {
                 when (state.tab) {
@@ -145,9 +146,11 @@ private fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier:
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = TepalEditorSizes.ChipText),
             color = if (selected) colors.onPrimary else colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
+            // A chip that does not fit moves to the next line rather than breaking its word.
+            softWrap = false,
         )
     }
 }
@@ -166,6 +169,7 @@ private fun CropTools(state: EditorState, viewModel: EditorViewModel) {
     val params = state.params
     FlowRow(
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.Center,
         itemVerticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().heightIn(min = TepalEditorSizes.PanelHeaderHeight),
     ) {
@@ -183,9 +187,8 @@ private fun CropTools(state: EditorState, viewModel: EditorViewModel) {
             Text(stringResource(R.string.editor_rotate), style = MaterialTheme.typography.labelLarge)
         }
     }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(TepalEditorSizes.ChipGap),
-        verticalArrangement = Arrangement.spacedBy(TepalEditorSizes.ChipGap),
+    ChipRow(
+        gap = TepalEditorSizes.ChipGap,
         modifier = Modifier.fillMaxWidth().padding(top = TepalEditorSizes.ChipsTop).selectableGroup(),
     ) {
         CropShape.entries.forEach { shape ->
@@ -194,12 +197,12 @@ private fun CropTools(state: EditorState, viewModel: EditorViewModel) {
                 text = shapeName(shape, selected && params.shapeTurned),
                 selected = selected,
                 onClick = { viewModel.pickShape(shape) },
-                modifier = Modifier.weight(1f),
             )
         }
     }
     FlowRow(
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.Center,
         itemVerticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().heightIn(min = TepalSizes.MinTouchTarget),
     ) {
@@ -233,6 +236,7 @@ private fun AdjustTools(state: EditorState, viewModel: EditorViewModel) {
     val reset = stringResource(R.string.editor_reset_named, name)
     FlowRow(
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.Center,
         itemVerticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
@@ -291,17 +295,12 @@ private fun AdjustTools(state: EditorState, viewModel: EditorViewModel) {
                 )
             },
     )
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(TepalEditorSizes.ChipGap),
-        verticalArrangement = Arrangement.spacedBy(TepalEditorSizes.ChipGap),
-        modifier = Modifier.fillMaxWidth().selectableGroup(),
-    ) {
+    ChipRow(gap = TepalEditorSizes.ChipGap, modifier = Modifier.fillMaxWidth().selectableGroup()) {
         AdjustTool.entries.forEach {
             Chip(
                 text = stringResource(it.label()),
                 selected = it == tool,
                 onClick = { viewModel.selectTool(it) },
-                modifier = Modifier.weight(1f),
             )
         }
     }
