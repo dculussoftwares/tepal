@@ -1,5 +1,9 @@
 package com.dculus.tepal.feature.editor.edit
 
+import android.graphics.ColorMatrix
+import kotlin.math.abs
+import kotlin.math.min
+
 /** Everything the person has chosen. Small on purpose: it is what survives rotation and the app being killed. */
 data class EditParams(
     /** Quarter turns clockwise, 0..3. */
@@ -8,9 +12,26 @@ data class EditParams(
     val shape: CropShape = CropShape.Original,
     val shapeTurned: Boolean = false,
     val adjustments: Adjustments = Adjustments.None,
+    val filter: Filter = Filter.None,
+    /** 0..100. Means nothing while the filter is None. */
+    val strength: Int = Filter.MAX_STRENGTH,
+    val texts: List<TextItem> = emptyList(),
 ) {
     /** True when saving would give a different picture. Picking a shape alone changes nothing. */
-    val changesPicture: Boolean get() = turns != 0 || !crop.isFull || !adjustments.isNone
+    val changesPicture: Boolean get() = turns != 0 || !crop.isFull || changesColours || texts.isNotEmpty()
+
+    private val changesColours: Boolean get() = !adjustments.isNone || filter.colorMatrix(strength) != null
+
+    /**
+     * The one colour matrix the preview, the filter tiles and the saved file all use: Adjust first, then the filter
+     * on its result. Text is drawn afterwards and keeps its own colour. Null when nothing changes.
+     */
+    fun colorMatrix(): FloatArray? {
+        val adjusted = adjustments.colorMatrix()
+        val look = filter.colorMatrix(strength) ?: return adjusted
+        if (adjusted == null) return look
+        return ColorMatrix(adjusted).apply { postConcat(ColorMatrix(look)) }.array
+    }
 
     fun rotatedAnticlockwise() = copy(
         turns = Math.floorMod(turns - 1, 4),
@@ -28,22 +49,44 @@ data class EditParams(
         return copy(shape = picked, shapeTurned = turned, crop = frame)
     }
 
-    fun toFloats(): FloatArray = floatArrayOf(
-        turns.toFloat(), crop.left, crop.top, crop.right, crop.bottom, shape.ordinal.toFloat(),
-        if (shapeTurned) 1f else 0f,
-        adjustments.brightness.toFloat(), adjustments.contrast.toFloat(),
-        adjustments.warmth.toFloat(), adjustments.colour.toFloat(),
-    )
+    /**
+     * New words go level in the middle of what is now kept, sized to it, and a little lower for each item already
+     * there. [imageWidth] and [imageHeight] are of the picture before the person's rotation.
+     */
+    fun withText(id: Int, words: String, imageWidth: Int, imageHeight: Int): EditParams {
+        val (width, height) = Orientation(turns = turns).size(imageWidth, imageHeight)
+        val kept = min(crop.width * width, crop.height * height)
+        val (x, y) = uprightPoint((crop.left + crop.right) / 2, (crop.top + crop.bottom) / 2, turns)
+        var item = TextItem(
+            id = id,
+            words = TextItem.limit(words),
+            x = x,
+            y = y,
+            size = TextItem.START_SIZE * kept / min(imageWidth, imageHeight),
+            angle = TextItem.normal(-90f * turns),
+        ).scaled(1f)
+        while (texts.any { abs(it.x - item.x) < 0.01f && abs(it.y - item.y) < 0.01f }) {
+            val moved = item.movedBy(0f, crop.height * 0.12f, turns)
+            if (moved == item) break
+            item = moved
+        }
+        return copy(texts = texts + item)
+    }
 
-    companion object {
-        const val FLOATS = 11
+    fun withChangedText(id: Int, change: TextItem.() -> TextItem) =
+        copy(texts = texts.map { if (it.id == id) it.change() else it })
 
-        fun fromFloats(v: FloatArray, at: Int = 0) = EditParams(
-            turns = v[at].toInt(),
-            crop = CropRect(v[at + 1], v[at + 2], v[at + 3], v[at + 4]),
-            shape = CropShape.entries[v[at + 5].toInt()],
-            shapeTurned = v[at + 6] != 0f,
-            adjustments = Adjustments(v[at + 7].toInt(), v[at + 8].toInt(), v[at + 9].toInt(), v[at + 10].toInt()),
-        )
+    fun withoutText(id: Int) = copy(texts = texts.filter { it.id != id })
+
+    /** False when the middle of the words has been cropped away. */
+    fun shows(item: TextItem): Boolean {
+        val (x, y) = turnedPoint(item.x, item.y, turns)
+        return x in crop.left..crop.right && y in crop.top..crop.bottom
+    }
+
+    /** Puts words that were cropped away back in the middle. */
+    fun withTextInView(id: Int) = withChangedText(id) {
+        val (x, y) = uprightPoint((crop.left + crop.right) / 2, (crop.top + crop.bottom) / 2, turns)
+        copy(x = x, y = y)
     }
 }

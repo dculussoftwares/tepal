@@ -22,6 +22,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -33,9 +34,12 @@ import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalTheme
 import com.dculus.tepal.feature.editor.edit.AdjustTool
+import com.dculus.tepal.feature.editor.edit.Filter
+import com.dculus.tepal.feature.editor.edit.TextColour
 import com.dculus.tepal.feature.editor.edit.LoadResult
 import com.dculus.tepal.feature.editor.edit.SaveOutcome
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
@@ -227,10 +231,123 @@ class ScreenTest {
     }
 
     @Test
-    fun `there are no tools but Crop and Adjust`() {
+    fun `there is no Erase tool`() {
         show()
 
-        listOf("Filters", "Erase", "Text").forEach { compose.onNodeWithText(it).assertDoesNotExist() }
+        compose.onNodeWithText("Erase").assertDoesNotExist()
+    }
+
+    private fun tab(id: Int) =
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab) and hasText(text(id)))
+
+    @Test
+    fun `a filter is picked from its tile and its strength set`() {
+        show()
+        tab(R.string.editor_filters).performClick()
+
+        compose.onNodeWithText(text(R.string.editor_filter_mono)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.editor_filter_mono)).assertIsSelected()
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(40f) }
+        compose.waitForIdle()
+
+        assertEquals(Filter.Mono, model.state.value.params.filter)
+        assertEquals(40, model.state.value.params.strength)
+        button(R.string.editor_save).assertIsEnabled()
+    }
+
+    @Test
+    fun `text can be added, changed, moved, sized, turned and deleted with buttons alone`() {
+        show()
+        tab(R.string.editor_text).performClick()
+        button(R.string.editor_text_add).performClick()
+        button(R.string.editor_text_done).assertIsNotEnabled()
+        compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText))
+            .performTextInput("Hello")
+        button(R.string.editor_text_done).performClick()
+        compose.waitForIdle()
+
+        val added = model.state.value.selectedText!!
+        assertEquals("Hello", added.words)
+
+        fun press(id: Int) {
+            compose.onNodeWithContentDescription(text(id)).performScrollTo().performClick()
+            compose.waitForIdle()
+        }
+        press(R.string.editor_text_bigger)
+        press(R.string.editor_text_turn_right)
+        press(R.string.editor_text_move_left)
+        press(R.string.editor_text_move_down)
+        // The colours scroll sideways by themselves; the button above them brings their row into the panel.
+        button(R.string.editor_text_background).performScrollTo().performClick()
+        press(R.string.editor_colour_red)
+        compose.waitForIdle()
+
+        val changed = model.state.value.selectedText!!
+        assertTrue(changed.size > added.size && changed.x < added.x && changed.y > added.y)
+        assertEquals(15f, changed.angle, 0.01f)
+        assertEquals(TextColour.Red, changed.colour)
+        assertTrue(changed.background)
+
+        press(R.string.editor_text_delete)
+        assertEquals(0, model.state.value.params.texts.size)
+    }
+
+    @Test
+    fun `words on the photo can be dragged, and the whole movement is one step`() {
+        show()
+        tab(R.string.editor_text).performClick()
+        compose.runOnUiThread {
+            model.write(NEW_TEXT)
+            model.finishWriting("Hello")
+        }
+        compose.waitForIdle()
+        val before = model.state.value.selectedText!!
+
+        compose.onNodeWithContentDescription(text(R.string.editor_preview)).performTouchInput {
+            swipe(center, center + Offset(60f, 40f), durationMillis = 300)
+        }
+        compose.waitForIdle()
+
+        val after = model.state.value.selectedText!!
+        assertTrue("$before $after", after.x > before.x && after.y > before.y)
+        compose.runOnUiThread { model.undo() }
+        assertEquals(before, model.state.value.selectedText)
+    }
+
+    @Test
+    fun `two fingers resize and turn the chosen words, as one step`() {
+        show()
+        tab(R.string.editor_text).performClick()
+        compose.runOnUiThread {
+            model.write(NEW_TEXT)
+            model.finishWriting("Hello")
+        }
+        compose.waitForIdle()
+        val before = model.state.value.selectedText!!
+
+        compose.onNodeWithContentDescription(text(R.string.editor_preview)).performTouchInput {
+            // Apart and round a quarter turn.
+            down(0, center + Offset(-40f, 0f))
+            down(1, center + Offset(40f, 0f))
+            for (step in 1..10) {
+                val angle = Math.toRadians(step * 9.0)
+                val reach = 40f + step * 4f
+                val finger = Offset((reach * kotlin.math.cos(angle)).toFloat(), (reach * kotlin.math.sin(angle)).toFloat())
+                updatePointerTo(0, center - finger)
+                updatePointerTo(1, center + finger)
+                move()
+            }
+            up(0)
+            up(1)
+        }
+        compose.waitForIdle()
+
+        val after = model.state.value.selectedText!!
+        assertEquals(before.size * 2, after.size, before.size * 0.3f)
+        assertEquals(90f, after.angle, 15f)
+        compose.runOnUiThread { model.undo() }
+        assertEquals(before, model.state.value.selectedText)
     }
 
     @Test

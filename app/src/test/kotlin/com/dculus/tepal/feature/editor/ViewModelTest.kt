@@ -12,6 +12,10 @@ import com.dculus.tepal.feature.editor.edit.AdjustTool
 import com.dculus.tepal.feature.editor.edit.CropHandle
 import com.dculus.tepal.feature.editor.edit.CropRect
 import com.dculus.tepal.feature.editor.edit.CropShape
+import com.dculus.tepal.feature.editor.edit.EditCodec
+import com.dculus.tepal.feature.editor.edit.Filter
+import com.dculus.tepal.feature.editor.edit.TextColour
+import com.dculus.tepal.feature.editor.edit.TextItem
 import com.dculus.tepal.feature.editor.edit.EditParams
 import com.dculus.tepal.feature.editor.edit.EditorImages
 import com.dculus.tepal.feature.editor.edit.LoadResult
@@ -208,6 +212,94 @@ class ViewModelTest {
         restored.undo()
         restored.undo()
         assertEquals(EditParams(), restored.now.params)
+    }
+
+    private fun EditorViewModel.add(words: String) {
+        write(NEW_TEXT)
+        finishWriting(words)
+    }
+
+    @Test
+    fun `every filter and text step can be undone, and each counts as a change`() {
+        val model = model()
+        val steps = mutableListOf(model.now.params)
+        fun step(action: () -> Unit) {
+            action()
+            steps += model.now.params
+        }
+
+        step { model.pickFilter(Filter.Sepia) }
+        step {
+            (90 downTo 60).forEach(model::setStrength)
+            model.endChange()
+        }
+        step { model.add("Hello") }
+        step { model.changeText { copy(colour = TextColour.Yellow) } }
+        step { model.changeText { scaled(2f) } }
+        step { model.moveText(0.1f, 0f) }
+        step {
+            repeat(5) { model.dragText(0.01f, 0.01f, 1.02f, 3f) }
+            model.endChange()
+        }
+        step {
+            model.write(model.now.selectedId)
+            model.finishWriting("Goodbye")
+        }
+        step { model.deleteText() }
+        assertEquals("every step changed something", steps.size, steps.zipWithNext().count { it.first != it.second } + 1)
+
+        steps.dropLast(1).asReversed().forEach {
+            model.undo()
+            assertEquals(it, model.now.params)
+        }
+        assertFalse(model.now.canUndo)
+        assertFalse(model.now.hasChanges)
+    }
+
+    @Test
+    fun `text on its own is worth saving and warns before leaving, and blank words add nothing`() {
+        val model = model()
+        model.add("   ")
+        assertFalse(model.now.hasChanges)
+        assertFalse(model.now.canUndo)
+
+        model.add("Hi")
+
+        assertTrue(model.now.hasChanges)
+    }
+
+    @Test
+    fun `filters, text, the chosen item and a half typed one come back after the app is killed`() {
+        val first = model()
+        first.selectTab(EditorTab.Text)
+        first.pickFilter(Filter.Noir)
+        first.add("வணக்கம் 👋")
+        first.add("مرحبا")
+        first.rotate()
+        first.selectText(1)
+        first.write(1)
+
+        val restored = model(SavedStateHandle(handle.keys().associateWith { handle.get<Any>(it) }))
+
+        assertEquals(first.now.params, restored.now.params)
+        assertEquals(1, restored.now.selectedId)
+        assertEquals(1, restored.now.writing)
+        assertEquals(EditorTab.Text, restored.now.tab)
+        repeat(4) { restored.undo() }
+        assertEquals(EditParams(), restored.now.params)
+    }
+
+    @Test
+    fun `history stays capped and small enough to save however much text there is`() {
+        val model = model()
+        repeat(TextItem.MAX_ITEMS + 3) { model.add("$it" + "த".repeat(200)) }
+        assertEquals(TextItem.MAX_ITEMS, model.now.params.texts.size)
+        repeat(200) { model.moveText(if (it % 2 == 0) 0.01f else -0.01f, 0f) }
+
+        val saved = handle.get<ByteArray>("edits")!!
+
+        assertTrue("${saved.size} bytes", saved.size < 40_000)
+        assertEquals(41, EditCodec.decode(saved).size)
     }
 
     @Test

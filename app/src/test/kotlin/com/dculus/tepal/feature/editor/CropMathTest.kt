@@ -8,6 +8,7 @@ import com.dculus.tepal.feature.editor.edit.CropHandle
 import com.dculus.tepal.feature.editor.edit.CropMath
 import com.dculus.tepal.feature.editor.edit.CropRect
 import com.dculus.tepal.feature.editor.edit.CropShape
+import com.dculus.tepal.feature.editor.edit.EditCodec
 import com.dculus.tepal.feature.editor.edit.EditParams
 import com.dculus.tepal.feature.editor.edit.Orientation
 import com.dculus.tepal.feature.editor.edit.maxOutputPixels
@@ -146,7 +147,7 @@ class CropMathTest {
     fun `everything chosen survives being written down and read back`() {
         val params = EditParams(3, CropRect(0.1f, 0.2f, 0.3f, 0.4f), CropShape.SixteenNine, true, Adjustments(1, -2, 3, -4))
 
-        assertEquals(params, EditParams.fromFloats(params.toFloats()))
+        assertEquals(listOf(params), EditCodec.decode(EditCodec.encode(listOf(params))))
     }
 
     @Test

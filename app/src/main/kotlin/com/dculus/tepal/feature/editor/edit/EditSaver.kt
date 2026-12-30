@@ -1,6 +1,7 @@
 package com.dculus.tepal.feature.editor.edit
 
 import android.graphics.Bitmap
+import android.graphics.Typeface
 import android.net.Uri
 import com.dculus.tepal.core.media.CopyFormat
 import com.dculus.tepal.core.media.FailureReason
@@ -77,6 +78,7 @@ class EditSaver(
     private val changes: MediaChanges,
     private val maxOutputPixels: () -> Long,
     private val io: CoroutineDispatcher,
+    private val painter: TextPainter = TextPainter(Typeface.DEFAULT_BOLD),
 ) : EditorImages {
     private val root = File(cacheDir, "editor")
     private val saving = Mutex()
@@ -152,7 +154,7 @@ class EditSaver(
         // A full size plan that no longer fits the file means the file was changed under us.
         if (!size.reduced && size != outputSize(image, params, Long.MAX_VALUE)) throw IOException("changed")
         val encoded = File(folder, "copy")
-        val bitmap = render(snapshot, image, params, size, context) { onProgress(0.1f + 0.6f * it) }
+        val bitmap = render(snapshot, image, params, size, context, painter) { onProgress(0.1f + 0.6f * it) }
         val format: CopyFormat
         val isSrgb: Boolean
         try {

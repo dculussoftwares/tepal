@@ -34,6 +34,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -79,6 +82,14 @@ fun ToolsPanel(state: EditorState, viewModel: EditorViewModel, modifier: Modifie
             Column(
                 Modifier
                     .weight(1f, fill = sideways)
+                    // The text tools are long, so they scroll in the room the others take, and the photo stays put.
+                    .then(
+                        if (state.tab == EditorTab.Text && !sideways) {
+                            Modifier.heightIn(max = TepalEditorSizes.PanelContentHeight)
+                        } else {
+                            Modifier
+                        },
+                    )
                     .verticalScroll(rememberScrollState())
                     .heightIn(min = TepalEditorSizes.PanelContentHeight)
                     .padding(TepalEditorSizes.PanelPadding),
@@ -86,6 +97,8 @@ fun ToolsPanel(state: EditorState, viewModel: EditorViewModel, modifier: Modifie
                 when (state.tab) {
                     EditorTab.Crop -> CropTools(state, viewModel)
                     EditorTab.Adjust -> AdjustTools(state, viewModel)
+                    EditorTab.Filters -> FilterTools(state, viewModel)
+                    EditorTab.Text -> TextTools(state, viewModel)
                 }
             }
             HorizontalDivider(
@@ -95,6 +108,8 @@ fun ToolsPanel(state: EditorState, viewModel: EditorViewModel, modifier: Modifie
             Row(Modifier.padding(TepalEditorSizes.TabsSide).selectableGroup()) {
                 ToolTab(state.tab, EditorTab.Crop, R.drawable.ic_editor_crop, R.string.editor_crop, viewModel)
                 ToolTab(state.tab, EditorTab.Adjust, R.drawable.ic_editor_adjust, R.string.editor_adjust, viewModel)
+                ToolTab(state.tab, EditorTab.Filters, R.drawable.ic_editor_filters, R.string.editor_filters, viewModel)
+                ToolTab(state.tab, EditorTab.Text, R.drawable.ic_editor_text, R.string.editor_text, viewModel)
             }
         }
     }
@@ -132,12 +147,12 @@ private fun androidx.compose.foundation.layout.RowScope.ToolTab(
 }
 
 @Composable
-private fun Heading(text: String, modifier: Modifier = Modifier) {
+internal fun Heading(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.titleMedium, modifier = modifier.semantics { heading() })
 }
 
 @Composable
-private fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Box(
         contentAlignment = Alignment.Center,
@@ -224,14 +239,46 @@ private fun AdjustTool.label() = when (this) {
     AdjustTool.Colour -> R.string.editor_colour
 }
 
-@OptIn(ExperimentalMaterial3Api::class) // The thumb and track slots.
 @Composable
 private fun AdjustTools(state: EditorState, viewModel: EditorViewModel) {
-    val colors = MaterialTheme.colorScheme
     val tool = state.tool
-    val value = state.params.adjustments[tool]
-    val name = stringResource(tool.label())
+    ValueSlider(
+        name = stringResource(tool.label()),
+        value = state.params.adjustments[tool],
+        range = Adjustments.MIN..Adjustments.MAX,
+        enabled = state.saving == null,
+        key = tool,
+        onChange = { viewModel.setAdjustment(tool, it) },
+        onChangeFinished = viewModel::endChange,
+        onReset = { viewModel.resetAdjustment(tool) },
+    )
+    ChipRow(gap = TepalEditorSizes.ChipGap, modifier = Modifier.fillMaxWidth().selectableGroup()) {
+        AdjustTool.entries.forEach {
+            Chip(
+                text = stringResource(it.label()),
+                selected = it == tool,
+                onClick = { viewModel.selectTool(it) },
+            )
+        }
+    }
+}
+
+/** A named value with its number and slider. Double tapping the name line or the accessibility action resets it. */
+@OptIn(ExperimentalMaterial3Api::class) // The thumb and track slots.
+@Composable
+internal fun ValueSlider(
+    name: String,
+    value: Int,
+    range: IntRange,
+    enabled: Boolean,
+    key: Any,
+    onChange: (Int) -> Unit,
+    onChangeFinished: () -> Unit,
+    onReset: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
     val reset = stringResource(R.string.editor_reset_named, name)
+    val resetNow by rememberUpdatedState(onReset)
     FlowRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.Center,
@@ -239,7 +286,7 @@ private fun AdjustTools(state: EditorState, viewModel: EditorViewModel) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = TepalEditorSizes.PanelHeaderHeight)
-            .pointerInput(tool) { detectTapGestures(onDoubleTap = { viewModel.resetAdjustment(tool) }) },
+            .pointerInput(key) { detectTapGestures(onDoubleTap = { resetNow() }) },
     ) {
         Heading(name)
         Text(
@@ -249,18 +296,17 @@ private fun AdjustTools(state: EditorState, viewModel: EditorViewModel) {
             modifier = Modifier.semantics { contentDescription = "" },
         )
     }
-    val range = Adjustments.MIN.toFloat()..Adjustments.MAX.toFloat()
-    val slider = rememberSliderState(value.toFloat(), 0, range)
+    val slider = key(range) { rememberSliderState(value.toFloat(), 0, range.first.toFloat()..range.last.toFloat()) }
     // Undo, reset and another tool change the value from outside.
     SideEffect { slider.value = value.toFloat() }
     Slider(
         state = slider,
         onValueChange = {
             slider.value = it
-            viewModel.setAdjustment(tool, it.roundToInt())
+            onChange(it.roundToInt())
         },
-        onValueChangeFinished = viewModel::endChange,
-        enabled = state.saving == null,
+        onValueChangeFinished = onChangeFinished,
+        enabled = enabled,
         thumb = {
             SliderThumb(TepalEditorSizes.SliderThumb, colors.tertiary)
         },
@@ -287,19 +333,10 @@ private fun AdjustTools(state: EditorState, viewModel: EditorViewModel) {
                 stateDescription = value.toString()
                 customActions = listOf(
                     CustomAccessibilityAction(reset) {
-                        viewModel.resetAdjustment(tool)
+                        onReset()
                         true
                     },
                 )
             },
     )
-    ChipRow(gap = TepalEditorSizes.ChipGap, modifier = Modifier.fillMaxWidth().selectableGroup()) {
-        AdjustTool.entries.forEach {
-            Chip(
-                text = stringResource(it.label()),
-                selected = it == tool,
-                onClick = { viewModel.selectTool(it) },
-            )
-        }
-    }
 }

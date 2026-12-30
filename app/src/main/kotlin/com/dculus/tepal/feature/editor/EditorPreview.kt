@@ -2,8 +2,14 @@ package com.dculus.tepal.feature.editor
 
 import android.graphics.Bitmap
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateRotation
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,8 +32,10 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -39,8 +47,14 @@ import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalViewerColors
 import com.dculus.tepal.feature.editor.edit.CropHandle
 import com.dculus.tepal.feature.editor.edit.CropRect
+import com.dculus.tepal.feature.editor.edit.EditParams
 import com.dculus.tepal.feature.editor.edit.Orientation
+import com.dculus.tepal.feature.editor.edit.TextItem
+import com.dculus.tepal.feature.editor.edit.TextPainter
+import com.dculus.tepal.feature.editor.edit.drawEdited
+import com.dculus.tepal.feature.editor.edit.uprightPoint
 import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.min
 
 /** While cropping: the whole picture with the frame over it. Otherwise: only what the copy will contain. */
@@ -49,17 +63,22 @@ fun EditorPreview(
     state: EditorState,
     onDrag: (CropRect, CropHandle, Float, Float) -> Unit,
     onDragEnd: () -> Unit,
+    onSelectText: (Int?) -> Unit,
+    onDragText: (Float, Float, Float, Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val bitmap = state.photo?.preview ?: return
     val params = state.params
     val cropping = state.tab == EditorTab.Crop
-    val paint = remember(params.adjustments) {
+    val writingOn = state.tab == EditorTab.Text
+    val paint = remember(params.adjustments, params.filter, params.strength) {
         Paint(Paint.FILTER_BITMAP_FLAG).apply {
             // The same matrix the saved copy is drawn with.
-            params.adjustments.colorMatrix()?.let { colorFilter = ColorMatrixColorFilter(it) }
+            params.colorMatrix()?.let { colorFilter = ColorMatrixColorFilter(it) }
         }
     }
+    val resources = LocalResources.current
+    val painter = remember(resources) { TextPainter(resources.getFont(R.font.jakarta_bold)) }
     val description = stringResource(if (cropping) R.string.editor_preview_crop else R.string.editor_preview)
 
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -81,7 +100,56 @@ fun EditorPreview(
         val current by rememberUpdatedState(params.crop)
         val drag by rememberUpdatedState(onDrag)
         val end by rememberUpdatedState(onDragEnd)
-        val gestures = if (cropping && state.saving == null) {
+        val latest by rememberUpdatedState(params)
+        val selected by rememberUpdatedState(state.selectedText)
+        val select by rememberUpdatedState(onSelectText)
+        val move by rememberUpdatedState(onDragText)
+        val slack = with(density) { TepalEditorSizes.TextHitSlack.toPx() }
+        val gestures = if (writingOn && state.saving == null) {
+            Modifier
+                .systemGestureExclusion()
+                .pointerInput(target, shown, params.turns) {
+                    val scale = shown.width / target.width
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        // The finger's place on the upright preview.
+                        val (x, y) = uprightPoint(
+                            (shown.left + (down.position.x - target.left) * scale) / width,
+                            (shown.top + (down.position.y - target.top) * scale) / height,
+                            latest.turns,
+                        )
+                        val hit = painter.at(
+                            latest.texts, x * bitmap.width, y * bitmap.height,
+                            bitmap.width, bitmap.height, slack * scale,
+                        )
+                        hit?.let { select(it.id) }
+                        var fingers = 1
+                        var travelled = Offset.Zero
+                        var moving = false
+                        do {
+                            val event = awaitPointerEvent()
+                            fingers = max(fingers, event.changes.count { it.pressed })
+                            val pan = event.calculatePan()
+                            travelled += pan
+                            // One finger moves only the words it landed on; two work on the chosen ones from anywhere.
+                            if (!moving) {
+                                moving = fingers > 1 ||
+                                    (hit != null && travelled.getDistance() > viewConfiguration.touchSlop)
+                            }
+                            if (moving && (hit != null || selected != null)) {
+                                move(
+                                    pan.x * scale / width,
+                                    pan.y * scale / height,
+                                    event.calculateZoom(),
+                                    event.calculateRotation(),
+                                )
+                                event.changes.forEach { it.consume() }
+                            }
+                        } while (event.changes.any { it.pressed })
+                        if (moving) end()
+                    }
+                }
+        } else if (cropping && state.saving == null) {
             Modifier
                 .systemGestureExclusion()
                 .pointerInput(target) {
@@ -117,7 +185,8 @@ fun EditorPreview(
         ) {
             val radius = if (cropping) 0f else TepalRadii.LargePhoto.toPx()
             val corners = Path().apply { addRoundRect(RoundRect(target, CornerRadius(radius))) }
-            clipPath(corners) { drawPicture(bitmap, turn, shown, target, paint) }
+            val outlined = if (writingOn) state.selectedText else null
+            clipPath(corners) { drawPicture(bitmap, params, shown, target, paint, painter, outlined) }
             if (cropping) drawFrame(target, frameIn(target, params.crop))
         }
     }
@@ -129,16 +198,41 @@ private fun fit(width: Float, height: Float, box: Size, inset: Float): Rect {
     return Rect(Offset((box.width - size.width) / 2, (box.height - size.height) / 2), size)
 }
 
-/** Draws the part [shown] of the turned [bitmap] into [target]. */
-private fun DrawScope.drawPicture(bitmap: Bitmap, turn: Orientation, shown: Rect, target: Rect, paint: Paint) {
+/** Draws the part [shown] of the edited picture into [target], with a dashed line around the chosen words. */
+private fun DrawScope.drawPicture(
+    bitmap: Bitmap,
+    params: EditParams,
+    shown: Rect,
+    target: Rect,
+    paint: Paint,
+    painter: TextPainter,
+    outlined: TextItem?,
+) {
     if (shown.width <= 0f || shown.height <= 0f) return
+    val zoom = target.width / shown.width
     clipRect(target.left, target.top, target.right, target.bottom) {
         drawIntoCanvas {
             val canvas = it.nativeCanvas
             canvas.withTranslation(target.left, target.top) {
-                scale(target.width / shown.width, target.height / shown.height)
+                scale(zoom, target.height / shown.height)
                 translate(-shown.left, -shown.top)
-                drawBitmap(bitmap, turn.matrix(bitmap.width, bitmap.height), paint)
+                drawEdited(this, bitmap, params, paint, painter)
+                if (outlined == null) return@withTranslation
+                concat(Orientation(turns = params.turns).matrix(bitmap.width, bitmap.height))
+                translate(outlined.x * bitmap.width, outlined.y * bitmap.height)
+                rotate(outlined.angle)
+                val (halfWidth, halfHeight) = painter.halfSize(outlined, bitmap.width, bitmap.height)
+                val dash = TepalEditorSizes.SelectionDash.toPx() / zoom
+                val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = TepalEditorSizes.SelectionStroke.toPx() / zoom
+                }
+                // Dark under light dashes, so the line shows on any picture.
+                line.color = TepalColors.MediaBackground.toArgb()
+                drawRect(-halfWidth, -halfHeight, halfWidth, halfHeight, line)
+                line.color = TepalColors.OnDark.toArgb()
+                line.pathEffect = DashPathEffect(floatArrayOf(dash, dash), 0f)
+                drawRect(-halfWidth, -halfHeight, halfWidth, halfHeight, line)
             }
         }
     }
