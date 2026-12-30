@@ -19,6 +19,7 @@ fun List<MediaItem>.forSource(
     ViewerSource.Favourites -> filter { it.isFavourite || it.id == keepId }
     is ViewerSource.Album -> filter { it.album == source.key }
     is ViewerSource.Place -> filter { it.id in placed || it.id == keepId }
+    is ViewerSource.Group -> source.ids.toHashSet().let { ids -> filter { it.id in ids } }
 }
 
 /**

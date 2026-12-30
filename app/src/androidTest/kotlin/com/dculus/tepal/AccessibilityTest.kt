@@ -15,6 +15,7 @@ import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -56,6 +57,22 @@ class AccessibilityTest {
 
     private fun press(label: Int) {
         compose.onNode(hasText(text(label)) or hasContentDescription(text(label))).performClick()
+    }
+
+    /** Needs a library on the device, as the card is only there with one. */
+    @Test
+    fun cleanUpCardAndPagePass() {
+        if (compose.onAllNodes(hasText(text(R.string.consent_not_now))).fetchSemanticsNodes().isNotEmpty()) {
+            press(R.string.consent_not_now)
+        }
+        press(R.string.tab_albums)
+        compose.waitForIdle()
+        val button = hasText(text(R.string.cleanup_card_button))
+        assumeTrue(compose.onAllNodes(button).fetchSemanticsNodes().isNotEmpty())
+        check()
+        compose.onNode(button).performClick()
+        compose.waitForIdle()
+        check()
     }
 
     @Test

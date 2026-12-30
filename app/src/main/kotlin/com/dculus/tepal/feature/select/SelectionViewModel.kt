@@ -18,6 +18,7 @@ import com.dculus.tepal.core.stats.StatsEvent
 import com.dculus.tepal.core.ui.selection.SelectionState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,6 +48,9 @@ sealed interface SelectMessage {
     data object TooManyToShare : SelectMessage
 
     data object NoApp : SelectMessage
+
+    /** Left alone because a fresh look did not agree with what was shown. */
+    data class Changed(val count: Int) : SelectMessage
 
     data class Favourited(val count: Int) : SelectMessage
 
@@ -110,21 +114,40 @@ class SelectionViewModel @Inject constructor(
         return library.filter { it.id in ids }
     }
 
-    /** Exactly one confirmation: ours when Android shows none, otherwise only Android's. */
-    fun delete() {
+    private var checking: Job? = null
+
+    /**
+     * Exactly one confirmation: ours when Android shows none, otherwise only Android's.
+     *
+     * [check] can take items out just before Android is asked, when a screen must look at the files once more.
+     */
+    fun delete(check: (suspend (List<MediaItem>) -> List<MediaItem>)? = null) {
         val items = selectedItems()
-        if (items.isEmpty()) return
+        if (items.isEmpty() || checking?.isActive == true) return
         if (changes.skipsSystemConfirmation()) {
             mutableState.update { it.copy(confirm = items, message = null) }
         } else {
-            bin(items)
+            checked(items, check)
         }
     }
 
-    fun confirmDelete() {
+    private fun checked(items: List<MediaItem>, check: (suspend (List<MediaItem>) -> List<MediaItem>)?) {
+        if (check == null) return bin(items)
+        checking = viewModelScope.launch {
+            val safe = check(items)
+            if (safe.isNotEmpty()) bin(safe)
+            val left = items.size - safe.size
+            if (left > 0) {
+                selection.remove(items.map { it.id }.filterNot { id -> safe.any { it.id == id } })
+                show(SelectMessage.Changed(left))
+            }
+        }
+    }
+
+    fun confirmDelete(check: (suspend (List<MediaItem>) -> List<MediaItem>)? = null) {
         val items = state.value.confirm ?: return
         dismissConfirm()
-        bin(items)
+        checked(items, check)
     }
 
     fun dismissConfirm() = mutableState.update { it.copy(confirm = null) }

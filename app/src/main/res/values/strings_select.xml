@@ -45,6 +45,10 @@
         <item quantity="one">You can share %,d item at a time. Select fewer and try again.</item>
         <item quantity="other">You can share up to %,d items at a time. Select fewer and try again.</item>
     </plurals>
+    <plurals name="select_changed">
+        <item quantity="one">%,d item was left alone because it, or its copy, has changed.</item>
+        <item quantity="other">%,d items were left alone because they, or their copies, have changed.</item>
+    </plurals>
     <string name="select_no_app">No app on this phone can do that.</string>
     <plurals name="select_favourited">
         <item quantity="one">Added %,d item to favourites</item>

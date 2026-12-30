@@ -18,6 +18,7 @@ import com.dculus.tepal.feature.albums.AlbumRoute
 import com.dculus.tepal.feature.albums.AllAlbumsRoute
 import com.dculus.tepal.feature.albums.CopyMoveRoute
 import com.dculus.tepal.feature.bin.BinRoute
+import com.dculus.tepal.feature.cleanup.CleanUpRoute
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.places.PlacesRoute
 import com.dculus.tepal.feature.settings.SettingsRoute
@@ -49,5 +50,6 @@ private fun NavDestination.screen(): Screen? = when {
     hasRoute<BinRoute>() -> Screen.Bin
     hasRoute<PlacesRoute>() -> Screen.Places
     hasRoute<SettingsRoute>() -> Screen.Settings
+    hasRoute<CleanUpRoute>() -> Screen.CleanUp
     else -> null
 }

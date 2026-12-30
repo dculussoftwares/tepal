@@ -51,6 +51,9 @@ import com.dculus.tepal.feature.albums.openAllAlbums
 import com.dculus.tepal.feature.albums.rememberCopyMove
 import com.dculus.tepal.feature.bin.BinRoute
 import com.dculus.tepal.feature.bin.binDestination
+import com.dculus.tepal.feature.cleanup.CleanUpCard
+import com.dculus.tepal.feature.cleanup.CleanUpRoute
+import com.dculus.tepal.feature.cleanup.cleanUpScreen
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.editor.editorScreen
 import com.dculus.tepal.feature.photos.photosDestination
@@ -118,20 +121,28 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             hasPlaces = { placeIndex.value.places.isNotEmpty() },
                             onAddToAlbum = { copyMove(it, null) },
                             onSettings = navController::openSettings,
+                            onCleanUp = { navController.navigate(CleanUpRoute) { launchSingleTop = true } },
                         )
                     }
+                    cleanUpScreen(
+                        onBack = { navController.popBackStack<CleanUpRoute>(inclusive = true) },
+                        onView = { ids, id ->
+                            navController.navigate(ViewerRoute.of(ViewerSource.Group(ids), id)) { launchSingleTop = true }
+                        },
+                        selectable = { check, content -> Selectable(onAddToAlbum = null, check, content) },
+                    )
                     albumsScreens(
                         navController,
                         onOpen = { item, album ->
                             navController.view(album?.let(ViewerSource::Album) ?: ViewerSource.Favourites, item)
                         },
                         copyMove = copyMove,
-                        selectable = { content -> Selectable(onAddToAlbum = { copyMove(it, null) }, content) },
+                        selectable = { content -> Selectable({ copyMove(it, null) }, content = content) },
                     )
                     placesScreens(
                         navController,
                         onOpen = { item, place -> navController.view(ViewerSource.Place(place), item) },
-                        selectable = { content -> Selectable(onAddToAlbum = { copyMove(it, null) }, content) },
+                        selectable = { content -> Selectable({ copyMove(it, null) }, content = content) },
                     )
                     binDestination(
                         repository,
@@ -168,11 +179,12 @@ private fun NavHostController.view(source: ViewerSource, item: MediaItem) =
 /** A full screen page whose photos can be selected. Each page has a selection of its own. */
 @Composable
 private fun Selectable(
-    onAddToAlbum: (List<MediaItem>) -> Unit,
+    onAddToAlbum: ((List<MediaItem>) -> Unit)?,
+    beforeDelete: (suspend (List<MediaItem>) -> List<MediaItem>)? = null,
     content: @Composable (SelectionState) -> Unit,
 ) {
     val model = hiltViewModel<SelectionViewModel>()
-    SelectionScaffold(model, onAddToAlbum = onAddToAlbum) { padding ->
+    SelectionScaffold(model, onAddToAlbum = onAddToAlbum, beforeDelete = beforeDelete) { padding ->
         Box(Modifier.padding(padding).consumeWindowInsets(padding)) { content(model.selection) }
     }
 }
@@ -187,6 +199,7 @@ private fun Tabs(
     hasPlaces: () -> Boolean,
     onAddToAlbum: (List<MediaItem>) -> Unit,
     onSettings: () -> Unit,
+    onCleanUp: () -> Unit,
 ) {
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
@@ -211,7 +224,7 @@ private fun Tabs(
             modifier = Modifier.padding(padding),
         ) {
             photosDestination(selecting.selection, onOpen, onSettings)
-            albumsTab(onOpenAlbum, onSeeAll, onOpenBin, onSettings, onOpenPlaces, hasPlaces)
+            albumsTab(onOpenAlbum, onSeeAll, onOpenBin, onSettings, onOpenPlaces, hasPlaces) { CleanUpCard(onCleanUp) }
         }
     }
 }
