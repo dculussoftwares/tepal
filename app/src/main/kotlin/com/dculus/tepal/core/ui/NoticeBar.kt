@@ -67,8 +67,7 @@ fun NoticeBar(
                 PillButton(
                     text = action,
                     onClick = onAction,
-                    container = TepalColors.Background,
-                    content = TepalColors.Ink,
+                    colors = PillButtonColors.of(TepalColors.Ink, container = TepalColors.Background),
                     textSize = TepalViewerSizes.SmallPillTextSize,
                 )
             }

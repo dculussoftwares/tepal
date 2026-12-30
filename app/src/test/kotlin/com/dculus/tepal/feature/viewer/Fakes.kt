@@ -6,6 +6,7 @@ import android.content.IntentSender
 import android.net.Uri
 import com.dculus.tepal.core.media.Album
 import com.dculus.tepal.core.media.AlbumKey
+import com.dculus.tepal.core.media.BinOriginals
 import com.dculus.tepal.core.media.CopyFormat
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
@@ -115,6 +116,8 @@ class FakeChanges(var skipsConfirmation: Boolean = false) : MediaChanges {
     override fun move(items: List<MediaItem>, to: AlbumKey) = false
 
     override fun cancelTransfer() = Unit
+
+    override suspend fun originalsToBinRequests(transferId: Long): BinOriginals = error("The viewer never moves files")
 
     override suspend fun onOriginalsHandled(transferId: Long, binned: Boolean) = Unit
 

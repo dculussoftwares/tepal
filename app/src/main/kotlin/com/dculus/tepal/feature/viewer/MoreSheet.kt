@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.PillButton
+import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalSheet
 import com.dculus.tepal.core.ui.TepalViewerSizes
 
@@ -97,8 +98,7 @@ fun ColumnScope.MoreActions(
     PillButton(
         text = stringResource(R.string.viewer_close),
         onClick = onDismiss,
-        container = MaterialTheme.colorScheme.primary,
-        content = MaterialTheme.colorScheme.onPrimary,
+        colors = PillButtonColors.of(MaterialTheme.colorScheme.onPrimary, container = MaterialTheme.colorScheme.primary),
         modifier = Modifier.fillMaxWidth().padding(top = TepalViewerSizes.RowGap),
     )
 }

@@ -41,15 +41,13 @@ fun ConfirmSheet(
             PillButton(
                 text = cancel,
                 onClick = onDismiss,
-                container = MaterialTheme.colorScheme.background,
-                content = MaterialTheme.colorScheme.onBackground,
+                colors = PillButtonColors.of(MaterialTheme.colorScheme.onBackground, container = MaterialTheme.colorScheme.background),
                 modifier = Modifier.weight(1f),
             )
             PillButton(
                 text = confirm,
                 onClick = onConfirm,
-                container = MaterialTheme.colorScheme.primary,
-                content = MaterialTheme.colorScheme.onPrimary,
+                colors = PillButtonColors.of(MaterialTheme.colorScheme.onPrimary, container = MaterialTheme.colorScheme.primary),
                 modifier = Modifier.weight(1f),
             )
         }

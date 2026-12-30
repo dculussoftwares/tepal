@@ -165,6 +165,10 @@ internal class AndroidMediaGateway(private val context: Context) : MediaGateway 
         resolver.update(uri, ContentValues().apply { put(MediaColumns.IS_PENDING, 0) }, null, null)
     }
 
+    override fun rename(uri: Uri, name: String) {
+        resolver.update(uri, ContentValues().apply { put(MediaColumns.DISPLAY_NAME, name) }, null, null)
+    }
+
     override fun setFavourite(uri: Uri) {
         resolver.update(uri, ContentValues().apply { put(MediaColumns.IS_FAVORITE, 1) }, null, null)
     }
@@ -185,6 +189,9 @@ internal class AndroidMediaGateway(private val context: Context) : MediaGateway 
 
     override fun deleteRequest(uris: List<Uri>): IntentSender =
         MediaStore.createDeleteRequest(resolver, uris).intentSender
+
+    override fun writeRequest(uri: Uri): IntentSender =
+        MediaStore.createWriteRequest(resolver, listOf(uri)).intentSender
 
     private fun everything() = Bundle().apply {
         putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)

@@ -36,7 +36,7 @@ import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalViewerSizes
-import com.dculus.tepal.core.ui.mediaThumbnail
+import com.dculus.tepal.core.ui.thumbnailRequest
 import kotlin.math.abs
 
 private const val ANIMATE_WITHIN = 8
@@ -92,7 +92,7 @@ private fun Thumbnail(item: MediaItem, index: Int, count: Int, selected: Boolean
     ) {
         AsyncImage(
             model = remember(item.uri, item.modifiedAtSeconds, sizePx) {
-                mediaThumbnail(context, item.uri, item.modifiedAtSeconds, sizePx)
+                thumbnailRequest(context, item, sizePx)
             },
             contentDescription = null,
             contentScale = ContentScale.Crop,

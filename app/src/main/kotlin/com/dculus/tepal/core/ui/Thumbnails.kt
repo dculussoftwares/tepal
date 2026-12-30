@@ -1,6 +1,7 @@
 package com.dculus.tepal.core.ui
 
 import android.content.ContentResolver
+import android.content.Context
 import android.net.Uri
 import android.os.CancellationSignal
 import android.util.Size
@@ -11,7 +12,9 @@ import coil3.fetch.FetchResult
 import coil3.fetch.Fetcher
 import coil3.fetch.ImageFetchResult
 import coil3.key.Keyer
+import coil3.request.ImageRequest
 import coil3.request.Options
+import com.dculus.tepal.core.media.MediaItem
 import coil3.size.pxOrElse
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -21,6 +24,10 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** What Coil is asked to show: Android's own thumbnail of a photo or video. */
 data class Thumbnail(val uri: Uri, val modifiedAtSeconds: Long)
+
+/** For pictures drawn at a fixed size, whatever space they get. */
+fun thumbnailRequest(context: Context, item: MediaItem, sizePx: Int): ImageRequest =
+    ImageRequest.Builder(context).data(Thumbnail(item.uri, item.modifiedAtSeconds)).size(sizePx).build()
 
 /** The size is part of the key: a small tile's bitmap must not be stretched over a large one. */
 class ThumbnailKeyer : Keyer<Thumbnail> {

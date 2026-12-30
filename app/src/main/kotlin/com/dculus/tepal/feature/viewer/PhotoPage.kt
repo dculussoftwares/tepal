@@ -51,7 +51,7 @@ import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalViewerSizes
-import com.dculus.tepal.core.ui.mediaThumbnail
+import com.dculus.tepal.core.ui.thumbnailRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.saket.telephoto.zoomable.ZoomableState
@@ -135,7 +135,7 @@ fun Placeholder(item: MediaItem, radius: Dp) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AsyncImage(
             model = remember(item.uri, item.modifiedAtSeconds) {
-                mediaThumbnail(context, item.uri, item.modifiedAtSeconds, PLACEHOLDER_PX)
+                thumbnailRequest(context, item, PLACEHOLDER_PX)
             },
             contentDescription = null,
             contentScale = ContentScale.Fit,

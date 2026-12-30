@@ -15,6 +15,7 @@ import com.dculus.tepal.core.media.CopyFormat
 import com.dculus.tepal.core.media.FailureReason
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.media.RenameResult
 import com.dculus.tepal.core.media.SaveResult
 import com.dculus.tepal.core.media.TransferProgress
 import com.dculus.tepal.core.media.TransferResult
@@ -93,6 +94,39 @@ class DefaultMediaChanges internal constructor(
 
     override suspend fun deleteForeverRequests(items: Collection<Uri>) =
         requests(items, { it.isTrashed && !it.isPending }) { gateway.deleteRequest(it) }
+
+    override suspend fun renameRequest(item: Uri): IntentSender? = withContext(io) {
+        attempt { gateway.find(item)?.takeUnless { it.isPending || it.isTrashed }?.let { gateway.writeRequest(item) } }
+    }
+
+    override suspend fun rename(item: Uri, newName: String): RenameResult = withContext(io) {
+        try {
+            val before = source(item)
+            val taken = !before.name.equals(newName, ignoreCase = true) &&
+                gateway.nameExists(before.volume, before.relativePath, newName)
+            when {
+                before.name == newName -> RenameResult.Renamed
+                taken -> RenameResult.NameTaken
+                // Not cancellable: a name Android changed must be put back.
+                else -> withContext(NonCancellable) { renameOrPutBack(item, before.name, newName) }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            RenameResult.Failed(reasonFor(e, FailureReason.CouldNotWrite, gateway, item.pathSegments.first()))
+        }
+    }
+
+    private fun renameOrPutBack(item: Uri, oldName: String, newName: String): RenameResult {
+        gateway.rename(item, newName)
+        val name = gateway.find(item)?.name
+        if (name == newName) return RenameResult.Renamed
+        if (name == null || name == oldName) return RenameResult.Failed(FailureReason.CouldNotWrite)
+        gateway.rename(item, oldName)
+        // A number was added because the name was used after all; a second extension means Android refused the name.
+        val sameExtension = name.substringAfterLast('.') == newName.substringAfterLast('.')
+        return if (sameExtension) RenameResult.NameTaken else RenameResult.Failed(FailureReason.CouldNotWrite)
+    }
 
     private suspend fun requests(
         items: Collection<Uri>,

@@ -46,6 +46,9 @@ interface MediaGateway {
 
     fun publish(uri: Uri)
 
+    /** Android may choose another name than [name]; look afterwards. */
+    fun rename(uri: Uri, name: String)
+
     /** Best effort: Android may refuse without asking the person. */
     fun setFavourite(uri: Uri)
 
@@ -60,6 +63,8 @@ interface MediaGateway {
     fun favouriteRequest(uris: List<Uri>, favourite: Boolean): IntentSender
 
     fun deleteRequest(uris: List<Uri>): IntentSender
+
+    fun writeRequest(uri: Uri): IntentSender
 }
 
 abstract class DurableOutput : OutputStream() {

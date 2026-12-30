@@ -45,11 +45,12 @@ import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.rememberMediaRequestLauncher
 import com.dculus.tepal.core.ui.NoticeBar
 import com.dculus.tepal.core.ui.PillButton
+import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalTheme
 import com.dculus.tepal.core.ui.TepalViewerSizes
-import com.dculus.tepal.core.ui.mediaThumbnail
+import com.dculus.tepal.core.ui.thumbnailRequest
 import kotlinx.coroutines.launch
 
 private const val BACKDROP_PX = 1080
@@ -204,7 +205,7 @@ private fun SheetBackdrop(sheet: ViewerSheet?) {
     Box(Modifier.fillMaxSize().background(TepalColors.MediaBackground)) {
         AsyncImage(
             model = remember(item.uri, item.modifiedAtSeconds) {
-                mediaThumbnail(context, item.uri, item.modifiedAtSeconds, BACKDROP_PX)
+                thumbnailRequest(context, item, BACKDROP_PX)
             },
             contentDescription = null,
             contentScale = ContentScale.Crop,
@@ -231,7 +232,7 @@ private fun LibraryFailed(model: ViewerViewModel) {
         PillButton(
             text = stringResource(R.string.viewer_try_again),
             onClick = model::retry,
-            content = TepalColors.OnDark,
+            colors = PillButtonColors.of(TepalColors.OnDark),
             border = outline(),
         )
     }

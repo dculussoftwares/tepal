@@ -46,6 +46,7 @@ import androidx.media3.ui.compose.state.rememberPresentationState
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.PillButton
+import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalViewerColors
@@ -183,9 +184,9 @@ private fun SoundAndSpeed(playback: VideoPlayback) {
             text = stringResource(if (playback.muted) R.string.viewer_muted else R.string.viewer_sound),
             icon = if (playback.muted) R.drawable.ic_viewer_muted else R.drawable.ic_viewer_sound,
             onClick = playback::toggleSound,
-            content = TepalColors.OnDark,
+            colors = PillButtonColors.of(TepalColors.OnDark),
             border = outline(),
-            height = TepalViewerSizes.SmallPillHeight,
+            minHeight = TepalViewerSizes.SmallPillHeight,
             textSize = TepalViewerSizes.SmallPillTextSize,
         )
         val speed = if (playback.speed < 1f) "0.5" else playback.speed.toInt().toString()
@@ -193,9 +194,9 @@ private fun SoundAndSpeed(playback: VideoPlayback) {
         PillButton(
             text = stringResource(R.string.viewer_speed, speed),
             onClick = playback::nextSpeed,
-            content = TepalColors.OnDark,
+            colors = PillButtonColors.of(TepalColors.OnDark),
             border = outline(),
-            height = TepalViewerSizes.SmallPillHeight,
+            minHeight = TepalViewerSizes.SmallPillHeight,
             textSize = TepalViewerSizes.SmallPillTextSize,
             modifier = Modifier.semantics { contentDescription = speedLabel },
         )

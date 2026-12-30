@@ -26,6 +26,7 @@ import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.CopyFormat
 import com.dculus.tepal.core.media.FailureReason
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.media.RenameResult
 import com.dculus.tepal.core.media.SaveResult
 import com.dculus.tepal.core.media.TransferResult
 import kotlinx.coroutines.CoroutineScope
@@ -111,6 +112,23 @@ class MediaStoreChangesTest {
             assertEquals(12.5, location!![0], 0.001)
         }
         assertNotNull(gateway.find(result.copied[0])!!.takenAtMillis)
+    }
+
+    @Test
+    fun renameChangesTheNameAndNeverTakesAnother() = runBlocking {
+        val photo = create("IMG_1.jpg", jpeg(taken = null), modified = 1_500_000_000)
+        create("IMG_2.jpg", jpeg(taken = null))
+        val before = bytes(photo.uri)
+
+        assertEquals(RenameResult.NameTaken, changes.rename(photo.uri, "img_2.jpg"))
+        assertEquals("IMG_1.jpg", gateway.find(photo.uri)!!.name)
+
+        assertEquals(RenameResult.Renamed, changes.rename(photo.uri, "தமிழ் 1.jpg"))
+        val after = gateway.find(photo.uri)!!
+        assertEquals("தமிழ் 1.jpg", after.name)
+        assertEquals(from, after.relativePath)
+        assertEquals(1_500_000_000, after.modifiedSeconds)
+        assertArrayEquals(before, bytes(photo.uri))
     }
 
     @Test

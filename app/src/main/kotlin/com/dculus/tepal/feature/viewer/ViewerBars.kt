@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.PillButton
+import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalViewerColors
@@ -139,8 +140,7 @@ fun ViewerBottomBar(
                 text = stringResource(R.string.viewer_edit),
                 icon = R.drawable.ic_viewer_edit,
                 onClick = onEdit,
-                container = TepalColors.Background,
-                content = TepalColors.Ink,
+                colors = PillButtonColors.of(TepalColors.Ink, container = TepalColors.Background),
                 modifier = pill,
             )
         }
@@ -148,7 +148,7 @@ fun ViewerBottomBar(
             text = stringResource(R.string.viewer_share),
             icon = R.drawable.ic_viewer_share,
             onClick = onShare,
-            content = TepalColors.OnDark,
+            colors = PillButtonColors.of(TepalColors.OnDark),
             border = outline(),
             modifier = pill,
         )
