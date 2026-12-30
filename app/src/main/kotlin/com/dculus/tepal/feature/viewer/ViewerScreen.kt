@@ -40,6 +40,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.dculus.tepal.core.stats.Feature
+import com.dculus.tepal.core.stats.Stats
+import com.dculus.tepal.core.stats.StatsEvent
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.rememberMediaRequestLauncher
@@ -170,7 +173,11 @@ private fun ViewerContent(
                     isVideo = current.isVideo,
                     onEdit = onEdit?.let { edit -> { edit(current) } },
                     onShare = {
-                        if (!context.tryStart(shareIntent(current))) model.showMessage(ViewerMessage.NoApp)
+                        if (context.tryStart(shareIntent(current))) {
+                            Stats.log(StatsEvent.FeatureUsed(Feature.Share))
+                        } else {
+                            model.showMessage(ViewerMessage.NoApp)
+                        }
                     },
                     onDelete = model::delete,
                     onMore = model::showMore,

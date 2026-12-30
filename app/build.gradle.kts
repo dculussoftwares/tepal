@@ -1,4 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 
 plugins {
     alias(libs.plugins.android.application)
@@ -8,6 +9,8 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
     alias(libs.plugins.aboutlibraries)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 // The list on the licences screen, made from what is really in the app. Offline: a build never asks the network.
@@ -60,7 +63,11 @@ android {
             signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Only the release workflow uploads it, so other builds need neither network nor account.
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = providers.gradleProperty("uploadCrashlyticsMapping").orNull == "true"
+            }
         }
     }
 
@@ -135,6 +142,13 @@ dependencies {
     implementation(libs.exifinterface)
     implementation(libs.print)
     implementation(libs.aboutlibraries.core)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    constraints {
+        // Annotations only. Firebase brings 2.28, the device tests need 2.30, and both must get the same.
+        implementation(libs.errorprone.annotations)
+    }
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)

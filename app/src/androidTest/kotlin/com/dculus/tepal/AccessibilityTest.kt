@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
@@ -58,7 +59,12 @@ class AccessibilityTest {
     }
 
     @Test
-    fun photosAlbumsSettingsAndLicencesPass() {
+    fun consentPhotosAlbumsSettingsAndLicencesPass() {
+        // Asked once per installation, so not again when the test is repeated.
+        if (compose.onAllNodes(hasText(text(R.string.consent_not_now))).fetchSemanticsNodes().isNotEmpty()) {
+            check()
+            press(R.string.consent_not_now)
+        }
         check()
         press(R.string.tab_albums)
         check()
@@ -68,7 +74,8 @@ class AccessibilityTest {
         check()
         // The sheet's choice, not the row behind it that shows the same words.
         compose.onNode(hasText(text(R.string.settings_theme_system)) and isSelectable()).performClick()
-        press(R.string.settings_licences)
+        // Below the edge on a small screen.
+        compose.onNode(hasText(text(R.string.settings_licences))).performScrollTo().performClick()
         compose.waitUntil(5_000) {
             compose.onAllNodes(hasText(text(R.string.licences_font))).fetchSemanticsNodes().isNotEmpty()
         }

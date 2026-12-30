@@ -31,13 +31,14 @@ import com.dculus.tepal.R
 import com.dculus.tepal.core.data.Settings
 import com.dculus.tepal.core.data.ThemeChoice
 import com.dculus.tepal.core.media.PhotoAccess
+import com.dculus.tepal.core.stats.ConsentChoices
+import com.dculus.tepal.core.stats.PRIVACY_POLICY_URL
 import com.dculus.tepal.core.ui.SubPageHeader
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.openAppSettings
 import com.dculus.tepal.core.ui.rememberAccessRequest
 
 private const val SOURCE_URL = "https://github.com/dculussoftwares/tepal"
-private const val PRIVACY_URL = "https://dculussoftwares.github.io/tepal/privacy/"
 
 /** What the screen shows. [managesMedia] is null where Android has no such setting. */
 internal data class SettingsUi(
@@ -45,6 +46,7 @@ internal data class SettingsUi(
     val access: PhotoAccess,
     val managesMedia: Boolean?,
     val version: String,
+    val choices: ConsentChoices = ConsentChoices(),
 )
 
 internal data class SettingsActions(
@@ -54,6 +56,8 @@ internal data class SettingsActions(
     val onOpenBin: () -> Unit = {},
     val onManageMedia: () -> Unit = {},
     val onTheme: (ThemeChoice) -> Unit = {},
+    val onStatistics: (Boolean) -> Unit = {},
+    val onCrashReports: (Boolean) -> Unit = {},
     val onSource: () -> Unit = {},
     val onPrivacy: () -> Unit = {},
     val onLicences: () -> Unit = {},
@@ -64,11 +68,11 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
     onOpenBin: () -> Unit,
     onLicences: () -> Unit,
-    privacyChoices: @Composable () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val choices by viewModel.choices.collectAsStateWithLifecycle()
     val access by viewModel.access.collectAsStateWithLifecycle()
     var managesMedia by remember { mutableStateOf(context.managesMedia()) }
     val request = rememberAccessRequest(viewModel::onAccessMayHaveChanged, context::openAppSettings)
@@ -80,7 +84,7 @@ internal fun SettingsScreen(
     }
     val version = remember(context) { context.versionName() }
     SettingsContent(
-        ui = SettingsUi(settings ?: return, access, managesMedia, version),
+        ui = SettingsUi(settings ?: return, access, managesMedia, version, choices),
         actions = SettingsActions(
             onBack = onBack,
             // With full access Android's dialog has nothing to offer; only its settings can reduce it.
@@ -89,11 +93,12 @@ internal fun SettingsScreen(
             onOpenBin = onOpenBin,
             onManageMedia = context::openManageMedia,
             onTheme = viewModel::setTheme,
+            onStatistics = viewModel::setUsageStatistics,
+            onCrashReports = viewModel::setCrashReports,
             onSource = { context.openWeb(SOURCE_URL) },
-            onPrivacy = { context.openWeb(PRIVACY_URL) },
+            onPrivacy = { context.openWeb(PRIVACY_POLICY_URL) },
             onLicences = onLicences,
         ),
-        privacyChoices = privacyChoices,
     )
 }
 
@@ -102,8 +107,6 @@ internal fun SettingsContent(
     ui: SettingsUi,
     actions: SettingsActions,
     modifier: Modifier = Modifier,
-    /** The consent choices for statistics and crash reports, with their own title and card. */
-    privacyChoices: @Composable () -> Unit = {},
 ) {
     var choosingTheme by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize()) {
@@ -150,7 +153,22 @@ internal fun SettingsContent(
                     stringResource(R.string.settings_change),
                 ) { choosingTheme = true }
             }
-            privacyChoices()
+            SectionTitle(stringResource(R.string.settings_sent))
+            SettingsCard {
+                SwitchRow(
+                    stringResource(R.string.consent_statistics),
+                    stringResource(R.string.consent_statistics_detail),
+                    ui.choices.usageStatistics,
+                    actions.onStatistics,
+                )
+                RowDivider()
+                SwitchRow(
+                    stringResource(R.string.consent_crashes),
+                    stringResource(R.string.consent_crashes_detail),
+                    ui.choices.crashReports,
+                    actions.onCrashReports,
+                )
+            }
             SectionTitle(stringResource(R.string.settings_about))
             SettingsCard {
                 SettingsRow(stringResource(R.string.settings_version), ui.version)

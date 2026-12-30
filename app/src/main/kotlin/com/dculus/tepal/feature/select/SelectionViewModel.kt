@@ -11,6 +11,10 @@ import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.media.MediaState
+import com.dculus.tepal.core.stats.CountRange
+import com.dculus.tepal.core.stats.Feature
+import com.dculus.tepal.core.stats.Stats
+import com.dculus.tepal.core.stats.StatsEvent
 import com.dculus.tepal.core.ui.selection.SelectionState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -131,7 +135,10 @@ class SelectionViewModel @Inject constructor(
     }) { approved, _ ->
         binning = null
         val went = items.filter { it.uri in approved }
-        if (went.isNotEmpty()) offerUndo(went)
+        if (went.isNotEmpty()) {
+            used(Feature.Delete, went.size)
+            offerUndo(went)
+        }
     }
 
     private fun offerUndo(went: List<MediaItem>) {
@@ -145,6 +152,7 @@ class SelectionViewModel @Inject constructor(
         change(items, changes::restoreRequests, onStart = {
             mutableState.update { it.copy(undo = null, message = null) }
         }) { approved, refused ->
+            if (approved.isNotEmpty()) used(Feature.Restore, approved.size)
             // What Android did not restore is still in the bin: offer it again.
             val left = items.filter { it.uri !in approved }
             if (refused && left.isNotEmpty()) mutableState.update { it.copy(undo = left) }
@@ -163,6 +171,7 @@ class SelectionViewModel @Inject constructor(
         change(items, { changes.favouriteRequests(it, favourite) }) { approved, _ ->
             val count = items.count { it.uri in approved }
             if (count > 0) {
+                used(Feature.Favourite, count)
                 show(if (favourite) SelectMessage.Favourited(count) else SelectMessage.Unfavourited(count))
             }
         }
@@ -173,13 +182,19 @@ class SelectionViewModel @Inject constructor(
         when {
             items.isEmpty() -> Unit
             items.size > SHARE_LIMIT -> show(SelectMessage.TooManyToShare)
-            else -> shareChannel.trySend(items)
+            else -> {
+                used(Feature.Share, items.size)
+                shareChannel.trySend(items)
+            }
         }
     }
 
     fun show(message: SelectMessage) = mutableState.update { it.copy(message = message) }
 
     fun dismissMessage() = mutableState.update { it.copy(message = null) }
+
+    private fun used(feature: Feature, count: Int) =
+        Stats.log(StatsEvent.FeatureUsed(feature, CountRange.of(count)))
 
     /** Asks Android to change [items] and reports which ones the person agreed to. */
     private fun change(

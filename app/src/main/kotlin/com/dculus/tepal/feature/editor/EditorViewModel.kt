@@ -8,6 +8,9 @@ import androidx.navigation.toRoute
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.media.MediaState
+import com.dculus.tepal.core.stats.ErrorType
+import com.dculus.tepal.core.stats.Stats
+import com.dculus.tepal.core.stats.StatsEvent
 import com.dculus.tepal.feature.editor.edit.AdjustTool
 import com.dculus.tepal.feature.editor.edit.CropHandle
 import com.dculus.tepal.feature.editor.edit.CropMath
@@ -231,6 +234,7 @@ class EditorViewModel @Inject constructor(
             val outcome = images.save(source, params, plan) { progress ->
                 mutable.update { if (it.saving == null) it else it.copy(saving = progress) }
             }
+            if (outcome is SaveOutcome.Failed) Stats.log(StatsEvent.ErrorSeen(outcome.error.errorType))
             mutable.update {
                 when (outcome) {
                     is SaveOutcome.Saved -> it.copy(saving = null, saved = outcome.uri)
@@ -240,3 +244,12 @@ class EditorViewModel @Inject constructor(
         }.also { job -> job.invokeOnCompletion { mutable.update { it.copy(saving = null) } } }
     }
 }
+
+private val SaveError.errorType: ErrorType
+    get() = when (this) {
+        SaveError.NoSpace -> ErrorType.NoSpace
+        SaveError.NoMemory -> ErrorType.NoMemory
+        SaveError.Gone -> ErrorType.SourceMissing
+        SaveError.Unreadable -> ErrorType.Unreadable
+        SaveError.Failed -> ErrorType.Other
+    }

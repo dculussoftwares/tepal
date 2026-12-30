@@ -24,8 +24,10 @@ local.properties
 keystore.properties
 .env
 .env.*
-google-services.json
 *service-account*.json
+
+# app/google-services.json is committed on purpose: it holds no secret, and its key works only for Tepal's
+# package name and signing certificate.
 
 # Private designs: they show unreleased features
 design/

@@ -42,6 +42,11 @@ Looked at and not used:
 
 Normal Gradle libraries are listed automatically by AboutLibraries.
 
+**One exception to the rules above:** Firebase Analytics needs Google Play services libraries that are not open source
+(Android Software Development Kit License). They come as ordinary dependencies, none of their code is in this repository,
+and they do nothing until the person turns on usage statistics. The licences screen names them. Firebase Crashlytics is
+Apache 2.0.
+
 ## Do not use
 
 | Project or model | Why |

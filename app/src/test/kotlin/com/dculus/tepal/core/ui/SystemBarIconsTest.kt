@@ -66,4 +66,24 @@ class SystemBarIconsTest {
         viewer = false
         assertEquals(true to true, now)
     }
+
+    @Test
+    fun `a screen that leaves gives back the theme's icons, even when the theme came later`() {
+        fun theme(darkIcons: Boolean) = compose.runOnIdle { compose.activity.window.setThemeBarIcons(darkIcons) }
+        var green by mutableStateOf(true)
+        theme(darkIcons = true)
+        compose.setContent { if (green) SystemBarIcons(darkStatus = false, darkNavigation = false) }
+        assertEquals(false to false, now)
+
+        theme(darkIcons = false)
+        green = false
+        assertEquals(false to false, now)
+
+        // Nor does a new theme take away what a screen on show asked for.
+        green = true
+        theme(darkIcons = true)
+        assertEquals(false to false, now)
+        green = false
+        assertEquals(true to true, now)
+    }
 }

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
+import com.dculus.tepal.core.stats.ConsentChoices
 import com.dculus.tepal.core.ui.TepalSizes
 import org.junit.Rule
 import org.junit.rules.ExternalResource
@@ -25,12 +26,14 @@ import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class TabNavigationTest {
-    // With access there is no welcome screen in front of the tabs.
+    // With access and an answered consent question, nothing is in front of the tabs.
     @get:Rule(order = 0)
     val access = object : ExternalResource() {
         override fun before() {
-            shadowOf(ApplicationProvider.getApplicationContext<Application>())
-                .grantPermissions(READ_MEDIA_IMAGES, READ_MEDIA_VIDEO)
+            val application = ApplicationProvider.getApplicationContext<Application>()
+            shadowOf(application).grantPermissions(READ_MEDIA_IMAGES, READ_MEDIA_VIDEO)
+            // Through the app's own controller, which has already read the store.
+            (application as TepalApp).consent.save(ConsentChoices())
         }
     }
 

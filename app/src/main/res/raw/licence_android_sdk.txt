@@ -1,0 +1,5 @@
+These parts are made by Google and are not open source. They are used under the Android Software Development Kit License Agreement:
+
+https://developer.android.com/studio/terms.html
+
+They count which screens and features are used, and only if you turn on Usage statistics.

@@ -10,6 +10,9 @@ import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.media.changes.AlbumNameProblem
 import com.dculus.tepal.core.media.changes.AlbumNames
+import com.dculus.tepal.core.stats.Feature
+import com.dculus.tepal.core.stats.Stats
+import com.dculus.tepal.core.stats.StatsEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -56,6 +59,7 @@ class NewAlbumViewModel(
         val key = AlbumKey(MediaStore.VOLUME_EXTERNAL_PRIMARY, AlbumNames.relativePath(typed.trim()))
         viewModelScope.launch {
             emptyAlbums.add(EmptyAlbum(key.volume, key.relativePath, clock()))
+            Stats.log(StatsEvent.FeatureUsed(Feature.NewAlbum))
             onCreated(key)
         }
     }

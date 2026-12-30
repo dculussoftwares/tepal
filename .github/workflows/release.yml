@@ -86,8 +86,11 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
           VERSION_NAME: ${{ steps.version.outputs.name }}
           VERSION_CODE: ${{ steps.version.outputs.code }}
-        # The configuration cache would write the passwords to disk.
-        run: ./gradlew bundleRelease --no-configuration-cache -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE"
+        # The configuration cache would write the passwords to disk. Only here is the R8 mapping sent to Crashlytics,
+        # so that crash reports from this build can be read.
+        run: >-
+          ./gradlew bundleRelease --no-configuration-cache -PuploadCrashlyticsMapping=true
+          -PversionName="$VERSION_NAME" -PversionCode="$VERSION_CODE"
 
       - name: Delete the signing key
         if: always()

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="consent_title">Help make Tepal better?</string>
+    <string name="consent_body">Both are off unless you turn them on. Tepal works the same either way, and you can change your mind later.</string>
+    <string name="consent_statistics">Usage statistics</string>
+    <string name="consent_statistics_detail">Which screens and features are used, and what goes wrong</string>
+    <string name="consent_crashes">Crash reports</string>
+    <string name="consent_crashes_detail">Where the app stopped, and your phone\'s model and Android version</string>
+    <string name="consent_never">Sent to Google Firebase. Never your photos, file names, album names or locations.</string>
+    <string name="consent_policy">Privacy policy</string>
+    <string name="consent_not_now">Not now</string>
+    <string name="consent_save">Save choices</string>
+</resources>

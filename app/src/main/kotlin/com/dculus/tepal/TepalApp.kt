@@ -6,16 +6,22 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.memory.MemoryCache
 import com.dculus.tepal.core.media.changes.startFileRecovery
+import com.dculus.tepal.core.stats.ConsentController
 import com.dculus.tepal.core.ui.ThumbnailFetcher
 import com.dculus.tepal.core.ui.ThumbnailKeyer
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
 @HiltAndroidApp
 class TepalApp :
     Application(),
     SingletonImageLoader.Factory {
+    @Inject lateinit var consent: ConsentController
+
     override fun onCreate() {
         super.onCreate()
+        // First, so that a crash in anything below is reported if the person agreed to that.
+        consent.start()
         startFileRecovery(this)
     }
 

@@ -13,6 +13,12 @@ import com.dculus.tepal.core.media.MediaRequestLauncher
 import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.RenameResult
 import com.dculus.tepal.core.media.SaveResult
+import com.dculus.tepal.core.media.errorType
+import com.dculus.tepal.core.stats.ErrorType
+import com.dculus.tepal.core.stats.Feature
+import com.dculus.tepal.core.stats.Screen
+import com.dculus.tepal.core.stats.Stats
+import com.dculus.tepal.core.stats.StatsEvent
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -170,7 +176,10 @@ class ViewerViewModel(
 
     fun toggleControls() = mutableState.update { it.copy(controlsVisible = !it.controlsVisible) }
 
-    fun showDetails() = open { ViewerSheet.Details(it) }
+    fun showDetails() {
+        Stats.log(StatsEvent.ScreenOpened(Screen.Details))
+        open { ViewerSheet.Details(it) }
+    }
 
     fun showMore() = open { ViewerSheet.More(it) }
 
@@ -188,7 +197,7 @@ class ViewerViewModel(
     fun toggleFavourite() {
         val item = state.value.current ?: return
         prepare {
-            prompt(changes.favouriteRequests(listOf(item.uri), !item.isFavourite)) {}
+            prompt(changes.favouriteRequests(listOf(item.uri), !item.isFavourite)) { used(Feature.Favourite, it) }
         }
     }
 
@@ -213,6 +222,7 @@ class ViewerViewModel(
         binning = item
         val asked = prompt(changes.binRequests(listOf(item.uri))) { outcome ->
             if (binning?.id != item.id) return@prompt
+            used(Feature.Delete, outcome)
             if (outcome.approvedRequests > 0) {
                 offerUndo(item)
             } else {
@@ -237,6 +247,7 @@ class ViewerViewModel(
         mutableState.update { it.copy(undo = null) }
         prepare {
             val asked = prompt(changes.restoreRequests(listOf(item.uri))) { outcome ->
+                used(Feature.Restore, outcome)
                 if (outcome.approvedRequests == 0) restoring = null
                 publish()
             }
@@ -268,9 +279,18 @@ class ViewerViewModel(
         viewModelScope.launch {
             val result = guard(RenameResult.Failed(FailureReason.CouldNotWrite)) { changes.rename(item.uri, newName) }
             when (result) {
-                RenameResult.Renamed -> repository.refresh()
-                RenameResult.NameTaken -> showMessage(ViewerMessage.NameTaken)
-                is RenameResult.Failed -> showMessage(messageFor(result.reason, ViewerMessage.CouldNotRename))
+                RenameResult.Renamed -> {
+                    Stats.log(StatsEvent.FeatureUsed(Feature.Rename))
+                    repository.refresh()
+                }
+                RenameResult.NameTaken -> {
+                    Stats.log(StatsEvent.ErrorSeen(ErrorType.NameTaken))
+                    showMessage(ViewerMessage.NameTaken)
+                }
+                is RenameResult.Failed -> {
+                    Stats.log(StatsEvent.ErrorSeen(result.reason.errorType))
+                    showMessage(messageFor(result.reason, ViewerMessage.CouldNotRename))
+                }
             }
         }
     }
@@ -292,12 +312,23 @@ class ViewerViewModel(
             val result = guard(SaveResult.Failed(FailureReason.CouldNotWrite)) {
                 changes.saveCopy(item, format) { out -> location.writeWithoutLocation(item, out) }
             }
+            Stats.log(
+                when (result) {
+                    is SaveResult.Saved -> StatsEvent.FeatureUsed(Feature.RemoveLocation)
+                    is SaveResult.Failed -> StatsEvent.ErrorSeen(result.reason.errorType)
+                },
+            )
             val message = when (result) {
                 is SaveResult.Saved -> ViewerMessage.CopySaved
                 is SaveResult.Failed -> messageFor(result.reason, ViewerMessage.CouldNotSave)
             }
             mutableState.update { it.copy(saving = false, sheet = null, message = message) }
         }
+    }
+
+    /** A request the person refused is not a use. */
+    private fun used(feature: Feature, outcome: MediaRequestLauncher.Outcome) {
+        if (outcome.approvedRequests > 0) Stats.log(StatsEvent.FeatureUsed(feature))
     }
 
     private fun messageFor(reason: FailureReason, other: ViewerMessage) = when (reason) {
