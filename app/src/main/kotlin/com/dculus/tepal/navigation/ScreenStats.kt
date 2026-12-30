@@ -43,6 +43,7 @@ internal fun TrackScreens(navController: NavHostController) {
 private fun NavDestination.screen(): Screen? = when {
     hasRoute<PhotosRoute>() -> Screen.Photos
     hasRoute(TopLevelTab.Albums.route::class) -> Screen.Albums
+    hasRoute(TopLevelTab.Search.route::class) -> Screen.Search
     hasRoute<AllAlbumsRoute>() -> Screen.AllAlbums
     hasRoute<AlbumRoute>() -> Screen.Album
     hasRoute<AddPhotosRoute>() -> Screen.AddPhotos

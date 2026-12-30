@@ -11,15 +11,16 @@ fun List<MediaItem>.forSource(
     source: ViewerSource,
     keepId: Long?,
     showWhatsApp: Boolean = true,
-    /** The ids in the source's place; only used for [ViewerSource.Place]. */
+    /** The ids in the source's place or search; only used for [ViewerSource.Place] and [ViewerSource.Search]. */
     placed: Set<Long> = emptySet(),
 ): List<MediaItem> = when (source) {
     // The library is what Photos shows, so it follows the same choice.
     ViewerSource.Library -> if (showWhatsApp) this else withoutWhatsApp(keepId)
     ViewerSource.Favourites -> filter { it.isFavourite || it.id == keepId }
     is ViewerSource.Album -> filter { it.album == source.key }
-    is ViewerSource.Place -> filter { it.id in placed || it.id == keepId }
     is ViewerSource.Group -> source.ids.toHashSet().let { ids -> filter { it.id in ids } }
+    // Unstarring must not make the photo leave a search for favourites under the finger.
+    is ViewerSource.Place, is ViewerSource.Search -> filter { it.id in placed || it.id == keepId }
 }
 
 /**

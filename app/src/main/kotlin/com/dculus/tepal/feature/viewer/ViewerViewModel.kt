@@ -17,6 +17,7 @@ import com.dculus.tepal.core.media.errorType
 import com.dculus.tepal.core.places.PlaceIndex
 import com.dculus.tepal.core.places.PlaceName
 import com.dculus.tepal.core.places.PlaceRepository
+import com.dculus.tepal.core.search.SearchRepository
 import com.dculus.tepal.core.stats.ErrorType
 import com.dculus.tepal.core.stats.Feature
 import com.dculus.tepal.core.stats.Screen
@@ -86,6 +87,7 @@ class ViewerViewModel(
     /** Whether Photos includes WhatsApp, so that swiping from there matches it. */
     private val showWhatsApp: Boolean = true,
     private val places: PlaceRepository? = null,
+    search: SearchRepository? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ViewerState(currentId = saved[KEY_CURRENT] ?: startId))
     val state = mutableState.asStateFlow()
@@ -100,7 +102,7 @@ class ViewerViewModel(
     private var library: List<MediaItem>? = null
     private var binned = emptySet<Long>()
 
-    /** The ids in the place being swiped through, null until known. */
+    /** The ids in the place or search being swiped through, null until known. */
     private var placed: Set<Long>? = null
 
     /** Sent to the bin and not yet answered, or restored and not yet back. The viewer stays open meanwhile. */
@@ -110,6 +112,14 @@ class ViewerViewModel(
 
     init {
         if (places != null) viewModelScope.launch { places.index.collect(::onPlaces) }
+        if (source is ViewerSource.Search && search != null) {
+            viewModelScope.launch {
+                search.ids(source.query).collect {
+                    placed = it
+                    publish()
+                }
+            }
+        }
         viewModelScope.launch {
             repository.library.collect { media ->
                 when (media) {
@@ -143,7 +153,7 @@ class ViewerViewModel(
 
     private fun publish() {
         val all = library ?: return
-        if (source is ViewerSource.Place && placed == null) return
+        if ((source is ViewerSource.Place || source is ViewerSource.Search) && placed == null) return
         mutableState.update { old ->
             val returned = restoring?.takeIf { waiting -> all.any { it.id == waiting.id } }
             val items = all.forSource(source, returned?.id ?: old.currentId, showWhatsApp, placed.orEmpty())

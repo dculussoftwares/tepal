@@ -108,7 +108,7 @@ released on its own from its tag.
 | 11 | Clean up: look-alikes, exact copies, old screenshots, large videos | Built; needs a real phone |
 | 12 | Places: offline place names, no map | Built; check on a real phone |
 | 17 | Editor: filters and text. Video: trim, save a frame, make smaller | Building. No Erase (AI) |
-| 14 | Search by date, place, album, name and type, without AI | After 11 and 12 |
+| 14 | Search by date, place, album, name and type, without AI | Built; check on a real phone |
 | 13 | Locked | Waiting: needs use on real phones and a security review first |
 | 14, 15 | Search by description, text in photos, people | Waiting: AI models |
 | 16 | Scan | Waiting: ML Kit is not open source |
@@ -140,6 +140,8 @@ released on its own from its tag.
 
 ### Phase 14: Search
 - One box and suggestions; matches place, album, file name, date words, and type. Everything stays on the phone.
+- A third tab. Words narrow each other and match the start of a word. Nothing typed is stored (beyond the screen's own
+  saved state), logged or sent.
 - **Done when:** a search of 20,000 items answers without visible delay
 
 ## Biggest risks

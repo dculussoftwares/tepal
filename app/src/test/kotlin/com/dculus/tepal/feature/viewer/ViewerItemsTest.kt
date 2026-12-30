@@ -35,4 +35,12 @@ class ViewerItemsTest {
         assertEquals(ViewerSource.Place(9), ViewerRoute.of(ViewerSource.Place(9), 1).source)
         assertEquals(ViewerSource.Favourites, ViewerRoute.of(ViewerSource.Favourites, 1).source)
     }
+
+    @Test
+    fun `a search is carried as its words, and keeps the photo being looked at`() {
+        val source = ViewerSource.Search("kerala 28 dec & more/?")
+
+        assertEquals(source, ViewerRoute.of(source, startId = 2).source)
+        assertEquals(listOf(1L, 2L), old.forSource(source, keepId = 2, placed = setOf(1L)).map { it.id })
+    }
 }
