@@ -24,6 +24,7 @@ class SpotFillerTest {
     private val cache = mutableMapOf<Long, PhotoSpot>()
     private val saves = mutableListOf<Int>()
     private val read = mutableListOf<Long>()
+    private val forgotten = mutableListOf<Int>()
     private var answer: (MediaItem) -> SpotRead = { SpotRead.Found(Coordinates(it.id.toDouble(), 1.0)) }
     private var time = 0L
 
@@ -36,6 +37,10 @@ class SpotFillerTest {
             save = { batch ->
                 saves += batch.size
                 batch.forEach { cache[it.id] = it }
+            },
+            forget = { ids ->
+                forgotten += ids.size
+                cache -= ids.toSet()
             },
             read = {
                 read += it.id
@@ -91,6 +96,32 @@ class SpotFillerTest {
 
         assertEquals(listOf(1L, 2L), read)
         assertEquals(emptyMap<Long, PhotoSpot>(), cache)
+    }
+
+    @Test
+    fun `the location of a photo that is gone is forgotten, a few hundred at a time`() = runTest {
+        show(*LongArray(1_201) { it + 1L })
+        start()
+        runCurrent()
+        assertEquals(1_201, cache.size)
+
+        show(1)
+        runCurrent()
+        assertEquals(setOf(1L), cache.keys)
+        assertEquals(listOf(500, 500, 200), forgotten)
+    }
+
+    @Test
+    fun `an unread or refused library forgets nothing`() = runTest {
+        show(1, 2)
+        start()
+        runCurrent()
+        library.value = MediaState.Loading
+        runCurrent()
+        library.value = MediaState.Failed
+        runCurrent()
+
+        assertEquals(setOf(1L, 2L), cache.keys)
     }
 
     @Test

@@ -34,6 +34,7 @@ internal class SpotFiller(
     private val allowed: Flow<Boolean>,
     private val known: suspend () -> List<PhotoSpot>,
     private val save: suspend (List<PhotoSpot>) -> Unit,
+    private val forget: suspend (List<Long>) -> Unit,
     private val read: (MediaItem) -> SpotRead,
     private val io: CoroutineDispatcher,
     private val now: () -> Long,
@@ -59,6 +60,9 @@ internal class SpotFiller(
     private suspend fun fill(items: List<MediaItem>) = withContext(io) {
         if (items.isEmpty()) return@withContext
         val cached = known().associate { it.id to it.modifiedAtSeconds }
+        // Where a deleted photo was taken is nobody's business any more. One that comes back is read again.
+        val present = items.mapTo(HashSet()) { it.id }
+        cached.keys.filter { it !in present }.chunked(FORGET_AT_ONCE).forEach { forget(it) }
         val batch = ArrayList<PhotoSpot>()
         var due = now() + DateFiller.FIRST_BATCH_MILLIS
         try {
@@ -83,5 +87,10 @@ internal class SpotFiller(
             // Work already done is kept even when the app goes to the back or the library changes.
             if (batch.isNotEmpty()) withContext(NonCancellable) { save(batch) }
         }
+    }
+
+    private companion object {
+        /** SQLite takes at most 999 values in one statement on older phones. */
+        const val FORGET_AT_ONCE = 500
     }
 }

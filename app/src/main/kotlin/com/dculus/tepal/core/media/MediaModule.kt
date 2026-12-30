@@ -67,6 +67,7 @@ internal object MediaModule {
             allowed = location.granted,
             known = photoSpots::all,
             save = photoSpots::save,
+            forget = photoSpots::remove,
             read = { readSpot(context, it) },
             io = Dispatchers.IO,
             now = SystemClock::elapsedRealtime,
