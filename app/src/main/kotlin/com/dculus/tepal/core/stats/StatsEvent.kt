@@ -12,9 +12,39 @@ sealed interface StatsEvent {
     data class ErrorSeen(val error: ErrorType, val count: CountRange = CountRange.One) : StatsEvent
 }
 
-enum class Screen { Photos, Albums, AllAlbums, Album, AddPhotos, CopyMove, Viewer, Details, Editor, Bin, Settings }
+enum class Screen {
+    Photos,
+    Albums,
+    AllAlbums,
+    Album,
+    AddPhotos,
+    CopyMove,
+    Viewer,
+    Details,
+    Editor,
+    Bin,
+    Settings,
+    CleanUp,
+    Places,
+    Search,
+    VideoEditor,
+}
 
-enum class Feature { Copy, Move, NewAlbum, EditSaved, Favourite, Share, Delete, Restore, Rename, RemoveLocation }
+enum class Feature {
+    Copy,
+    Move,
+    NewAlbum,
+    EditSaved,
+    Favourite,
+    Share,
+    Delete,
+    Restore,
+    Rename,
+    RemoveLocation,
+    VideoTrimmed,
+    VideoMadeSmaller,
+    FrameSaved,
+}
 
 enum class ErrorType {
     NoSpace,

@@ -46,6 +46,12 @@ and merged into `takenAtMillis`. Nothing is written to MediaStore or the file.
   finished copies are reported. Recovery never touches an original.
 - Work runs in an application-wide scope, not a screen's, with progress and cancel. No foreground service in version 1.
 
+## Remembered facts about photos
+
+`photo_date`, `photo_print` (looks) and `photo_spot` (location) are caches keyed by MediaStore id and modified time. A row
+with nulls means "read, nothing there". They are filled off the main thread, in batches, only while needed and the app is
+on screen, and can be deleted at any time without losing anything. None of it leaves the phone or enters statistics.
+
 ## Delete and undo
 
 - Without media management access, Android's own confirmation is the only one shown.

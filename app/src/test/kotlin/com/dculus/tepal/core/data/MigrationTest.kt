@@ -40,12 +40,12 @@ class MigrationTest {
     }
 
     @Test
-    fun `version 1 is upgraded without losing the journal or new albums, and can hold dates`() = runBlocking {
+    fun `version 1 is upgraded without losing the journal or new albums, and can hold what later versions add`() = runBlocking {
         createVersion1()
 
         // Room checks every table against the entities when it opens a migrated database.
         val database = Room.databaseBuilder(context, TepalDatabase::class.java, NAME)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
         try {
@@ -58,6 +58,13 @@ class MigrationTest {
                 listOf(PhotoDate(1, 11, 2_000), PhotoDate(2, 20, null)),
                 database.photoDates().all().sortedBy { it.id },
             )
+            val prints = listOf(PhotoPrint(1, 10, -1, 5, 0xFFFFFF), PhotoPrint(2, 20, null, null, 0))
+            database.photoPrints().save(prints)
+            assertEquals(prints, database.photoPrints().all().sortedBy { it.id })
+            val spots = listOf(PhotoSpot(1, 10, 10.0889, 77.0595), PhotoSpot(2, 20, null, null))
+            database.photoSpots().save(spots)
+            database.photoSpots().remove(listOf(2))
+            assertEquals(spots.take(1), database.photoSpots().all())
         } finally {
             database.close()
         }
