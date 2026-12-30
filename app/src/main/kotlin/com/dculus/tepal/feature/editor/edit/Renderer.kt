@@ -56,6 +56,7 @@ fun render(
     params: EditParams,
     size: OutputSize,
     context: CoroutineContext,
+    painter: TextPainter,
     onProgress: (Float) -> Unit = {},
 ): Bitmap {
     val source = ByteSource { file.inputStream() }
@@ -75,10 +76,10 @@ fun render(
         // Replace, never blend: overlapping strips must not add up transparency.
         xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC)
         isFilterBitmap = size.reduced
-        params.adjustments.colorMatrix()?.let { colorFilter = ColorMatrixColorFilter(it) }
+        params.colorMatrix()?.let { colorFilter = ColorMatrixColorFilter(it) }
     }
 
-    return if (image.byStrips) {
+    val result = if (image.byStrips) {
         renderStrips(file, area, matrix, size, sample, paint, context, onProgress).also {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && keepsGainmap(image, params)) {
                 copyGainmap(file, image, area, total, it)
@@ -97,6 +98,18 @@ fun render(
             whole.recycle()
         }
     }
+    drawTexts(result, image, params, turned, painter)
+    return result
+}
+
+/** Onto the finished picture, so words are never cut where strips meet. Colour changes leave them alone. */
+private fun drawTexts(into: Bitmap, image: SourceImage, params: EditParams, turned: Rect, painter: TextPainter) {
+    if (params.texts.isEmpty()) return
+    val canvas = Canvas(into)
+    canvas.scale(into.width.toFloat() / turned.width(), into.height.toFloat() / turned.height())
+    canvas.translate(-turned.left.toFloat(), -turned.top.toFloat())
+    canvas.concat(Orientation(turns = params.turns).matrix(image.shownWidth, image.shownHeight))
+    painter.draw(canvas, params.texts, image.shownWidth, image.shownHeight)
 }
 
 private fun blank(size: OutputSize, hasAlpha: Boolean, colorSpace: ColorSpace): Bitmap =
@@ -151,10 +164,11 @@ private fun renderStrips(
 
 /**
  * An Ultra HDR gain map says how much brighter each place may be on an HDR screen. Cropping and turning it with the
- * picture stays correct. Changing colours would not, so then it is left out and the copy is an ordinary photo.
+ * picture stays correct. Changing colours or writing on it would not, so then it is left out and the copy is an
+ * ordinary photo.
  */
 private fun keepsGainmap(image: SourceImage, params: EditParams) =
-    image.mimeType == "image/jpeg" && params.adjustments.isNone
+    image.mimeType == "image/jpeg" && params.colorMatrix() == null && params.texts.isEmpty()
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 private fun copyGainmap(file: File, image: SourceImage, area: Rect, turn: Orientation, into: Bitmap) {

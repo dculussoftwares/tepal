@@ -24,6 +24,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
+import com.dculus.tepal.R
 import com.dculus.tepal.core.data.TepalDatabase
 import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.MediaItem
@@ -33,10 +34,14 @@ import com.dculus.tepal.feature.editor.edit.Adjustments
 import com.dculus.tepal.feature.editor.edit.CropRect
 import com.dculus.tepal.feature.editor.edit.EditParams
 import com.dculus.tepal.feature.editor.edit.EditSaver
+import com.dculus.tepal.feature.editor.edit.Filter
 import com.dculus.tepal.feature.editor.edit.ItemBytes
 import com.dculus.tepal.feature.editor.edit.LoadResult
 import com.dculus.tepal.feature.editor.edit.SaveOutcome
 import com.dculus.tepal.feature.editor.edit.SavePlan
+import com.dculus.tepal.feature.editor.edit.TextColour
+import com.dculus.tepal.feature.editor.edit.TextItem
+import com.dculus.tepal.feature.editor.edit.TextPainter
 import com.dculus.tepal.feature.editor.edit.maxOutputPixels
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -92,7 +97,7 @@ class EditorDeviceTest {
             resolver.openInputStream(if (original) MediaStore.setRequireOriginal(uri) else uri)
                 ?: throw FileNotFoundException()
         },
-        changes, pixels, Dispatchers.IO,
+        changes, pixels, Dispatchers.IO, TextPainter(context.resources.getFont(R.font.jakarta_bold)),
     )
     private val run = System.nanoTime().toString()
     private val folder = "Pictures/$PREFIX$run/"
@@ -347,6 +352,32 @@ class EditorDeviceTest {
         if (!told.size.reduced) assertEquals(height to width, expected)
         android.util.Log.i("EditorDeviceTest", "$width x $height saved as ${bounds.outWidth} x ${bounds.outHeight}")
         assertEquals(expected, bounds.outWidth to bounds.outHeight)
+    }
+
+    @Test
+    fun aFilterAndTextAreSavedOntoTheCopyAndTheOriginalIsUntouched() {
+        // Tall enough to be assembled from several strips, with words lying over a join.
+        val content = Bitmap.createBitmap(1200, 3000, Bitmap.Config.ARGB_8888).let { bitmap ->
+            bitmap.eraseColor(Color.rgb(200, 120, 60))
+            bitmap.encode().also { bitmap.recycle() }
+        }
+        val item = create("IMG_t.jpg", "image/jpeg", content)
+        val params = EditParams(
+            filter = Filter.Mono,
+            texts = listOf(
+                TextItem(1, "████", 0.5f, 832f / 3000, 0.3f, colour = TextColour.Red),
+                TextItem(2, "வணக்கம் 👋 مرحبا", 0.5f, 0.7f, 0.1f, 15f, background = true),
+            ),
+        )
+
+        // save() compares the original's bytes before and after.
+        val saved = decode(save(item, params))
+
+        assertArrayEquals(content, read(item.uri))
+        assertEquals(1200 to 3000, saved.width to saved.height)
+        val plain = saved.getPixel(20, 20)
+        assertTrue("filtered", abs(Color.red(plain) - Color.blue(plain)) <= 4)
+        for (y in 790..880 step 5) assertNear(TextColour.Red.argb, saved.getPixel(600, y), message = "row $y")
     }
 
     @Test

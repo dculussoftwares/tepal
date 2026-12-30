@@ -3,10 +3,12 @@ package com.dculus.tepal.feature.editor
 import android.app.ActivityManager
 import android.content.Context
 import android.provider.MediaStore
+import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.feature.editor.edit.EditSaver
 import com.dculus.tepal.feature.editor.edit.EditorImages
 import com.dculus.tepal.feature.editor.edit.ItemBytes
+import com.dculus.tepal.feature.editor.edit.TextPainter
 import com.dculus.tepal.feature.editor.edit.maxOutputPixels
 import dagger.Module
 import dagger.Provides
@@ -33,6 +35,7 @@ object EditorModule {
             val info = ActivityManager.MemoryInfo().also(memory::getMemoryInfo)
             maxOutputPixels(info.availMem, info.threshold, info.totalMem)
         }
-        return EditSaver(context.cacheDir, bytes, changes, pixels, Dispatchers.IO)
+        val painter = TextPainter(context.resources.getFont(R.font.jakarta_bold))
+        return EditSaver(context.cacheDir, bytes, changes, pixels, Dispatchers.IO, painter)
     }
 }

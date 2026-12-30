@@ -44,6 +44,16 @@ object TepalColors {
     val OnDark = Color(0xFFFFFFFF)
 }
 
+/** The colours words on a photo can have. They are saved into pictures, so they do not follow the theme. */
+object TepalTextColors {
+    val White = Color(0xFFFFFFFF)
+    val Black = Color(0xFF111111)
+    val Yellow = Color(0xFFFFD54F)
+    val Red = Color(0xFFE53935)
+    val Green = Color(0xFF2F9A3C)
+    val Blue = Color(0xFF1E88E5)
+}
+
 object TepalRadii {
     val Card = 30.dp
     val LargeTile = 20.dp
@@ -350,6 +360,17 @@ object TepalEditorSizes {
     val SheetGap = 12.dp
     val SheetButtonGap = 10.dp
 
+    val FilterTile = 64.dp
+    val FilterRing = 3.dp
+    val Swatch = 28.dp
+    val SwatchRing = 3.dp
+    val SwatchEdge = 1.dp
+    val SelectionStroke = 1.5.dp
+    val SelectionDash = 6.dp
+    val TextHitSlack = 16.dp
+
+    /** In pixels: the one small picture every filter tile is drawn from. */
+    const val FILTER_SOURCE_PIXELS = 192
     const val PANEL_HEIGHT_SHARE = 0.55f
     const val STACK_TITLE_AT_FONT_SCALE = 1.5f
     const val SAVING_ALPHA = 0.8f

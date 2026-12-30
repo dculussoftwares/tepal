@@ -23,6 +23,55 @@
     <string name="editor_warmth">Warmth</string>
     <string name="editor_colour">Colour</string>
 
+    <string name="editor_filters">Filters</string>
+    <string name="editor_filter_strength">Strength</string>
+    <string name="editor_filter_none">None</string>
+    <string name="editor_filter_vivid">Vivid</string>
+    <string name="editor_filter_warm">Warm</string>
+    <string name="editor_filter_cool">Cool</string>
+    <string name="editor_filter_soft">Soft</string>
+    <string name="editor_filter_fade">Fade</string>
+    <string name="editor_filter_mono">Mono</string>
+    <string name="editor_filter_silver">Silver</string>
+    <string name="editor_filter_noir">Noir</string>
+    <string name="editor_filter_sepia">Sepia</string>
+
+    <string name="editor_text">Text</string>
+    <string name="editor_text_add">Add text</string>
+    <string name="editor_text_hint">Add words to the photo. Then drag, pinch and turn them, or use the buttons.</string>
+    <string name="editor_text_new_title">New text</string>
+    <string name="editor_text_change_title">Change text</string>
+    <string name="editor_text_field">Text on the photo</string>
+    <string name="editor_text_done">Done</string>
+    <string name="editor_text_edit">Edit words</string>
+    <string name="editor_text_delete">Delete</string>
+    <string name="editor_text_background">Background</string>
+    <plurals name="editor_text_limit">
+        <item quantity="one">You can add %1$d text.</item>
+        <item quantity="other">You can add up to %1$d texts.</item>
+    </plurals>
+    <string name="editor_text_hidden">This text is cropped out of the picture.</string>
+    <string name="editor_text_bring">Bring into view</string>
+    <string name="editor_text_place">%1$d%% across, %2$d%% down. Size %3$d%%. Turned %4$d°.</string>
+    <string name="editor_text_smaller">Smaller</string>
+    <string name="editor_text_bigger">Bigger</string>
+    <string name="editor_text_turn_left">Turn left</string>
+    <string name="editor_text_turn_right">Turn right</string>
+    <string name="editor_text_left">Left</string>
+    <string name="editor_text_right">Right</string>
+    <string name="editor_text_up">Up</string>
+    <string name="editor_text_down">Down</string>
+    <string name="editor_text_move_left">Move left</string>
+    <string name="editor_text_move_right">Move right</string>
+    <string name="editor_text_move_up">Move up</string>
+    <string name="editor_text_move_down">Move down</string>
+    <string name="editor_colour_white">White</string>
+    <string name="editor_colour_black">Black</string>
+    <string name="editor_colour_yellow">Yellow</string>
+    <string name="editor_colour_red">Red</string>
+    <string name="editor_colour_green">Green</string>
+    <string name="editor_colour_blue">Blue</string>
+
     <string name="editor_leave_title">Leave without saving?</string>
     <string name="editor_leave_body">Your changes to this photo will be lost. The original stays as it was.</string>
     <string name="editor_keep">Keep editing</string>

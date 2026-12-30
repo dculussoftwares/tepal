@@ -16,14 +16,17 @@ import com.dculus.tepal.feature.editor.edit.CropHandle
 import com.dculus.tepal.feature.editor.edit.CropMath
 import com.dculus.tepal.feature.editor.edit.CropRect
 import com.dculus.tepal.feature.editor.edit.CropShape
+import com.dculus.tepal.feature.editor.edit.EditCodec
 import com.dculus.tepal.feature.editor.edit.EditParams
 import com.dculus.tepal.feature.editor.edit.EditorImages
+import com.dculus.tepal.feature.editor.edit.Filter
 import com.dculus.tepal.feature.editor.edit.LoadResult
 import com.dculus.tepal.feature.editor.edit.LoadedPhoto
 import com.dculus.tepal.feature.editor.edit.Orientation
 import com.dculus.tepal.feature.editor.edit.SaveError
 import com.dculus.tepal.feature.editor.edit.SaveOutcome
 import com.dculus.tepal.feature.editor.edit.SavePlan
+import com.dculus.tepal.feature.editor.edit.TextItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -34,7 +37,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class EditorTab { Crop, Adjust }
+enum class EditorTab { Crop, Adjust, Filters, Text }
 
 enum class EditorProblem { Video, Gone, Unsupported, Unreadable, LibraryFailed }
 
@@ -45,6 +48,9 @@ data class EditorState(
     val canUndo: Boolean = false,
     val tab: EditorTab = EditorTab.Crop,
     val tool: AdjustTool = AdjustTool.Brightness,
+    val selectedId: Int? = null,
+    /** The text being typed: [NEW_TEXT], the id of one being changed, or null when none is. */
+    val writing: Int? = null,
     /** 0..1 while a copy is being saved, otherwise null. */
     val saving: Float? = null,
     val askToLeave: Boolean = false,
@@ -55,10 +61,15 @@ data class EditorState(
     val saved: Uri? = null,
 ) {
     val hasChanges: Boolean get() = photo != null && saved == null && params.changesPicture
+
+    val selectedText: TextItem? get() = params.texts.firstOrNull { it.id == selectedId }
 }
 
-private const val PARAMS = "params"
-private const val HISTORY = "history"
+const val NEW_TEXT = 0
+
+private const val EDITS = "edits"
+private const val SELECTED = "selected"
+private const val WRITING = "writing"
 private const val TAB = "tab"
 private const val TOOL = "tool"
 private const val LEAVING = "leaving"
@@ -72,17 +83,20 @@ class EditorViewModel @Inject constructor(
 ) : ViewModel() {
     private val id: Long = handle.toRoute<EditorRoute>().id
     private var item: MediaItem? = null
-    private var history: List<EditParams> = restoreHistory()
+    private val restored: List<EditParams> = handle.get<ByteArray>(EDITS)?.let(EditCodec::decode).orEmpty()
+    private var history: List<EditParams> = restored.dropLast(1)
     private var changing = false
     private var loading: Job? = null
     private var saveJob: Job? = null
 
     private val mutable = MutableStateFlow(
         EditorState(
-            params = handle.get<FloatArray>(PARAMS)?.let { EditParams.fromFloats(it) } ?: EditParams(),
+            params = restored.lastOrNull() ?: EditParams(),
             canUndo = history.isNotEmpty(),
             tab = EditorTab.entries[handle[TAB] ?: 0],
             tool = AdjustTool.entries[handle[TOOL] ?: 0],
+            selectedId = handle[SELECTED],
+            writing = handle[WRITING],
             askToLeave = handle[LEAVING] ?: false,
         ),
     )
@@ -130,6 +144,70 @@ class EditorViewModel @Inject constructor(
     fun selectTool(tool: AdjustTool) {
         handle[TOOL] = tool.ordinal
         mutable.update { it.copy(tool = tool) }
+    }
+
+    fun pickFilter(filter: Filter) = change {
+        if (filter == this.filter) this else copy(filter = filter, strength = Filter.MAX_STRENGTH)
+    }
+
+    fun setStrength(value: Int) = continueChange { copy(strength = value.coerceIn(0, Filter.MAX_STRENGTH)) }
+
+    fun resetStrength() = change { copy(strength = Filter.MAX_STRENGTH) }
+
+    fun selectText(id: Int?) {
+        handle[SELECTED] = id
+        mutable.update { it.copy(selectedId = id) }
+    }
+
+    /** Opens the words for typing: [NEW_TEXT] for a new item. Null closes them without a change. */
+    fun write(id: Int?) {
+        val current = mutable.value
+        if (id == NEW_TEXT && current.params.texts.size >= TextItem.MAX_ITEMS) return
+        handle[WRITING] = id
+        mutable.update { it.copy(writing = id) }
+    }
+
+    fun finishWriting(words: String) {
+        val current = mutable.value
+        val target = current.writing ?: return
+        val image = current.photo?.image ?: return
+        write(null)
+        val typed = TextItem.limit(words.trim())
+        if (typed.isEmpty()) return
+        if (target == NEW_TEXT) {
+            val id = (current.params.texts.maxOfOrNull { it.id } ?: NEW_TEXT) + 1
+            selectText(id)
+            change { withText(id, typed, image.shownWidth, image.shownHeight) }
+        } else {
+            change { withChangedText(target) { copy(words = typed) } }
+        }
+    }
+
+    fun changeText(edit: TextItem.() -> TextItem) {
+        val id = mutable.value.selectedId ?: return
+        change { withChangedText(id, edit) }
+    }
+
+    /** ([dx], [dy]) are fractions of the screen's photo. A whole movement, pinch or turn is one step of undo. */
+    fun dragText(dx: Float, dy: Float, zoom: Float, degrees: Float) {
+        val id = mutable.value.selectedId ?: return
+        continueChange { withChangedText(id) { movedBy(dx, dy, turns).scaled(zoom).turned(degrees) } }
+    }
+
+    /** ([dx], [dy]) are fractions of what is kept of the photo. */
+    fun moveText(dx: Float, dy: Float) {
+        val id = mutable.value.selectedId ?: return
+        change { withChangedText(id) { movedBy(dx * crop.width, dy * crop.height, turns) } }
+    }
+
+    fun bringTextIntoView() {
+        val id = mutable.value.selectedId ?: return
+        change { withTextInView(id) }
+    }
+
+    fun deleteText() {
+        val id = mutable.value.selectedId ?: return
+        change { withoutText(id) }
     }
 
     fun rotate() = change { rotatedAnticlockwise() }
@@ -188,14 +266,8 @@ class EditorViewModel @Inject constructor(
 
     private fun remember(past: List<EditParams>, params: EditParams) {
         history = past
-        handle[PARAMS] = params.toFloats()
-        handle[HISTORY] = past.flatMap { it.toFloats().asList() }.toFloatArray()
+        handle[EDITS] = EditCodec.encode(past + params)
         mutable.update { it.copy(params = params, canUndo = past.isNotEmpty()) }
-    }
-
-    private fun restoreHistory(): List<EditParams> {
-        val saved = handle.get<FloatArray>(HISTORY) ?: return emptyList()
-        return (saved.indices step EditParams.FLOATS).map { EditParams.fromFloats(saved, it) }
     }
 
     fun askToLeave(ask: Boolean) {

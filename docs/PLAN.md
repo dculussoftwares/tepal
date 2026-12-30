@@ -128,6 +128,8 @@ released on its own from its tag.
 
 ### Phase 17: editor and video
 - Filters and text join Crop and Adjust. Video gets trim, save a frame, and make smaller. All of them save a copy.
+- Filters and text are built. Colours are changed by Adjust, then the filter. Text is measured on the upright photo as
+  opened, so it turns and is cropped with the picture, and it keeps its own colour.
 - **Done when:** the original's bytes are identical before and after every edit
 
 ### Phase 14: Search

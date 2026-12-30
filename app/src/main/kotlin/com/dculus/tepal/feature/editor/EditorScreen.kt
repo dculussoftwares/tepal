@@ -101,6 +101,15 @@ fun EditorScreen(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (andr
     }
     state.notice?.let { NoticeSheet(it, onCancel = viewModel::dismissNotice, onSave = viewModel::confirmSave) }
     state.saveError?.let { ErrorSheet(it, onDismiss = viewModel::dismissError) }
+    val writing = state.writing
+    if (writing != null && state.photo != null) {
+        WritingSheet(
+            existing = state.params.texts.firstOrNull { it.id == writing }?.words.orEmpty(),
+            isNew = writing == NEW_TEXT,
+            onCancel = { viewModel.write(null) },
+            onDone = viewModel::finishWriting,
+        )
+    }
 }
 
 /** The screen is dark in both themes, but the navigation bar sits on the tools panel, which follows the theme. */
@@ -135,6 +144,8 @@ private fun EditContent(state: EditorState, viewModel: EditorViewModel, onBack: 
                     state = state,
                     onDrag = viewModel::dragCrop,
                     onDragEnd = viewModel::endChange,
+                    onSelectText = viewModel::selectText,
+                    onDragText = viewModel::dragText,
                 )
                 state.saving?.let { SavingOverlay(it, viewModel::cancelSave) }
             }
