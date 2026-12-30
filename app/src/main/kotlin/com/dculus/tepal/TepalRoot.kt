@@ -11,19 +11,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dculus.tepal.core.media.MediaChanges
+import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.feature.photos.RootViewModel
 import com.dculus.tepal.feature.photos.WelcomeScreen
 import com.dculus.tepal.navigation.TepalNavigation
 
 @Composable
-fun TepalRoot(viewModel: RootViewModel) {
+fun TepalRoot(viewModel: RootViewModel, repository: MediaRepository, changes: MediaChanges) {
     val showWelcome by viewModel.showWelcome.collectAsStateWithLifecycle()
     when (showWelcome) {
         true -> {
             LightSystemIcons()
             WelcomeScreen(onAnswer = viewModel::onWelcomeAnswered)
         }
-        false -> TepalNavigation()
+        false -> TepalNavigation(repository, changes)
         null -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
     }
 }

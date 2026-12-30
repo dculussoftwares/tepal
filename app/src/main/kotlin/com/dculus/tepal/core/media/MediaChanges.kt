@@ -28,6 +28,19 @@ interface MediaChanges {
     /** Items that are not in the bin are left out: nothing outside the bin is ever deleted for good. */
     suspend fun deleteForeverRequests(items: Collection<Uri>): List<IntentSender>
 
+    /**
+     * Asks for write access to one file before [rename]. Null when the file is gone. Changes nothing: launch it with
+     * [MediaRequestLauncher], and call [rename] only if the person agreed.
+     */
+    suspend fun renameRequest(item: Uri): IntentSender?
+
+    /**
+     * Changes the file name (`DISPLAY_NAME`) and nothing else: the content, folder and dates stay. [newName] is the
+     * whole name including the unchanged extension. Never replaces another file, and never accepts a different name
+     * from the one asked for: if Android would add " (1)", nothing changes and the result is [RenameResult.NameTaken].
+     */
+    suspend fun rename(item: Uri, newName: String): RenameResult
+
     /** The copy or move that is running, or null. One runs at a time; it outlives the screen. */
     val transfer: StateFlow<TransferProgress?>
 
@@ -71,6 +84,14 @@ sealed interface SaveResult {
     data class Saved(val uri: Uri) : SaveResult
 
     data class Failed(val reason: FailureReason) : SaveResult
+}
+
+sealed interface RenameResult {
+    data object Renamed : RenameResult
+
+    data object NameTaken : RenameResult
+
+    data class Failed(val reason: FailureReason) : RenameResult
 }
 
 data class TransferProgress(

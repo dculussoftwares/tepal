@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.ui.TepalTheme
 import com.dculus.tepal.feature.photos.RootViewModel
@@ -15,6 +16,8 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var repository: MediaRepository
+
+    @Inject lateinit var changes: MediaChanges
 
     private val root: RootViewModel by viewModels()
 
@@ -27,7 +30,7 @@ class MainActivity : ComponentActivity() {
         window.isNavigationBarContrastEnforced = false
         setContent {
             TepalTheme {
-                TepalRoot(root)
+                TepalRoot(root, repository, changes)
             }
         }
     }

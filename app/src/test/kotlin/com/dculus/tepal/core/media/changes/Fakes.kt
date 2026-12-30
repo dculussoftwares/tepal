@@ -267,6 +267,15 @@ class FakeGateway(val steps: Steps = Steps()) : MediaGateway {
         ApplicationProvider.getApplicationContext<Context>(), 0, Intent("test"), PendingIntent.FLAG_IMMUTABLE,
     ).intentSender
 
+    /** What Android makes of a requested name. */
+    var nameGiven: (String) -> String = { it }
+
+    override fun rename(uri: Uri, name: String) = steps.run("rename") {
+        files.getValue(uri).name = nameGiven(name)
+    }
+
+    override fun writeRequest(uri: Uri): IntentSender = sender()
+
     override fun trashRequest(uris: List<Uri>, trashed: Boolean): IntentSender {
         if (trashed) this.trashed += uris else favouriteRestored += uris
         return sender()
