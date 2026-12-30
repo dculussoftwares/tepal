@@ -92,7 +92,7 @@ android {
     }
 }
 
-// The manifest guard test reads what actually ships, so it needs every variant's merged manifest.
+// The manifest guard test reads what actually ships, so it needs those variants' merged manifests.
 abstract class MergedManifestArguments : CommandLineArgumentProvider {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
@@ -105,8 +105,9 @@ abstract class MergedManifestArguments : CommandLineArgumentProvider {
 val mergedManifests = objects.fileCollection()
 
 androidComponents {
+    // Not the two variants the baseline profile tool adds for its own use.
     onVariants { variant ->
-        mergedManifests.from(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
+        if (variant.name in setOf("debug", "release")) mergedManifests.from(variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
     }
 }
 
