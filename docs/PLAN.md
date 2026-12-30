@@ -1,7 +1,7 @@
 # Tepal: implementation plan
 
 Status: **version 1 is built** (phases 0 to 10), except for what needs a real phone or Play Console. Written 2026-12-30.
-Phases 11 to 18 are not started.
+Phases 11, 12, 14 and 17 are being built, without AI; the others wait.
 
 - [RESEARCH.md](RESEARCH.md): what we looked at for each feature, and what we picked
 - [ARCHITECTURE.md](ARCHITECTURE.md): shared contracts between parts
@@ -100,18 +100,39 @@ This replaces the earlier GPL-3.0 and two-build (`play` and `foss`) proposal.
 
 ## Later versions
 
-Order is by value against risk. Each needs its own short plan and your OK.
+Decided 2026-12-30: no AI models, no online map, no Locked photos, no Scan and no payments for now. Version 1 can still be
+released on its own from its tag.
 
-| Phase | Feature | Main reuse | Main risk |
-|---|---|---|---|
-| 11 | Clean up: look-alikes, old screenshots, large videos | Our own image hash, Media3 Transformer | Suggesting the wrong photo to delete |
-| 12 | Places and map | Lumen Photos' offline place lookup, MapLibre | Map tiles need internet |
-| 13 | Locked | Android Keystore, Tink, Biometric | A forgotten code means lost photos |
-| 14 | Search by text and description | PP-OCRv6 or Tesseract, SigLIP 2 | Download size, battery, older phones |
-| 15 | People and For you | YuNet, SFace | Face data rules differ by country |
-| 16 | Scan | ML Kit document scanner | Needs Google Play services |
-| 17 | Editor: filters, erase, text, video trim | MI-GAN, Media3 Transformer | Quality on large photos |
-| 18 | Tepal Plus (paid) | Play Billing | Decide what stays free first |
+| Phase | Feature | State |
+|---|---|---|
+| 11 | Clean up: look-alikes, exact copies, old screenshots, large videos | Building |
+| 12 | Places: offline place names, no map | Building |
+| 17 | Editor: filters and text. Video: trim, save a frame, make smaller | Building. No Erase (AI) |
+| 14 | Search by date, place, album, name and type, without AI | After 11 and 12 |
+| 13 | Locked | Waiting: needs use on real phones and a security review first |
+| 14, 15 | Search by description, text in photos, people | Waiting: AI models |
+| 16 | Scan | Waiting: ML Kit is not open source |
+| 18 | Tepal Plus (paid) | Waiting |
+
+### Phase 11: Clean up
+- The green card on Albums opens one page with four groups. Nothing runs until the page is opened.
+- Look-alikes must look nearly the same **and** be taken within a few minutes. Exact copies are proven byte for byte.
+- **Nothing is ever selected in advance**, and a favourite is never suggested. The person may select all but the best.
+- Removing always uses the system bin, with the same single confirmation and Undo as everywhere else.
+- **Done when:** a test shows that every group always keeps at least one photo when "all but the best" is used
+
+### Phase 12: Places
+- Location is read from photos while the app is on screen, kept on the phone, and named from a bundled GeoNames list.
+- Names appear in Photos day headers and Details, and a Places page lists them. No location permission means no names.
+- **Done when:** 20,000 photos are named without slowing scrolling, and no network code is involved
+
+### Phase 17: editor and video
+- Filters and text join Crop and Adjust. Video gets trim, save a frame, and make smaller. All of them save a copy.
+- **Done when:** the original's bytes are identical before and after every edit
+
+### Phase 14: Search
+- One box and suggestions; matches place, album, file name, date words, and type. Everything stays on the phone.
+- **Done when:** a search of 20,000 items answers without visible delay
 
 ## Biggest risks
 

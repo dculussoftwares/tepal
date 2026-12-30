@@ -16,7 +16,7 @@ object DatabaseModule {
     @Singleton
     fun database(@ApplicationContext context: Context): TepalDatabase =
         Room.databaseBuilder(context, TepalDatabase::class.java, "tepal.db")
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
 
     @Provides
@@ -27,4 +27,10 @@ object DatabaseModule {
 
     @Provides
     fun photoDates(database: TepalDatabase): PhotoDateDao = database.photoDates()
+
+    @Provides
+    fun photoPrints(database: TepalDatabase): PhotoPrintDao = database.photoPrints()
+
+    @Provides
+    fun photoSpots(database: TepalDatabase): PhotoSpotDao = database.photoSpots()
 }
