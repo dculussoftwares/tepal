@@ -43,6 +43,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
@@ -72,9 +73,13 @@ class MediaStoreChangesTest {
     private val from = "Pictures/$PREFIX$run/"
     private val to = AlbumKey(VOLUME, "Pictures/$PREFIX$run-copies/")
 
+    /** As when the person allows photos: the location comes with it. Without it nothing may be moved. */
+    @Before
+    fun allowLocation() = InstrumentationRegistry.getInstrumentation().uiAutomation
+        .grantRuntimePermission(context.packageName, Manifest.permission.ACCESS_MEDIA_LOCATION)
+
     @After
     fun removeOurOwnTestFiles() {
-        InstrumentationRegistry.getInstrumentation().uiAutomation.dropShellPermissionIdentity()
         val files = MediaStore.Files.getContentUri(VOLUME)
         val arguments = everything().apply {
             putString(ContentResolver.QUERY_ARG_SQL_SELECTION, "${MediaColumns.RELATIVE_PATH} LIKE ?")
@@ -88,9 +93,6 @@ class MediaStoreChangesTest {
 
     @Test
     fun copyKeepsNameBytesDatesAndLocation() {
-        // Android 12 and later lend the permission; on 11 only the owner's own access is shown.
-        InstrumentationRegistry.getInstrumentation().uiAutomation
-            .adoptShellPermissionIdentity(Manifest.permission.ACCESS_MEDIA_LOCATION)
         val withDate = create("IMG_1.jpg", jpeg(taken = "2021:03:04 05:06:07"))
         val withoutDate = create("IMG_2.jpg", jpeg(taken = null), modified = 1_500_000_000)
 
@@ -132,12 +134,27 @@ class MediaStoreChangesTest {
     }
 
     @Test
+    fun damagedPictureIsNeverSaved() = runBlocking {
+        val photo = create("IMG_1.jpg", jpeg(taken = "2021:03:04 05:06:07"))
+        val good = bytes(photo.uri)
+        // A lost marker is only noticed if the picture needs that part, which is why files whose location is hidden
+        // are refused before copying and not left to this check.
+        val tables = (1 until good.size).first { good[it - 1] == 0xFF.toByte() && good[it] == 0xDB.toByte() } - 1
+        val noMarker = good.clone().also { it[tables] = 0 }
+        val cutOff = good.copyOf(good.size * 2 / 3)
+
+        for (bad in listOf(noMarker, cutOff)) {
+            val result = changes.saveCopy(photo, CopyFormat("image/jpeg", "jpg")) { it.write(bad) }
+            assertEquals(SaveResult.Failed(FailureReason.NotVerified), result)
+        }
+        assertTrue(changes.saveCopy(photo, CopyFormat("image/jpeg", "jpg")) { it.write(good) } is SaveResult.Saved)
+        assertArrayEquals(good, bytes(photo.uri))
+    }
+
+    @Test
     fun videoIsCopiedAndOpens() {
         val video = testVideo(context.cacheDir)
         val source = create("VID_1.mp4", video, isVideo = true)
-        // Where the permission can be lent, a move must be able to read a video's original bytes.
-        InstrumentationRegistry.getInstrumentation().uiAutomation
-            .adoptShellPermissionIdentity(Manifest.permission.ACCESS_MEDIA_LOCATION)
 
         val result = transfer(listOf(source), move = true)
 

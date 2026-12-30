@@ -491,5 +491,44 @@ class TransferTest {
 
         assertEquals(1, h.run(listOf(item), move = false).copied.size)
         assertEquals(mapOf(item.uri to FailureReason.NotReadable), h.run(listOf(item), move = true).failures)
+
+        h.gateway.hidesCleanly = false
+        assertEquals(mapOf(item.uri to FailureReason.NotReadable), h.run(listOf(item), move = false).failures)
+    }
+
+    @Test
+    fun fileWithAHiddenLocationIsNeverMoved() {
+        val h = Harness()
+        h.gateway.readOriginal = false
+        val item = h.gateway.add("a.jpg") { hasLocation = true }
+
+        val result = h.run(listOf(item), move = true)
+
+        assertTrue(h.changes().needsLocationAccess(isMove = true))
+        assertEquals(mapOf(item.uri to FailureReason.LocationHidden), result.failures)
+        assertTrue(result.originalsToBin.isEmpty())
+        assertEquals(setOf(item.uri), h.gateway.files.keys)
+    }
+
+    @Test
+    fun fileWithAHiddenLocationIsCopiedOnlyWhereHidingDoesNoDamage() {
+        val h = Harness()
+        h.gateway.readOriginal = false
+        val item = h.gateway.add("a.jpg") { hasLocation = true }
+
+        assertEquals(false, h.changes().needsLocationAccess(isMove = false))
+        assertEquals(1, h.run(listOf(item), move = false).copied.size)
+
+        h.gateway.hidesCleanly = false
+        val before = h.gateway.files.size
+        assertTrue(h.changes().needsLocationAccess(isMove = false))
+        val refused = h.run(listOf(item), move = false)
+        assertEquals(mapOf(item.uri to FailureReason.LocationHidden), refused.failures)
+        assertEquals(before, h.gateway.files.size)
+
+        h.gateway.readOriginal = true
+        assertEquals(false, h.changes().needsLocationAccess(isMove = false))
+        val copy = h.run(listOf(item), move = false).copied.single()
+        assertArrayEquals(h.gateway.files.getValue(item.uri).bytes, h.gateway.files.getValue(copy).bytes)
     }
 }

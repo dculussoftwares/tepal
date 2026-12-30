@@ -8,7 +8,7 @@ import android.content.Context
 import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.database.Cursor
-import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
@@ -24,6 +24,9 @@ import java.io.IOException
 import java.io.InputStream
 
 private const val QUERY_CHUNK = 500
+
+/** Every byte is still read, but the picture is kept this small in memory. */
+private const val CHECK_SIDE = 512
 
 private val COLUMNS = arrayOf(
     MediaColumns._ID,
@@ -48,6 +51,8 @@ internal class AndroidMediaGateway(private val context: Context) : MediaGateway 
 
     override fun canReadOriginal() =
         context.checkSelfPermission(Manifest.permission.ACCESS_MEDIA_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    override fun hidesLocationCleanly() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 
     override fun isVolumeAvailable(volume: String) =
         volume == MediaStore.VOLUME_EXTERNAL || volume in MediaStore.getExternalVolumeNames(context)
@@ -146,9 +151,12 @@ internal class AndroidMediaGateway(private val context: Context) : MediaGateway 
                     it.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION) != null
             }
         } else {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            bounds.outWidth > 0 && bounds.outHeight > 0
+            // Unlike BitmapFactory, this throws when part of the picture is missing.
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _ ->
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                decoder.setTargetSampleSize(maxOf(1, maxOf(info.size.width, info.size.height) / CHECK_SIDE))
+            }.recycle()
+            true
         }
     } catch (_: Exception) {
         false

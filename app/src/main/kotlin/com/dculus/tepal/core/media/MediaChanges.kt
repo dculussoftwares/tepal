@@ -19,6 +19,13 @@ interface MediaChanges {
     /** True when copies can keep the location stored inside a photo. */
     fun canKeepLocation(): Boolean
 
+    /**
+     * True when a transfer must wait for ACCESS_MEDIA_LOCATION; without it every item fails with
+     * [FailureReason.LocationHidden]. A move always needs it, or the only copy left would have no location. A copy
+     * needs it before Android 14, where hiding the location can damage the file (seen on Android 11).
+     */
+    fun needsLocationAccess(isMove: Boolean): Boolean
+
     suspend fun binRequests(items: Collection<Uri>): List<IntentSender>
 
     suspend fun restoreRequests(items: Collection<Uri>): List<IntentSender>
@@ -126,6 +133,9 @@ enum class FailureReason {
     NotReadable,
     CouldNotWrite,
     NotVerified,
+
+    /** Android hides where this was taken, so the file cannot be copied faithfully. */
+    LocationHidden,
 
     /** Android does not let apps create this kind of file in that folder. */
     FolderNotAllowed,

@@ -86,13 +86,15 @@ class FakeFile(
     var isFavourite: Boolean = false,
     var isOwn: Boolean = false,
     var decodable: Boolean = true,
+    var hasLocation: Boolean = false,
 )
 
 class FakeGateway(val steps: Steps = Steps()) : MediaGateway {
     val files = linkedMapOf<Uri, FakeFile>()
     val volumes = mutableSetOf(PRIMARY, SD)
     val free = mutableMapOf<String, Long>()
-    var readOriginal = false
+    var readOriginal = true
+    var hidesCleanly = true
     var originalUnavailable = false
     var allowFavourite = true
     var manageMedia = false
@@ -158,6 +160,8 @@ class FakeGateway(val steps: Steps = Steps()) : MediaGateway {
 
     override fun canReadOriginal() = steps.run("canReadOriginal") { readOriginal }
 
+    override fun hidesLocationCleanly() = hidesCleanly
+
     override fun isVolumeAvailable(volume: String) = steps.run("isVolumeAvailable") { volume in volumes }
 
     override fun freeBytes(volume: String) = steps.run("freeBytes") { free[volume] }
@@ -204,7 +208,9 @@ class FakeGateway(val steps: Steps = Steps()) : MediaGateway {
         requireVolume(uri.pathSegments[0])
         if (original && originalUnavailable) throw UnsupportedOperationException("no original")
         val file = files[uri] ?: throw FileNotFoundException(uri.toString())
-        val bytes = ByteArrayInputStream(file.bytes.clone())
+        // Without the original, Android blanks part of a file that is not ours.
+        val content = file.bytes.clone().also { if (!original && !file.isOwn && file.hasLocation) it[0] = 0 }
+        val bytes = ByteArrayInputStream(content)
         object : InputStream() {
             override fun read(): Int = throw UnsupportedOperationException()
 

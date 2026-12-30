@@ -31,8 +31,10 @@ Each feature has its own strings file, `strings_<feature>.xml`, and exposes one 
   meaning an unfinished copy that was never visible.
 - **Copy:** check free space, insert as pending, copy, flush, compare byte count and SHA-256 with the source, check it
   opens, then publish. Keep the name, date taken and favourite where Android allows it.
-- **Location:** with `ACCESS_MEDIA_LOCATION`, read the original bytes. Without it, Android hides the location, so say so
-  before a move.
+- **Location:** with `ACCESS_MEDIA_LOCATION`, read the original bytes. Without it, Android hides the location, and on
+  Android 11 that can also damage the file in a way no check of the copy can find. So a move always needs the permission,
+  and a copy needs it before Android 14 (`needsLocationAccess`). On Android 14 and later a copy without it is allowed: say
+  that the location is left out.
 - **Move:** copy and verify, record it in the journal, then ask to bin the original. If that is refused or fails, both
   files stay and the person is told. The bin request for a move comes only from `originalsToBinRequests`, which checks
   each copy and original again just before asking.
