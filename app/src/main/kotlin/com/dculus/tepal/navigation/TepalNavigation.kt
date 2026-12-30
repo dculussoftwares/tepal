@@ -1,5 +1,6 @@
 package com.dculus.tepal.navigation
 
+import android.widget.Toast
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -9,6 +10,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -17,10 +19,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.feature.albums.AlbumsScreen
+import com.dculus.tepal.feature.editor.EditorRoute
+import com.dculus.tepal.feature.editor.editorScreen
 import com.dculus.tepal.feature.photos.photosDestination
 import com.dculus.tepal.feature.viewer.ViewerRoute
 import com.dculus.tepal.feature.viewer.ViewerSource
@@ -34,6 +39,7 @@ internal data object TabsRoute
 @Composable
 fun TepalNavigation(repository: MediaRepository, changes: MediaChanges) {
     val navController = rememberNavController()
+    val context = LocalContext.current.applicationContext
     NavHost(
         navController = navController,
         startDestination = TabsRoute,
@@ -49,7 +55,16 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges) {
                 },
             )
         }
-        viewerScreen(repository, changes, onBack = { navController.popBackStack<ViewerRoute>(inclusive = true) })
+        viewerScreen(
+            repository,
+            changes,
+            onBack = { navController.popBackStack<ViewerRoute>(inclusive = true) },
+            onEdit = { item -> navController.navigate(EditorRoute(item.id)) { launchSingleTop = true } },
+        )
+        editorScreen(
+            onClose = { navController.popBackStack<EditorRoute>(inclusive = true) },
+            onSaved = { Toast.makeText(context, R.string.editor_saved, Toast.LENGTH_SHORT).show() },
+        )
     }
 }
 

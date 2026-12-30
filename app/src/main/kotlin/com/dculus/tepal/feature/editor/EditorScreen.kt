@@ -1,7 +1,6 @@
 package com.dculus.tepal.feature.editor
 
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,14 +27,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,11 +40,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
+import com.dculus.tepal.core.ui.SystemBarIcons
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalEditorSizes
 import com.dculus.tepal.core.ui.TepalSizes
@@ -106,26 +103,13 @@ fun EditorScreen(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (andr
     state.saveError?.let { ErrorSheet(it, onDismiss = viewModel::dismissError) }
 }
 
-/** Light status bar icons over the dark screen, whatever the theme, and back to before on leaving. */
+/** The screen is dark in both themes, but the navigation bar sits on the tools panel, which follows the theme. */
 @Composable
-private fun DarkStatusBar(key: Any) {
-    val view = LocalView.current
-    val lightPanel = MaterialTheme.colorScheme.surfaceContainer == TepalColors.Surface
-    val activity = LocalActivity.current
-    DisposableEffect(activity, view, lightPanel, key) {
-        // The compat controller: on Android 11 the platform call cannot clear what edge to edge has set.
-        val controller = activity?.let { WindowCompat.getInsetsController(it.window, view) }
-        val statusBefore = controller?.isAppearanceLightStatusBars == true
-        val navigationBefore = controller?.isAppearanceLightNavigationBars == true
-        controller?.isAppearanceLightStatusBars = false
-        // The navigation bar sits on the tools panel, which follows the theme.
-        controller?.isAppearanceLightNavigationBars = lightPanel
-        onDispose {
-            controller?.isAppearanceLightStatusBars = statusBefore
-            controller?.isAppearanceLightNavigationBars = navigationBefore
-        }
-    }
-}
+private fun DarkStatusBar(key: Any) = SystemBarIcons(
+    darkStatus = false,
+    darkNavigation = MaterialTheme.colorScheme.surfaceContainer == TepalColors.Surface,
+    key = key,
+)
 
 @Composable
 private fun EditContent(state: EditorState, viewModel: EditorViewModel, onBack: () -> Unit) {

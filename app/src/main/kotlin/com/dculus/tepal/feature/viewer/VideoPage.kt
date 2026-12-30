@@ -47,6 +47,7 @@ import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
+import com.dculus.tepal.core.ui.SliderThumb
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalViewerColors
@@ -156,7 +157,7 @@ private fun SeekBar(playback: VideoPlayback, modifier: Modifier) {
         state = state,
         onValueChange = { playback.seekTo((it * duration).toLong()) },
         thumb = {
-            Box(Modifier.size(TepalViewerSizes.SeekThumb).background(TepalColors.HeroGreen, CircleShape))
+            SliderThumb(TepalViewerSizes.SeekThumb, TepalColors.HeroGreen)
         },
         track = {
             Box(

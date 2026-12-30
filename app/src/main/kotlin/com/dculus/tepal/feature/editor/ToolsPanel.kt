@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
+import com.dculus.tepal.core.ui.SliderThumb
 import com.dculus.tepal.core.ui.TepalEditorSizes
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
@@ -261,7 +262,7 @@ private fun AdjustTools(state: EditorState, viewModel: EditorViewModel) {
         onValueChangeFinished = viewModel::endChange,
         enabled = state.saving == null,
         thumb = {
-            Box(Modifier.size(TepalEditorSizes.SliderThumb).background(colors.tertiary, CircleShape))
+            SliderThumb(TepalEditorSizes.SliderThumb, colors.tertiary)
         },
         track = {
             val filled = it.coercedValueAsFraction

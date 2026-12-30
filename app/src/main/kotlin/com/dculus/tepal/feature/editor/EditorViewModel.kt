@@ -22,9 +22,7 @@ import com.dculus.tepal.feature.editor.edit.SaveError
 import com.dculus.tepal.feature.editor.edit.SaveOutcome
 import com.dculus.tepal.feature.editor.edit.SavePlan
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.util.Optional
 import javax.inject.Inject
-import kotlin.jvm.optionals.getOrNull
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,16 +62,11 @@ private const val LEAVING = "leaving"
 private const val HISTORY_LIMIT = 40
 
 @HiltViewModel
-class EditorViewModel(
+class EditorViewModel @Inject constructor(
     private val handle: SavedStateHandle,
-    private val repository: MediaRepository?,
+    private val repository: MediaRepository,
     private val images: EditorImages,
 ) : ViewModel() {
-    // Optional until the library screen binds the repository; see EditorModule.
-    @Inject
-    constructor(handle: SavedStateHandle, repository: Optional<MediaRepository>, images: EditorImages) :
-        this(handle, repository.getOrNull(), images)
-
     private val id: Long = handle.toRoute<EditorRoute>().id
     private var item: MediaItem? = null
     private var history: List<EditParams> = restoreHistory()
@@ -107,8 +100,7 @@ class EditorViewModel(
     }
 
     private suspend fun findItem(): MediaItem? {
-        val library = repository?.library ?: return show(EditorProblem.LibraryFailed)
-        val state = library.first { it !is MediaState.Loading }
+        val state = repository.library.first { it !is MediaState.Loading }
         if (state !is MediaState.Ready) return show(EditorProblem.LibraryFailed)
         val found = state.items.firstOrNull { it.id == id } ?: return show(EditorProblem.Gone)
         return if (found.isVideo) show(EditorProblem.Video) else found
@@ -120,7 +112,7 @@ class EditorViewModel(
     }
 
     fun retry(screenPixels: Long) {
-        repository?.refresh()
+        repository.refresh()
         loading?.cancel()
         loading = null
         mutable.update { it.copy(problem = null) }

@@ -9,6 +9,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -23,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.doubleClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
@@ -189,6 +192,21 @@ class ScreenTest {
             compose.runOnUiThread { reset.action() }
             compose.waitForIdle()
             assertEquals(0, model.state.value.params.adjustments[model.state.value.tool])
+        }
+    }
+
+    @Test
+    fun `the slider answers a finger above and below the bar`() {
+        show()
+        button(R.string.editor_adjust).performClick()
+        val slider = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
+        for (offset in listOf(-20, 20)) {
+            slider.performTouchInput {
+                swipe(center + Offset(0f, offset.dp.toPx()), centerRight + Offset(0f, offset.dp.toPx()))
+            }
+            compose.waitForIdle()
+            assertEquals(50, model.state.value.params.adjustments.brightness)
+            compose.runOnUiThread { model.resetAdjustment(AdjustTool.Brightness) }
         }
     }
 

@@ -15,6 +15,7 @@ import com.dculus.tepal.core.media.CopyFormat
 import com.dculus.tepal.core.media.FailureReason
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.media.RenameResult
 import com.dculus.tepal.core.media.SaveResult
 import com.dculus.tepal.core.media.TransferProgress
 import com.dculus.tepal.core.media.TransferResult
@@ -90,6 +91,8 @@ class FakeChanges : MediaChanges {
     override suspend fun favouriteRequests(items: Collection<Uri>, favourite: Boolean): List<IntentSender> =
         error("not used")
     override suspend fun deleteForeverRequests(items: Collection<Uri>): List<IntentSender> = error("not used")
+    override suspend fun renameRequest(item: Uri): IntentSender? = error("not used")
+    override suspend fun rename(item: Uri, newName: String): RenameResult = error("not used")
     override val transfer: StateFlow<TransferProgress?> = MutableStateFlow(null)
     override val results: Flow<TransferResult> = emptyFlow()
     override fun copy(items: List<MediaItem>, to: AlbumKey) = error("not used")

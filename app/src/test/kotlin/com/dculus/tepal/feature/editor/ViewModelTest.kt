@@ -100,7 +100,7 @@ class ViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun model(saved: SavedStateHandle = handle, library: MediaRepository? = repository) =
+    private fun model(saved: SavedStateHandle = handle, library: MediaRepository = repository) =
         EditorViewModel(saved, library, images).apply { load(1_000_000) }
 
     private val EditorViewModel.now get() = state.value
@@ -109,7 +109,7 @@ class ViewModelTest {
     fun `videos, vanished items and unreadable or unsupported files say why`() {
         assertEquals(EditorProblem.Video, model(SavedStateHandle(mapOf("id" to 2L))).now.problem)
         assertEquals(EditorProblem.Gone, model(SavedStateHandle(mapOf("id" to 3L))).now.problem)
-        assertEquals(EditorProblem.LibraryFailed, model(library = null).now.problem)
+        assertEquals(EditorProblem.LibraryFailed, model(library = FakeRepository().apply { library.value = MediaState.Failed }).now.problem)
         images.result = LoadResult.Unsupported
         assertEquals(EditorProblem.Unsupported, model().now.problem)
         images.result = LoadResult.Unreadable

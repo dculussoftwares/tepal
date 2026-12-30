@@ -34,6 +34,7 @@
     <string name="editor_cancel">Cancel</string>
     <string name="editor_ok">OK</string>
 
+    <string name="editor_saved">Copy saved. The original stays as it is.</string>
     <string name="editor_saving">Saving a copy…</string>
     <string name="editor_error_title">Couldn\'t save the copy</string>
     <string name="editor_error_space">There isn\'t enough free space. Free some up and try again.</string>

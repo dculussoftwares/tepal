@@ -4,12 +4,10 @@ import android.app.ActivityManager
 import android.content.Context
 import android.provider.MediaStore
 import com.dculus.tepal.core.media.MediaChanges
-import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.feature.editor.edit.EditSaver
 import com.dculus.tepal.feature.editor.edit.EditorImages
 import com.dculus.tepal.feature.editor.edit.ItemBytes
 import com.dculus.tepal.feature.editor.edit.maxOutputPixels
-import dagger.BindsOptionalOf
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -37,12 +35,4 @@ object EditorModule {
         }
         return EditSaver(context.cacheDir, bytes, changes, pixels, Dispatchers.IO)
     }
-}
-
-/** Lets the editor be built before the library screen provides the repository. */
-@Module
-@InstallIn(SingletonComponent::class)
-interface EditorRepositoryModule {
-    @BindsOptionalOf
-    fun repository(): MediaRepository
 }
