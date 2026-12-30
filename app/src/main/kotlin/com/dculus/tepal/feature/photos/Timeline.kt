@@ -15,6 +15,8 @@ data class YearGroup(val year: Int?, val items: List<MediaItem>)
 
 /** The library by day, month and year, newest first. Compared by identity: it can be very large. */
 class Timeline(
+    /** Newest first: the order the Days grid shows them in. */
+    val items: List<MediaItem>,
     val days: List<DayGroup>,
     val months: List<MonthGroup>,
     val years: List<YearGroup>,
@@ -33,7 +35,7 @@ class Timeline(
             val days = daysOf(items, zone)
             val months = merge(items, days, { it.date?.let(YearMonth::from) }, ::MonthGroup)
             val years = merge(items, days, { it.date?.year }, ::YearGroup)
-            return Timeline(days, months, years, items.size)
+            return Timeline(items, days, months, years, items.size)
         }
 
         private fun daysOf(items: List<MediaItem>, zone: ZoneId): List<DayGroup> {

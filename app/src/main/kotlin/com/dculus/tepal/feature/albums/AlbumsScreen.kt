@@ -61,7 +61,7 @@ private const val APP_ROWS = 3
 fun AlbumsScreen(
     onOpenAlbum: (AlbumKey?) -> Unit,
     onSeeAll: (AlbumFilter) -> Unit,
-    onOpenBin: (() -> Unit)?,
+    onOpenBin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AlbumsViewModel = hiltViewModel(),
 ) {
@@ -94,7 +94,7 @@ internal fun AlbumsContent(
     state: AlbumsUiState,
     onOpenAlbum: (AlbumKey?) -> Unit,
     onSeeAll: (AlbumFilter) -> Unit,
-    onOpenBin: (() -> Unit)?,
+    onOpenBin: () -> Unit,
     onNewAlbum: () -> Unit,
     onOpenSettings: () -> Unit,
     onRetry: () -> Unit,
@@ -143,14 +143,12 @@ private fun Library(
     state: AlbumsUiState.Content,
     onOpenAlbum: (AlbumKey?) -> Unit,
     onSeeAll: (AlbumFilter) -> Unit,
-    onOpenBin: (() -> Unit)?,
+    onOpenBin: () -> Unit,
 ) {
     val margin = Modifier.padding(horizontal = TepalSizes.ScreenPadding)
     val open: (AlbumEntry) -> Unit = { onOpenAlbum(it.key) }
     LazyColumn(Modifier.fillMaxSize()) {
-        if (onOpenBin != null) {
-            item(key = "bin") { BinPill(onOpenBin, margin.padding(top = TepalSizes.Space8)) }
-        }
+        item(key = "bin") { BinPill(onOpenBin, margin.padding(top = TepalSizes.Space8)) }
         item(key = "mine") {
             SectionHeader(
                 stringResource(R.string.albums_mine),

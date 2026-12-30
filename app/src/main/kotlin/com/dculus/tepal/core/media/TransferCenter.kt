@@ -36,8 +36,8 @@ data class TransferReport(
 /** The app asks this itself, because Android's dialog must never open by surprise. */
 data class FinishQuestion(val count: Int, val cancelled: Boolean)
 
-/** Android requests for the screen to launch. [owner] is set once it did. */
-data class SystemAsk(val requests: List<IntentSender>, val owner: Any? = null)
+/** An Android request for the screen to launch. [owner] is set once it did. */
+data class SystemAsk(val request: IntentSender, val owner: Any? = null)
 
 data class TransferState(
     val question: FinishQuestion? = null,
@@ -54,12 +54,11 @@ data class TransferState(
 @Singleton
 class TransferCenter(
     private val changes: MediaChanges,
-    private val repository: MediaRepository,
     private val scope: CoroutineScope,
 ) {
     @Inject
-    constructor(changes: MediaChanges, repository: MediaRepository) :
-        this(changes, repository, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+    constructor(changes: MediaChanges) :
+        this(changes, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
 
     private val _state = MutableStateFlow(TransferState())
     val state: StateFlow<TransferState> = _state.asStateFlow()
@@ -71,6 +70,7 @@ class TransferCenter(
     private val waitingMoves = ArrayDeque<TransferResult>()
     private var move: TransferResult? = null
     private var kept: Map<Uri, FailureReason> = emptyMap()
+    private var left = 0
 
     /** Non-null while the open [SystemAsk] is about favourites of this report. */
     private var favouritesOf: Long? = null
@@ -132,83 +132,61 @@ class TransferCenter(
         finishMove(binned = 0)
     }
 
-    private fun prepare() {
+    /**
+     * Asks Android for the next originals, or ends the move when there are none. [before] is how many were left the last
+     * time: when an answer changed nothing, asking again would never end.
+     */
+    private fun prepare(before: Int = Int.MAX_VALUE) {
         val current = move ?: return
         scope.launch {
-            val answer = attempt { changes.originalsToBinRequests(current.id) }
+            val answer = attempt { changes.originalsToBinRequest(current.id) }
             if (answer == null) {
                 kept = current.originalsToBin.associateWith { FailureReason.NotVerified }
                 finishMove(binned = 0)
                 return@launch
             }
             kept = answer.kept
+            left = answer.left
+            val ask = answer.request?.takeIf { answer.left < before }?.let(::SystemAsk)
             when {
-                answer.requests.isNotEmpty() && favouritesOf == null ->
-                    _state.update { it.copy(ask = SystemAsk(answer.requests)) }
-                answer.requests.isNotEmpty() -> {
-                    // A favourites request is open. Launch this one after it.
-                    delayedAsk = SystemAsk(answer.requests)
-                }
-                // Nothing to ask: only claim a move for originals that really are gone.
-                else -> finishMove(binned = gone(current.originalsToBin - answer.kept.keys))
+                ask == null -> finishMove(answer.binned)
+                // A favourites request is open. Launch this one after it.
+                favouritesOf != null -> delayedAsk = ask
+                else -> _state.update { it.copy(ask = ask) }
             }
         }
     }
 
-    private fun gone(uris: List<Uri>): Int {
-        val library = repository.library.value as? MediaState.Ready ?: return 0
-        val present = library.items.mapTo(HashSet()) { it.uri }
-        return uris.count { it !in present }
-    }
-
-    /** The screen is about to launch the open requests. */
+    /** The screen is about to launch the open request. */
     fun launched(owner: Any) {
         _state.update { state -> state.copy(ask = state.ask?.copy(owner = owner)) }
     }
 
-    fun answered(approvedRequests: Int, refused: Boolean) {
-        val ask = _state.value.ask ?: return
+    fun answered(agreed: Boolean) {
+        if (_state.value.ask == null) return
         _state.update { it.copy(ask = null) }
-        if (favouritesOf != null) {
-            favouritesDone()
-            return
+        when {
+            favouritesOf != null -> favouritesDone()
+            agreed -> prepare(before = left)
+            else -> stopAsking()
         }
-        val current = move ?: return
-        val verified = current.originalsToBin.size - kept.size
-        val all = !refused && approvedRequests >= ask.requests.size
-        finishMove(binned = if (all) verified else minOf(approvedRequests * REQUEST_LIMIT, verified))
     }
 
-    /**
-     * The screen that launched the requests is gone, and with it the answer. Android has made whatever change the
-     * person allowed, so ask MediaStore what is left to do.
-     */
+    /** The screen that launched the request is gone, and with it the answer. Ask nothing more. */
     fun answerLost(owner: Any) {
         val ask = _state.value.ask ?: return
         if (ask.owner == null || ask.owner == owner) return
         _state.update { it.copy(ask = null) }
-        if (favouritesOf != null) {
-            favouritesDone()
-            return
-        }
+        if (favouritesOf != null) favouritesDone() else stopAsking()
+    }
+
+    /** Android has made whatever changes the person allowed, so MediaStore tells how the move ended. */
+    private fun stopAsking() {
         val current = move ?: return
         scope.launch {
-            val left = attempt { changes.originalsToBinRequests(current.id) }
-            val verified = current.originalsToBin.size - kept.size
-            val binned = when {
-                left == null -> 0
-                else -> {
-                    kept = kept + left.kept
-                    val stillToBin = left.requests.size
-                    val done = if (stillToBin == 0) {
-                        current.originalsToBin.size - kept.size
-                    } else {
-                        ((ask.requests.size - stillToBin) * REQUEST_LIMIT).coerceAtLeast(0)
-                    }
-                    minOf(done, verified)
-                }
-            }
-            finishMove(binned.coerceAtLeast(0))
+            val answer = attempt { changes.originalsToBinRequest(current.id) }
+            if (answer != null) kept = answer.kept
+            finishMove(answer?.binned ?: 0)
         }
     }
 
@@ -216,11 +194,10 @@ class TransferCenter(
         val current = move ?: return
         scope.launch {
             attempt { changes.onOriginalsHandled(current.id, binned > 0) }
-            val verified = current.originalsToBin.size - kept.size
             report(
                 current,
                 done = binned,
-                keptBoth = (verified - binned).coerceAtLeast(0),
+                keptBoth = (current.originalsToBin.size - kept.size - binned).coerceAtLeast(0),
                 stayed = kept.values.groupingBy { it }.eachCount(),
             )
             move = null
@@ -257,20 +234,22 @@ class TransferCenter(
         if (_state.value.ask != null || favouritesOf != null) return
         favouritesOf = key
         scope.launch {
-            val requests = attempt { changes.favouriteRequests(report.favouritesNotKept, true) }.orEmpty()
-            if (requests.isEmpty()) {
+            // As many as Android takes at once; the report goes on offering the rest.
+            val items = report.favouritesNotKept.take(REQUEST_LIMIT)
+            val request = attempt { changes.favouriteRequests(items, true) }?.firstOrNull()
+            if (request == null) {
                 change(key) { it.copy(favouritesNotKept = emptyList(), favouritesUnchanged = true) }
                 favouritesOf = null
                 showDelayed()
             } else {
-                _state.update { it.copy(ask = SystemAsk(requests)) }
+                _state.update { it.copy(ask = SystemAsk(request)) }
             }
         }
     }
 
     private fun favouritesDone() {
         // Whether they were marked shows in the library; the report only stops offering.
-        favouritesOf?.let { key -> change(key) { it.copy(favouritesNotKept = emptyList()) } }
+        favouritesOf?.let { key -> change(key) { it.copy(favouritesNotKept = it.favouritesNotKept.drop(REQUEST_LIMIT)) } }
         favouritesOf = null
         showDelayed()
     }

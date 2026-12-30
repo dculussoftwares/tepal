@@ -62,7 +62,7 @@ interface MediaChanges {
 
     /**
      * Copies and verifies. The originals are untouched when this finishes: launch
-     * [originalsToBinRequests] to complete the move. Never pass [TransferResult.originalsToBin] to [binRequests],
+     * [originalsToBinRequest] to complete the move. Never pass [TransferResult.originalsToBin] to [binRequests],
      * which checks nothing about the copies.
      */
     fun move(items: List<MediaItem>, to: AlbumKey): Boolean
@@ -71,9 +71,10 @@ interface MediaChanges {
 
     /**
      * The last step of a move. Checks again, right now, that every verified copy still exists and that every original
-     * is unchanged since it was copied. Only originals that pass are in the requests.
+     * is unchanged since it was copied. Only originals that pass are asked for, as many as Android takes at once: call this
+     * again after each answer, until there is no request.
      */
-    suspend fun originalsToBinRequests(transferId: Long): BinOriginals
+    suspend fun originalsToBinRequest(transferId: Long): BinOriginals
 
     /** Tell the journal how the last step of a move ended, once the person answered Android's request. */
     suspend fun onOriginalsHandled(transferId: Long, binned: Boolean)
@@ -122,8 +123,21 @@ data class TransferResult(
     val favouritesNotKept: List<Uri> = emptyList(),
 )
 
-/** [kept] lists originals that must stay where they are, and why. */
-data class BinOriginals(val requests: List<IntentSender>, val kept: Map<Uri, FailureReason>)
+/**
+ * Where the last step of a move stands, as MediaStore tells it.
+ *
+ * There is only ever one [request], because making a second one cancels the first.
+ */
+data class BinOriginals(
+    /** Null when there is nothing left to ask. */
+    val request: IntentSender?,
+    /** Originals already in the bin. */
+    val binned: Int,
+    /** Originals that may go to the bin and are not there yet, including the ones in [request]. */
+    val left: Int,
+    /** Originals that must stay where they are, and why. */
+    val kept: Map<Uri, FailureReason>,
+)
 
 enum class FailureReason {
     NoSpace,

@@ -205,10 +205,11 @@ class MediaStoreChangesTest {
         val source = create("move.jpg", jpeg(null))
 
         val result = transfer(listOf(source), move = true)
-        val completion = runBlocking { changes.originalsToBinRequests(result.id) }
+        val completion = runBlocking { changes.originalsToBinRequest(result.id) }
 
         assertEquals(listOf(source.uri), result.originalsToBin)
-        assertEquals(1, completion.requests.size)
+        assertNotNull(completion.request)
+        assertEquals(1, completion.left)
         assertFalse(gateway.find(source.uri)!!.isTrashed)
         assertArrayEquals(bytes(source.uri), bytes(result.copied.single()))
         runBlocking {
@@ -223,10 +224,10 @@ class MediaStoreChangesTest {
         val result = transfer(listOf(source), move = true)
         resolver.delete(result.copied.single(), null, null)
 
-        val completion = runBlocking { changes.originalsToBinRequests(result.id) }
+        val completion = runBlocking { changes.originalsToBinRequest(result.id) }
 
         assertEquals(mapOf(source.uri to FailureReason.NotVerified), completion.kept)
-        assertTrue(completion.requests.isEmpty())
+        assertNull(completion.request)
     }
 
     @Test

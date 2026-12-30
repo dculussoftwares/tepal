@@ -56,6 +56,7 @@ class DefaultMediaChanges internal constructor(
     private val scope: CoroutineScope,
     private val io: CoroutineDispatcher,
     private val clock: () -> Long,
+    private val requestLimit: Int = REQUEST_LIMIT,
 ) : MediaChanges {
     private val safeWrite = SafeWrite(gateway, journal)
     private val resultChannel = Channel<TransferResult>(Channel.UNLIMITED)
@@ -140,7 +141,7 @@ class DefaultMediaChanges internal constructor(
         // If the current state cannot be read, ask for nothing.
         val found = if (uris.isEmpty()) emptyMap() else attempt { gateway.findAll(uris) }.orEmpty()
         uris.filter { uri -> found[uri]?.let(include) == true }
-            .chunked(REQUEST_LIMIT)
+            .chunked(requestLimit)
             .mapNotNull { attempt { build(it) } }
     }
 
@@ -337,10 +338,11 @@ class DefaultMediaChanges internal constructor(
         if (free < bytes + FREE_SPACE_MARGIN) throw TransferException(FailureReason.NoSpace)
     }
 
-    override suspend fun originalsToBinRequests(transferId: Long): BinOriginals = withContext(io) {
+    override suspend fun originalsToBinRequest(transferId: Long): BinOriginals = withContext(io) {
         recovered.await()
         val kept = linkedMapOf<Uri, FailureReason>()
         val verified = mutableListOf<Uri>()
+        var binned = 0
         val isMove = journal.transfers().any { it.id == transferId && it.kind == TransferKind.MOVE }
         val entries = if (isMove) journal.entries(transferId) else emptyList()
         for (entry in entries.filter { it.state == EntryState.DONE }) {
@@ -353,19 +355,20 @@ class DefaultMediaChanges internal constructor(
             }
             when {
                 info == null -> kept[uri] = FailureReason.SourceMissing
-                info.isTrashed -> Unit
+                info.isTrashed -> binned++
                 info.sizeBytes != entry.sourceSize || info.modifiedSeconds != entry.sourceModified ->
                     kept[uri] = FailureReason.SourceChanged
                 !copyStillThere(entry) -> kept[uri] = FailureReason.NotVerified
                 else -> verified += uri
             }
         }
-        val requests = verified.chunked(REQUEST_LIMIT).mapNotNull { uris ->
-            attempt { gateway.trashRequest(uris, true) }.also { request ->
-                if (request == null) uris.forEach { kept[it] = FailureReason.CouldNotBin }
-            }
+        var request: IntentSender? = null
+        for (uris in verified.chunked(requestLimit)) {
+            request = attempt { gateway.trashRequest(uris, true) }
+            if (request != null) break
+            uris.forEach { kept[it] = FailureReason.CouldNotBin }
         }
-        BinOriginals(requests, kept)
+        BinOriginals(request, binned, left = verified.count { it !in kept }, kept)
     }
 
     private suspend fun copyStillThere(entry: JournalEntry): Boolean {

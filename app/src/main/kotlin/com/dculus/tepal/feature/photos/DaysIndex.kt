@@ -3,6 +3,8 @@ package com.dculus.tepal.feature.photos
 /** The design shows the large tile on a day with enough left over for full rows under it. */
 private const val MOSAIC_MIN_ITEMS = 7
 
+const val MOSAIC_KEY = "mosaic"
+
 /** How many of a day's items go into the mosaic: one large tile and two beside it. */
 const val MOSAIC_ITEMS = 3
 

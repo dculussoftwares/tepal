@@ -21,6 +21,8 @@ fun ConfirmSheet(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     overMedia: Boolean = false,
+    /** For what can't be undone: the confirming button is red. */
+    destructive: Boolean = false,
 ) {
     TepalSheet(onDismiss, overMedia = overMedia) {
         Text(
@@ -47,7 +49,13 @@ fun ConfirmSheet(
             PillButton(
                 text = confirm,
                 onClick = onConfirm,
-                colors = PillButtonColors.of(MaterialTheme.colorScheme.onPrimary, container = MaterialTheme.colorScheme.primary),
+                colors = with(MaterialTheme.colorScheme) {
+                    if (destructive) {
+                        PillButtonColors.of(onError, container = error)
+                    } else {
+                        PillButtonColors.of(onPrimary, container = primary)
+                    }
+                },
                 modifier = Modifier.weight(1f),
             )
         }

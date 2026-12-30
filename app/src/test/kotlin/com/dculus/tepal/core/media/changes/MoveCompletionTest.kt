@@ -8,6 +8,8 @@ import com.dculus.tepal.core.media.changes.FakeGateway.Companion.PRIMARY
 import com.dculus.tepal.core.media.changes.FakeGateway.Companion.SD
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,12 +28,12 @@ class MoveCompletionTest {
         changes.result()
     }
 
-    private fun kept(result: TransferResult) = runBlocking { changes.originalsToBinRequests(result.id) }
+    private fun kept(result: TransferResult) = runBlocking { changes.originalsToBinRequest(result.id) }
 
     private fun assertKept(result: TransferResult, reason: FailureReason) {
         val completion = kept(result)
         assertEquals(mapOf(item.uri to reason), completion.kept)
-        assertTrue(completion.requests.isEmpty())
+        assertNull(completion.request)
         assertTrue(h.gateway.trashed.isEmpty())
     }
 
@@ -40,7 +42,8 @@ class MoveCompletionTest {
         val result = move()
         val completion = kept(result)
 
-        assertEquals(1, completion.requests.size)
+        assertNotNull(completion.request)
+        assertEquals(1, completion.left)
         assertEquals(listOf(listOf(item.uri)), h.gateway.trashed)
         assertTrue(completion.kept.isEmpty())
     }
@@ -88,12 +91,31 @@ class MoveCompletionTest {
     }
 
     @Test
+    fun aLargeMoveMakesOneRequestAtATime() = runBlocking {
+        val small = h.changes(requestLimit = 2)
+        val items = List(5) { h.gateway.add("$it.jpg") }
+        small.move(items, AlbumKey(PRIMARY, "Pictures/Trip/"))
+        val id = small.result().id
+        val steps = List(4) {
+            h.gateway.trashed.clear()
+            val step = small.originalsToBinRequest(id)
+            // Android cancels an earlier request when another one is made.
+            assertTrue(h.gateway.trashed.size <= 1)
+            h.gateway.trashed.flatten().forEach { uri -> h.gateway.files.getValue(uri).isTrashed = true }
+            step.binned to step.left
+        }
+
+        assertEquals(listOf(0 to 5, 2 to 3, 4 to 1, 5 to 0), steps)
+        assertNull(small.originalsToBinRequest(id).request)
+    }
+
+    @Test
     fun answeringClosesTheJournal() = runBlocking {
         val result = move()
         changes.onOriginalsHandled(result.id, binned = false)
 
         assertTrue(h.entries().isEmpty())
-        assertTrue(changes.originalsToBinRequests(result.id).requests.isEmpty())
+        assertNull(changes.originalsToBinRequest(result.id).request)
     }
 
     @Test

@@ -357,3 +357,38 @@ object TepalAlbumSizes {
     /** A long result stays scrollable rather than covering the screen. */
     val BarMaxHeight = 260.dp
 }
+
+/** Selecting (design 07) and the bin (design 19). */
+object TepalSelectionSizes {
+    val Ring = 3.dp
+    val Check = 26.dp
+    val CheckIcon = 16.dp
+    val CheckInset = 6.dp
+    val HeaderStart = 6.dp
+    val HeaderIcon = 22.dp
+    val TitleText = 20.sp
+    val TitleLineHeight = 25.sp
+
+    val BarMargin = 16.dp
+    val BarBottom = 5.dp
+    val BarPaddingHorizontal = 8.dp
+    val BarPaddingVertical = 4.dp
+    val BarRadius = 33.dp
+    val BarAction = 58.dp
+    val BarIcon = 20.dp
+    val BarText = 13.sp
+    val BarGap = 3.dp
+
+    val AutoScrollEdge = 72.dp
+    /** Per second, with the finger at the edge or beyond it. */
+    val AutoScrollSpeed = 1_200.dp
+
+    val CardPaddingHorizontal = 22.dp
+    val CardPaddingVertical = 12.dp
+    val BigNumberText = 60.sp
+    val BigNumberLineHeight = 62.sp
+    /** The words beside the number go under it when they would get less than this. */
+    val BigNumberWidth = 160.dp
+    val BinBarTop = 14.dp
+    val BinBarBottom = 14.dp
+}

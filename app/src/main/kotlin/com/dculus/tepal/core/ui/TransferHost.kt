@@ -54,14 +54,14 @@ fun TransferRequests(viewModel: TransferViewModel = hiltViewModel()) {
     // A new token after the activity is recreated, so the lost answer is noticed.
     val owner = remember { Any() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(state.ask?.requests, lifecycle) {
+    LaunchedEffect(state.ask?.request, lifecycle) {
         if (state.ask == null) return@LaunchedEffect
         // Android's answer arrives before this screen is in front again.
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             val ask = center.state.value.ask ?: return@repeatOnLifecycle
             if (ask.owner == null) {
                 center.launched(owner)
-                launcher.launch(ask.requests) { center.answered(it.approvedRequests, it.refused) }
+                launcher.launch(listOf(ask.request)) { center.answered(agreed = !it.refused) }
             } else {
                 center.answerLost(owner)
             }

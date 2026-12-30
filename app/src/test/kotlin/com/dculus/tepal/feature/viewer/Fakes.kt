@@ -118,7 +118,7 @@ class FakeChanges(var skipsConfirmation: Boolean = false) : MediaChanges {
 
     override fun cancelTransfer() = Unit
 
-    override suspend fun originalsToBinRequests(transferId: Long): BinOriginals = error("The viewer never moves files")
+    override suspend fun originalsToBinRequest(transferId: Long): BinOriginals = error("The viewer never moves files")
 
     override suspend fun onOriginalsHandled(transferId: Long, binned: Boolean) = Unit
 

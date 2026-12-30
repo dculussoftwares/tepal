@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bin_title">Bin</string>
+    <string name="bin_subtitle">Kept for 30 days, then deleted</string>
+    <string name="bin_back">Back</string>
+    <plurals name="bin_card_items">
+        <item quantity="one">item, still using %1$s</item>
+        <item quantity="other">items, still using %1$s</item>
+    </plurals>
+    <string name="bin_card_hint">Tap to choose what to restore.</string>
+    <plurals name="bin_selected">
+        <item quantity="one">%,d selected</item>
+        <item quantity="other">%,d selected</item>
+    </plurals>
+    <string name="bin_count" translatable="false">%,d</string>
+    <string name="bin_partial">Only items you shared with Tepal are shown here.</string>
+
+    <string name="bin_restore_all">Restore all</string>
+    <string name="bin_empty">Empty bin</string>
+    <string name="bin_restore_some">Restore %,d</string>
+    <string name="bin_delete_some">Delete %,d</string>
+
+    <string name="bin_today">Today</string>
+    <plurals name="bin_days">
+        <item quantity="one">%,d day</item>
+        <item quantity="other">%,d days</item>
+    </plurals>
+    <plurals name="bin_days_left">
+        <item quantity="one">%,d day left</item>
+        <item quantity="other">%,d days left</item>
+    </plurals>
+    <string name="bin_last_day">last day</string>
+    <string name="bin_photo">Photo, %1$s</string>
+    <string name="bin_video">Video, %1$s</string>
+
+    <string name="bin_nothing_title">The bin is empty</string>
+    <string name="bin_nothing_body">Things you delete wait here for 30 days, in case you change your mind.</string>
+    <string name="bin_back_to_albums">Back to albums</string>
+    <string name="bin_failed_title">Couldn’t read the bin</string>
+    <string name="bin_failed_body">Your files are safe. Try again in a moment.</string>
+    <string name="bin_try_again">Try again</string>
+
+    <string name="bin_ask_empty">Empty the bin?</string>
+    <plurals name="bin_ask_some">
+        <item quantity="one">Delete %,d item for good?</item>
+        <item quantity="other">Delete %,d items for good?</item>
+    </plurals>
+    <plurals name="bin_ask_body">
+        <item quantity="one">It can’t be restored after this. The space is freed straight away.</item>
+        <item quantity="other">They can’t be restored after this. The space is freed straight away.</item>
+    </plurals>
+    <string name="bin_delete_forever">Delete for good</string>
+    <string name="bin_cancel">Cancel</string>
+
+    <plurals name="bin_restored">
+        <item quantity="one">%,d item restored</item>
+        <item quantity="other">%,d items restored</item>
+    </plurals>
+    <plurals name="bin_deleted">
+        <item quantity="one">%,d item deleted for good</item>
+        <item quantity="other">%,d items deleted for good</item>
+    </plurals>
+    <string name="bin_nothing_changed">Nothing was changed.</string>
+    <string name="bin_failed">That didn’t work. Please try again.</string>
+</resources>

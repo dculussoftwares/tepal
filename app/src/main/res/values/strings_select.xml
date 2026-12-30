@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="select_photos">Select photos</string>
+    <plurals name="select_count">
+        <item quantity="one">%,d selected</item>
+        <item quantity="other">%,d selected</item>
+    </plurals>
+    <string name="select_nothing">Nothing selected yet</string>
+    <string name="select_stop">Stop selecting</string>
+    <string name="select_all">Select all</string>
+    <string name="select_clear">Clear</string>
+    <string name="select_hint">Tap or drag to select</string>
+    <string name="select_day">Select day</string>
+    <string name="select_day_clear">Clear day</string>
+    <string name="select_all_of_day">Select all of %1$s</string>
+    <string name="select_clear_day">Clear %1$s</string>
+    <string name="select_action">Select</string>
+    <string name="select_remove">Remove from selection</string>
+
+    <string name="select_share">Share</string>
+    <string name="select_favourite">Favourite</string>
+    <string name="select_unfavourite">Unfavourite</string>
+    <string name="select_album">Album</string>
+    <string name="select_delete">Delete</string>
+
+    <plurals name="select_bin_title">
+        <item quantity="one">Move %,d item to the bin?</item>
+        <item quantity="other">Move %,d items to the bin?</item>
+    </plurals>
+    <plurals name="select_bin_message">
+        <item quantity="one">You can restore it for 30 days. It still uses %1$s until the bin is emptied.</item>
+        <item quantity="other">You can restore them for 30 days. They still use %1$s until the bin is emptied.</item>
+    </plurals>
+    <string name="select_bin_confirm">Move to bin</string>
+    <string name="select_cancel">Cancel</string>
+    <plurals name="select_binned">
+        <item quantity="one">%,d item in the bin for 30 days</item>
+        <item quantity="other">%,d items in the bin for 30 days</item>
+    </plurals>
+    <string name="select_undo">Undo</string>
+
+    <string name="select_nothing_changed">Nothing was changed.</string>
+    <string name="select_failed">That didn’t work. Please try again.</string>
+    <plurals name="select_share_limit">
+        <item quantity="one">You can share %,d item at a time. Select fewer and try again.</item>
+        <item quantity="other">You can share up to %,d items at a time. Select fewer and try again.</item>
+    </plurals>
+    <string name="select_no_app">No app on this phone can do that.</string>
+    <plurals name="select_favourited">
+        <item quantity="one">Added %,d item to favourites</item>
+        <item quantity="other">Added %,d items to favourites</item>
+    </plurals>
+    <plurals name="select_unfavourited">
+        <item quantity="one">Removed %,d item from favourites</item>
+        <item quantity="other">Removed %,d items from favourites</item>
+    </plurals>
+</resources>

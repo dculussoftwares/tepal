@@ -13,26 +13,39 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.ui.selection.SelectedCheck
+import com.dculus.tepal.core.ui.selection.SelectionState
+import com.dculus.tepal.core.ui.selection.selectionRing
 
 @Composable
 fun PhotoTile(
     item: MediaItem,
     date: String,
     length: String,
+    selection: SelectionState,
     onOpen: (MediaItem) -> Unit,
     modifier: Modifier = Modifier,
     radius: Dp = TepalRadii.PhotoTile,
@@ -43,15 +56,44 @@ fun PhotoTile(
         stringResource(R.string.photos_photo_description, date)
     }
     val open = stringResource(R.string.photos_open)
+    val select = stringResource(R.string.select_action)
+    val remove = stringResource(R.string.select_remove)
+    val selecting = selection.active
+    // Derived, so a change to the selection redraws only the tiles it is about.
+    val selected by remember(item.id, selection) { derivedStateOf { item.id in selection.ids } }
+    val press = { if (selecting) selection.toggle(item.id) else onOpen(item) }
+    val pressLabel = when {
+        !selecting -> open
+        selected -> remove
+        else -> select
+    }
     Box(
         modifier
+            .selectionRing(selected, radius)
             .clip(RoundedCornerShape(radius))
-            .clickable(onClickLabel = open) { onOpen(item) }
+            .clickable(onClickLabel = pressLabel) { press() }
             .clearAndSetSemantics {
                 contentDescription = description
-                role = Role.Button
-                onClick(open) {
-                    onOpen(item)
+                if (selecting) {
+                    role = Role.Checkbox
+                    this.selected = selected
+                    toggleableState = ToggleableState(selected)
+                } else {
+                    role = Role.Button
+                    // For screen readers, which can't long press and drag.
+                    customActions = listOf(
+                        CustomAccessibilityAction(select) {
+                            selection.toggle(item.id)
+                            true
+                        },
+                    )
+                    onLongClick(select) {
+                        selection.toggle(item.id)
+                        true
+                    }
+                }
+                onClick(pressLabel) {
+                    press()
                     true
                 }
             },
@@ -76,5 +118,6 @@ fun PhotoTile(
                 Text(length, style = MaterialTheme.typography.labelMedium, color = TepalColors.OnDark)
             }
         }
+        if (selected) SelectedCheck(Modifier.align(Alignment.TopEnd))
     }
 }

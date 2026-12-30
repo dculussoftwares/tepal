@@ -54,7 +54,7 @@ class AlbumViewModelsTest {
         override fun refresh() = Unit
     }
     private val changes by lazy { harness.changes() }
-    private val center by lazy { TransferCenter(changes, repository, CoroutineScope(SupervisorJob() + thread)) }
+    private val center by lazy { TransferCenter(changes, CoroutineScope(SupervisorJob() + thread)) }
     private val handoff = CopyMoveHandoff()
 
     @Before
