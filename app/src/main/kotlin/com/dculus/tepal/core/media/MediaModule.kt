@@ -10,6 +10,7 @@ import android.os.SystemClock
 import android.provider.MediaStore
 import com.dculus.tepal.core.data.EmptyAlbumDao
 import com.dculus.tepal.core.data.PhotoDateDao
+import com.dculus.tepal.core.data.PhotoSpotDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,6 +33,8 @@ internal object MediaModule {
         emptyAlbums: EmptyAlbumDao,
         photoDates: PhotoDateDao,
         visibility: AppVisibility,
+        photoSpots: PhotoSpotDao,
+        location: LocationPermission,
     ): MediaRepository {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val reader = MediaStoreReader(context.contentResolver)
@@ -58,6 +61,17 @@ internal object MediaModule {
             now = SystemClock::elapsedRealtime,
         )
         scope.launch { dates.run() }
+        val spots = SpotFiller(
+            library = repository.library,
+            visible = visibility.visible,
+            allowed = location.granted,
+            known = photoSpots::all,
+            save = photoSpots::save,
+            read = { readSpot(context, it) },
+            io = Dispatchers.IO,
+            now = SystemClock::elapsedRealtime,
+        )
+        scope.launch { spots.run() }
         // Lives as long as the process, like the repository, so it is never unregistered.
         context.contentResolver.registerContentObserver(
             MediaStore.AUTHORITY_URI,

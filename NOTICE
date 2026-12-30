@@ -14,3 +14,9 @@ See docs/licenses/PlusJakartaSans-OFL.txt.
 Pull request check workflow, adapted from dculussoftwares/lumen
 Copyright (c) 2026 Dculus Softwares
 Licensed under the MIT License.
+
+Place names (app/src/main/assets/places.bin)
+From the GeoNames geographical database (https://www.geonames.org),
+licensed under Creative Commons Attribution 4.0
+(https://creativecommons.org/licenses/by/4.0/). Downloaded 2026-12-30 and cut
+down to town names, states, countries and positions; see docs/REUSE.md.

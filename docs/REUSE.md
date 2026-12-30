@@ -33,6 +33,7 @@ In use:
 | Plus Jakarta Sans | Font project | OFL 1.1 | `app/src/main/res/font` | Licence in `docs/licenses/` |
 | Pull request checks | `dculussoftwares/lumen` | MIT | `.github/workflows/ci.yml` | Our own project |
 | Release workflow | `dculussoftwares/lumen` | MIT | `.github/workflows/release.yml` | Our own project |
+| Place names (data) | [GeoNames](https://download.geonames.org/export/dump/), downloaded 2026-12-30: `cities5000`, `cities1000`, `admin1CodesASCII`, `countryInfo` | CC BY 4.0 | `app/src/main/assets/places.bin` | Changed by `tools/places/generate.py`: towns of 5,000 people (1,000 in India), no city districts or vanished places; only name, state, country, position and rough size; Indian names without accent marks. Credit shown on the Places page and the licences screen |
 
 Looked at and not used:
 

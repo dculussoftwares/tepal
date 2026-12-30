@@ -49,5 +49,7 @@
     <string name="licences_font_note" translatable="false">SIL Open Font License 1.1</string>
     <string name="licences_workflows" translatable="false">dculussoftwares/lumen</string>
     <string name="licences_workflows_note" translatable="false">MIT License</string>
+    <string name="licences_geonames" translatable="false">GeoNames (place names)</string>
+    <string name="licences_geonames_note" translatable="false">Data from geonames.org, CC BY 4.0, cut down to towns</string>
     <string name="settings_sent">What Tepal may send</string>
 </resources>
