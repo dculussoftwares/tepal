@@ -21,14 +21,14 @@ export function playLink(position: string): string {
   return `${PLAY}&referrer=${encodeURIComponent(referrer)}`;
 }
 
-/**
- * Website statistics: our own OpenPanel, without cookies, served first-party from tepal.dculus.com/_e by a Worker in
- * dculus-infra. Paste the client id of the OpenPanel project `tepal` here (public: it can only send events). While it is
- * empty nothing is counted, and the privacy policy says so.
- */
-export const OPENPANEL_CLIENT_ID: string = "";
-export const OPENPANEL_API_URL = "/_e";
+// Website statistics (components/Analytics.astro). Both ids are public: they ship to every browser and can only send
+// events. Both run on ANALYTICS_HOST only, so local builds are not counted.
 export const ANALYTICS_HOST = "tepal.dculus.com";
+/** Self-hosted OpenPanel, project `tepal`. Served first-party from tepal.dculus.com/_e by a Worker in dculus-infra. */
+export const OPENPANEL_CLIENT_ID = "40210523-757d-49f1-9906-7d3c13b0e0ad";
+export const OPENPANEL_API_URL = "/_e";
+/** Google Analytics 4: web stream "Tepal website" in the property tepal-gallery-e42e, which the app reports to too. */
+export const GA_MEASUREMENT_ID = "G-W7DY16SY87";
 
 export interface Faq {
   q: string;

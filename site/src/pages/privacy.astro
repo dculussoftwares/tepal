@@ -1,8 +1,8 @@
 ---
 // The privacy policy. The Play listing and the app link here: keep the address, and update the date when the text
-// changes. The part about this website follows the switches in lib/site.ts.
+// changes. The part about this website follows ON_PLAY in lib/site.ts.
 import Base from "../layouts/Base.astro";
-import { ON_PLAY, OPENPANEL_CLIENT_ID } from "../lib/site";
+import { ON_PLAY } from "../lib/site";
 ---
 
 <Base
@@ -73,13 +73,12 @@ import { ON_PLAY, OPENPANEL_CLIENT_ID } from "../lib/site";
 </ul>
 
 <h2 id="this-website">This website</h2>
-{
-  OPENPANEL_CLIENT_ID ? (
-    <p>tepal.dculus.com counts page views, clicks on the Google Play buttons and outgoing links, the site you came from, your device and browser type, and your approximate location, estimated from your IP address. It uses <strong>OpenPanel</strong>, open-source software on our own server, and <strong>Cloudflare Web Analytics</strong>, from the company that hosts this site, which also measures loading speed. Neither sets cookies.</p>
-  ) : (
-    <p>tepal.dculus.com is hosted by Cloudflare, which sees the IP address of visitors. <strong>Cloudflare Web Analytics</strong> counts page views, the site you came from, your device and browser type and your country, and measures loading speed. It sets no cookies.</p>
-  )
-}
+<p>tepal.dculus.com counts page views, clicks on the Google Play buttons and outgoing links, the site you came from, your device and browser type, and your approximate location, estimated from your IP address. It uses three services:</p>
+<ul>
+<li><strong>OpenPanel</strong>, open-source software on our own server. It sets no cookies.</li>
+<li><strong>Google Analytics</strong>, which sets cookies to tell visits apart. In the European Economic Area, the United Kingdom and Switzerland those cookies are off, and Google receives only cookieless signals. Advertising features are off everywhere. You can block Google Analytics with <a href="https://tools.google.com/dlpage/gaoptout">Google's opt-out add-on</a> or by blocking cookies in your browser.</li>
+<li><strong>Cloudflare Web Analytics</strong>, from the company that hosts this site. It measures page views and loading speed, and sets no cookies.</li>
+</ul>
 <p>There is no advertising on this website, and we do not try to identify you.{ON_PLAY && " The Google Play buttons tell Google Play which button you used, so we can see which pages lead to installs."}</p>
 
 <h2 id="children">Children</h2>
