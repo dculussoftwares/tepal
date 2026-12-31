@@ -62,6 +62,7 @@ internal fun DaysGrid(
     modifier: Modifier = Modifier,
     gridModifier: Modifier = Modifier,
     placeNames: () -> Map<Long, PlaceName> = { emptyMap() },
+    offer: (@Composable () -> Unit)? = null,
 ) {
     val noDate = stringResource(R.string.photos_no_date)
     val days = timeline.days
@@ -94,6 +95,13 @@ internal fun DaysGrid(
                 item(key = "banner", span = { GridItemSpan(maxLineSpan) }, contentType = "banner") {
                     Box(Modifier.padding(horizontal = TepalSizes.PhotoGridHeaderInset, vertical = TepalSizes.Space4)) {
                         banner()
+                    }
+                }
+            }
+            if (offer != null) {
+                item(key = "offer", span = { GridItemSpan(maxLineSpan) }, contentType = "offer") {
+                    Box(Modifier.padding(horizontal = TepalSizes.PhotoGridHeaderInset, vertical = TepalSizes.Space4)) {
+                        offer()
                     }
                 }
             }

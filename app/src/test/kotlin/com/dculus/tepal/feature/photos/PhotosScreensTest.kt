@@ -307,4 +307,23 @@ class PhotosScreensTest {
 
         loadingText.assertDoesNotExist()
     }
+
+    @Test
+    fun `the card about people offers to see how, or to close it`() {
+        var seen = 0
+        var closed = 0
+        show {
+            PhotosContent(
+                PhotosUiState.Content(library, partial = false),
+                false,
+                true,
+                actions().copy(onSeePeople = { seen++ }, onClosePeopleCard = { closed++ }),
+                peopleCard = true,
+            )
+        }
+        tap(R.string.photos_people_see)
+        tap(R.string.people_not_now)
+        assertEquals(1, seen)
+        assertEquals(1, closed)
+    }
 }

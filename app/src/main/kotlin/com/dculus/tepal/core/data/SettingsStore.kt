@@ -52,6 +52,12 @@ data class Settings(
     val facesToClear: Boolean = false,
     /** The person closed the card about face groups on the Search page. */
     val facesCardClosed: Boolean = false,
+    /** Photos has been shown before, so the person is no longer new to it. */
+    val photosSeen: Boolean = false,
+    /** The person opened face groups from the card on Photos. */
+    val peopleCardOpened: Boolean = false,
+    /** Face groups have been turned on at some time, even if off again now. */
+    val faceGroupsChosen: Boolean = false,
 )
 
 /**
@@ -98,7 +104,9 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
     fun setGridColumns(columns: Int) =
         change({ it.copy(gridColumns = columns) }) { this[GRID_COLUMNS] = columns }
 
-    fun setFaceGroups(on: Boolean) = change({ it.copy(faceGroups = on, facesToClear = on || it.facesToClear) }) {
+    fun setFaceGroups(on: Boolean) = change({
+        it.copy(faceGroups = on, faceGroupsChosen = true, facesToClear = on || it.facesToClear)
+    }) {
         this[FACE_GROUPS] = on
         if (on) this[FACES_TO_CLEAR] = true
     }
@@ -111,6 +119,10 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
     fun setFacesPaused(paused: Boolean) = change({ it.copy(facesPaused = paused) }) { this[FACES_PAUSED] = paused }
 
     fun closeFacesCard() = change({ it.copy(facesCardClosed = true) }) { this[FACES_CARD_CLOSED] = true }
+
+    fun setPhotosSeen() = change({ it.copy(photosSeen = true) }) { this[PHOTOS_SEEN] = true }
+
+    fun setPeopleCardOpened() = change({ it.copy(peopleCardOpened = true) }) { this[PEOPLE_CARD_OPENED] = true }
 
     private fun change(
         next: (Settings) -> Settings,
@@ -142,6 +154,9 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
             facesPaused = values[FACES_PAUSED.name] as? Boolean ?: false,
             facesToClear = values[FACES_TO_CLEAR.name] as? Boolean ?: false,
             facesCardClosed = values[FACES_CARD_CLOSED.name] as? Boolean ?: false,
+            photosSeen = values[PHOTOS_SEEN.name] as? Boolean ?: false,
+            peopleCardOpened = values[PEOPLE_CARD_OPENED.name] as? Boolean ?: false,
+            faceGroupsChosen = values[FACE_GROUPS.name] != null,
         )
     }
 
@@ -154,5 +169,7 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
         val FACES_PAUSED = booleanPreferencesKey("faces_paused")
         val FACES_TO_CLEAR = booleanPreferencesKey("faces_to_clear")
         val FACES_CARD_CLOSED = booleanPreferencesKey("faces_card_closed")
+        val PHOTOS_SEEN = booleanPreferencesKey("photos_seen")
+        val PEOPLE_CARD_OPENED = booleanPreferencesKey("people_card_opened")
     }
 }

@@ -48,4 +48,6 @@
     <string name="photos_failed_body">Your files are safe. Try again in a moment.</string>
     <string name="photos_try_again">Try again</string>
     <string name="photos_empty_hidden">WhatsApp photos are in Albums. Settings can show them here too.</string>
+    <string name="photos_people_stays">Faces stay on this phone</string>
+    <string name="photos_people_see">See how</string>
 </resources>

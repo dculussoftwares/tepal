@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dculus.tepal.core.data.SettingsStore
 import com.dculus.tepal.core.data.ThemeChoice
+import com.dculus.tepal.core.faces.FaceRepository
+import com.dculus.tepal.core.faces.FacesState
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.PhotoAccess
@@ -14,6 +16,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +25,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -41,6 +48,17 @@ sealed interface PhotosUiState {
     data class Content(val timeline: Timeline, val partial: Boolean, val shared: Int = timeline.count) : PhotosUiState
 }
 
+/** What the card about face groups needs to know from outside Photos. */
+class PeopleOffer(
+    /** Whether Photos had been shown before this time. */
+    val seenBefore: suspend () -> Boolean,
+    val markSeen: () -> Unit,
+    /** False once the person has answered the card or tried face groups, and while they are on. */
+    val open: Flow<Boolean>,
+    val onOpened: () -> Unit,
+    val onClosed: () -> Unit,
+)
+
 @HiltViewModel
 class PhotosViewModel(
     private val repository: MediaRepository,
@@ -49,14 +67,30 @@ class PhotosViewModel(
     places: PlaceRepository? = null,
     theme: Flow<ThemeChoice> = flowOf(ThemeChoice.System),
     private val saveTheme: (ThemeChoice) -> Unit = {},
+    private val offer: PeopleOffer? = null,
 ) : ViewModel() {
-    @Inject constructor(repository: MediaRepository, settings: SettingsStore, places: PlaceRepository) : this(
+    @Inject constructor(
+        repository: MediaRepository,
+        settings: SettingsStore,
+        places: PlaceRepository,
+        faces: FaceRepository,
+    ) : this(
         repository,
         Dispatchers.Default,
         settings.settings.filterNotNull().map { it.whatsAppInPhotos }.distinctUntilChanged(),
         places,
         settings.settings.filterNotNull().map { it.theme }.distinctUntilChanged(),
         settings::setTheme,
+        PeopleOffer(
+            seenBefore = { settings.settings.filterNotNull().first().photosSeen },
+            markSeen = settings::setPhotosSeen,
+            open = combine(faces.state, settings.settings.filterNotNull()) { state, chosen ->
+                state == FacesState.Off &&
+                    !chosen.facesCardClosed && !chosen.peopleCardOpened && !chosen.faceGroupsChosen
+            }.distinctUntilChanged(),
+            onOpened = settings::setPeopleCardOpened,
+            onClosed = settings::closeFacesCard,
+        ),
     )
 
     /** For the theme button and its list. */
@@ -101,6 +135,44 @@ class PhotosViewModel(
             .flowOn(dispatcher)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), PhotosUiState.Loading)
 
+    /** Read once, so that leaving the tab and coming back does not count as another visit. */
+    private val seenBefore = viewModelScope.async(start = CoroutineStart.LAZY) { offer?.seenBefore?.invoke() == true }
+
+    /** The card about face groups: from the second visit, with enough photos to group, until it is answered. */
+    val peopleCard: StateFlow<Boolean> =
+        if (offer == null) {
+            MutableStateFlow(false)
+        } else {
+            flow {
+                val returning = seenBefore.await()
+                var marked = false
+                emitAll(
+                    combine(state, offer.open) { shown, open ->
+                        if (shown !is PhotosUiState.Content) return@combine false
+                        if (!marked) {
+                            marked = true
+                            offer.markSeen()
+                        }
+                        // With only some photos shared, the banner about that already asks for attention.
+                        returning && open && !shown.partial && shown.timeline.hasPhotos(PHOTOS_TO_OFFER)
+                    },
+                )
+            }
+                .distinctUntilChanged()
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_MILLIS), false)
+        }
+
+    fun onPeopleCardOpened() {
+        offer?.onOpened?.invoke()
+    }
+
+    fun closePeopleCard() {
+        offer?.onClosed?.invoke()
+    }
+
+    private fun Timeline.hasPhotos(count: Int) =
+        items.asSequence().filterNot { it.isVideo }.take(count).count() == count
+
     /** The person may have flown somewhere while the app was away. */
     fun onReturn() {
         zone.value = ZoneId.systemDefault()
@@ -116,7 +188,10 @@ class PhotosViewModel(
         data class Not(val state: PhotosUiState) : Loaded
     }
 
-    private companion object {
+    internal companion object {
+        /** Fewer than this make no groups worth showing. */
+        const val PHOTOS_TO_OFFER = 50
+
         /** Long enough to survive a rotation or a quick look at another tab. */
         const val KEEP_MILLIS = 5_000L
     }

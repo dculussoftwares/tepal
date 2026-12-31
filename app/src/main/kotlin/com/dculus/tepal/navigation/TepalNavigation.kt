@@ -279,7 +279,7 @@ private fun Tabs(
             exitTransition = { ExitTransition.None },
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
-            photosDestination(selecting.selection, onOpen, onSettings)
+            photosDestination(selecting.selection, onOpen, onSettings, onOpenPeople)
             albumsTab(
                 onOpenAlbum,
                 onSeeAll,

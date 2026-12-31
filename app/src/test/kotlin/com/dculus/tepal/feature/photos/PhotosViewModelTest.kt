@@ -92,4 +92,49 @@ class PhotosViewModelTest {
         }
     }
 
+
+    private val open = MutableStateFlow(true)
+    private var marked = 0
+
+    private fun offering(seenBefore: Boolean) = PhotosViewModel(
+        repository,
+        dispatcher,
+        offer = PeopleOffer({ seenBefore }, { marked++ }, open, {}, {}),
+    )
+
+    private val enough = List(PhotosViewModel.PHOTOS_TO_OFFER) { item(it + 1L) }
+
+    @Test
+    fun `the first visit shows no card about people, and is remembered`() = runTest(dispatcher) {
+        repository.library.value = MediaState.Ready(enough)
+        offering(seenBefore = false).peopleCard.test {
+            assertEquals(false, awaitItem())
+            expectNoEvents()
+        }
+        assertEquals(1, marked)
+    }
+
+    @Test
+    fun `a return with enough photos shows the card until it is answered`() = runTest(dispatcher) {
+        repository.library.value = MediaState.Ready(enough)
+        offering(seenBefore = true).peopleCard.test {
+            assertEquals(true, expectMostRecentItem())
+            open.value = false
+            assertEquals(false, awaitItem())
+        }
+    }
+
+    @Test
+    fun `too few photos or only some shared give no card`() = runTest(dispatcher) {
+        repository.library.value = MediaState.Ready(enough.drop(1))
+        offering(seenBefore = true).peopleCard.test {
+            assertEquals(false, expectMostRecentItem())
+
+            repository.library.value = MediaState.Ready(enough)
+            assertEquals(true, awaitItem())
+
+            repository.access.value = PhotoAccess.Partial
+            assertEquals(false, awaitItem())
+        }
+    }
 }
