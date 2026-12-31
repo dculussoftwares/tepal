@@ -52,6 +52,7 @@ class DefaultFaceRepositoryTest {
     private val models = FakeModels()
     private val work = FakeWork()
     private val storage = FakeStorage()
+    private val power = MutableStateFlow(PowerState(charging = false, batteryLow = false))
     private val read = CopyOnWriteArrayList<Long>()
     private var onRead: (MediaItem) -> List<ReadFace>? = {
         if (it.id == 6L) emptyList() else listOf(readFace(people.picture(anna)))
@@ -111,6 +112,7 @@ class DefaultFaceRepositoryTest {
             models = models,
             work = work,
             storage = storage,
+            power = power,
             open = {
                 object : FaceReader {
                     override fun read(item: MediaItem): List<ReadFace>? {
@@ -216,6 +218,67 @@ class DefaultFaceRepositoryTest {
         repository.setWatched(true)
         doing(Doing.Done)
         assertEquals(20L, read.last())
+    }
+
+    @Test
+    fun `on another page it runs while charging`() = check {
+        repository.turnOn()
+        doing(Doing.WaitingForCharger)
+        wait()
+        assertEquals(emptyList<Long>(), read)
+
+        power.value = PowerState(charging = true, batteryLow = false)
+
+        doing(Doing.Done)
+        assertEquals(6, read.size)
+    }
+
+    @Test
+    fun `on the battery it runs on another page only if that is allowed and the battery is not low`() = check {
+        power.value = PowerState(charging = false, batteryLow = true)
+        repository.turnOn()
+        repository.setOnlyWhileCharging(false)
+        doing(Doing.WaitingForBattery)
+        wait()
+        assertEquals(emptyList<Long>(), read)
+
+        power.value = PowerState(charging = false, batteryLow = false)
+
+        doing(Doing.Done)
+        assertEquals(6, read.size)
+    }
+
+    @Test
+    fun `charging does not start it while the app is away or it is paused`() = check {
+        visible.value = false
+        power.value = PowerState(charging = true, batteryLow = false)
+        repository.turnOn()
+        doing(Doing.WaitingForCharger)
+        wait()
+        repository.setPaused(true)
+        visible.value = true
+        doing(Doing.Paused)
+        wait()
+
+        assertEquals(emptyList<Long>(), read)
+    }
+
+    @Test
+    fun `work in the background gives up while the app is checking, and is asked for again`() = check {
+        onRead = {
+            Thread.sleep(100)
+            emptyList()
+        }
+        power.value = PowerState(charging = true, batteryLow = false)
+        repository.turnOn()
+        until { read.isNotEmpty() }
+
+        assertTrue(repository.checkInBackground(Long.MAX_VALUE))
+        assertTrue("${read.size}", read.size < 6)
+        work.calls.clear()
+        visible.value = false
+
+        until { work.calls.contains("ask charging=true anew=false") }
     }
 
     @Test
