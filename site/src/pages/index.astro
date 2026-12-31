@@ -133,10 +133,16 @@ const jsonLd = [
 
   <GuideLinks />
 
-  <section class="close" aria-labelledby="close-title">
-    <h2 id="close-title">Your photos are already home.</h2>
-    <div class="actions"><PlayButton position="closing">Get Tepal on Google Play</PlayButton></div>
-    <p class="note">Free. {MIN_ANDROID} or newer. No account needed.</p>
+  <section class="close home-close" aria-labelledby="close-title">
+    <div>
+      <h2 id="close-title">Your photos are already home.</h2>
+      <div class="actions"><PlayButton position="closing">Get Tepal on Google Play</PlayButton></div>
+      <p class="note">Free. {MIN_ANDROID} or newer. No account needed.</p>
+    </div>
+    <figure>
+      <img src="/photos/pressed-flowers.webp" width="1100" height="825" loading="lazy" decoding="async" alt="An old book lying open, with pressed flowers and leaves kept between its pages." />
+      <figcaption class="caption">A tepal is a part of a flower that is petal and sepal at once, as in a tulip.</figcaption>
+    </figure>
   </section>
 </Base>
 
@@ -297,7 +303,37 @@ const jsonLd = [
     outline-color: var(--ink);
   }
 
+  .home-close {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 48px 24px;
+    align-items: center;
+  }
+
+  .home-close > div {
+    grid-column: 1 / span 6;
+  }
+
+  .home-close h2 {
+    font-size: clamp(36px, 5.6vw, 98px);
+  }
+
+  .home-close figure {
+    grid-column: 8 / span 5;
+    margin: 0;
+  }
+
+  .home-close img {
+    width: 100%;
+    border-radius: 30px;
+  }
+
   @media (max-width: 900px) {
+    .home-close > div,
+    .home-close figure {
+      grid-column: 1 / -1;
+    }
+
     .hero {
       display: block;
       min-height: 0;
