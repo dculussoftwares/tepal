@@ -36,9 +36,9 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
-import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalViewerSizes
 import com.dculus.tepal.core.ui.thumbnailRequest
@@ -123,7 +123,10 @@ internal fun UnreadablePhoto(location: LocationAccess, onTap: () -> Unit) {
             PillButton(
                 stringResource(R.string.viewer_allow_location),
                 location.ask,
-                colors = PillButtonColors.of(TepalColors.Ink, container = TepalColors.Background),
+                colors = PillButtonColors.of(
+                    LocalTepalPalette.current.onLightButton,
+                    container = LocalTepalPalette.current.lightButton,
+                ),
             )
         }
     } else {
@@ -146,13 +149,13 @@ fun UnreadableFile(message: String, onTap: () -> Unit, action: @Composable () ->
         Icon(
             painterResource(R.drawable.ic_viewer_broken),
             contentDescription = null,
-            tint = TepalColors.MutedTextOnDark,
+            tint = LocalTepalPalette.current.mutedOnMedia,
             modifier = Modifier.size(TepalSizes.MinTouchTarget),
         )
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,
-            color = TepalColors.MutedTextOnDark,
+            color = LocalTepalPalette.current.mutedOnMedia,
             textAlign = TextAlign.Center,
         )
         action()
