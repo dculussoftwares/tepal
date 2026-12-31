@@ -44,8 +44,9 @@ internal class Placed(
  * the faces nobody has yet, never everything with everything.
  *
  * Joining two people is far worse than splitting one, so every step asks for more than one likeness: the best one must
- * be high, and the next best must agree. What falls between is left alone, and pairs worth asking about come out as
- * [Placed.links]. The numbers were set with 13,000 photos of 5,700 people; see docs/ARCHITECTURE.md.
+ * be high, the next best must agree, and the whole group must be about as close as it is among itself. Relatives often
+ * pass the first two. What falls between is left alone, and pairs worth asking about come out as [Placed.links]. The
+ * numbers were set with photos of 5,700 people; see docs/ARCHITECTURE.md.
  */
 internal class Grouping(
     people: List<GroupPerson>,
@@ -57,18 +58,27 @@ internal class Grouping(
 ) {
     data class Rules(
         /** A face joins a person when its best likeness reaches [join] and its best three average [agree]. */
-        val join: Float = 0.55f,
-        val agree: Float = 0.50f,
+        val join: Float = 0.57f,
+        val agree: Float = 0.53f,
         /** The same for a poor face, whose print says less. */
         val poorJoin: Float = 0.60f,
+        /** Its average likeness to all of them may be this much below what they have among themselves. */
+        val slack: Float = 0.10f,
         /** Two faces that belong to nobody start a person. */
-        val start: Float = 0.58f,
-        /** Two groups become one by themselves. */
+        val start: Float = 0.60f,
+        /** Two groups become one by themselves when their best agreement reaches [merge] and, like a face, they fit as a whole. */
         val merge: Float = 0.60f,
-        /** From here up to [merge] a pair is worth asking about. */
+        val mergeSlack: Float = 0.08f,
+        /** From here up a pair that was not joined is worth asking about. */
         val ask: Float = 0.40f,
         /** When somebody else is this close behind, nobody gets the face. */
         val margin: Float = 0.07f,
+        /**
+         * What a few faces have among themselves says little: they may be two people who met by chance. So a group is
+         * expected to be this close until its faces show otherwise, as if [unsure] more pairs of them were. Never closer.
+         */
+        val closest: Float = 0.66f,
+        val unsure: Int = 10,
         /** Two faces in one photo are two people, unless they are as good as the same picture: a collage or a mirror. */
         val samePicture: Float = 0.85f,
         /** The same picture again, in a copied or moved file. */
@@ -93,16 +103,37 @@ internal class Grouping(
             val at = speakers.binarySearch { scrambled(it.id).compareTo(rank) }.let { if (it < 0) -it - 1 else it }
             if (at < rules.speakers) speakers.add(at, face)
             if (speakers.size > rules.speakers) speakers.removeAt(speakers.lastIndex)
+            known = null
         }
+
+        private var known: Float? = null
+
+        /** How alike the speakers are to each other on average, as far as that is known. */
+        val closeness: Float
+            get() = known ?: run {
+                var sum = 0f
+                for (i in speakers.indices) for (j in 0 until i) sum += speakers[i].print likeness speakers[j].print
+                val pairs = speakers.size * (speakers.size - 1) / 2 + rules.unsure
+                minOf((sum + rules.closest * rules.unsure) / pairs, rules.closest).also { known = it }
+            }
     }
 
-    /** How well a face fits a person: its best likeness and the average of its best three. */
-    private class Fit(val person: Person, val best: Float, val average: Float, val of: Int)
+    /** How well a face fits a person: its best likeness, the average of its best three, and that of all. */
+    private class Fit(val person: Person, val best: Float, val average: Float, val whole: Float)
 
     private val barred = barred.toMutableSet()
     private val different = different.toMutableSet()
     private val people = LinkedHashMap<Long, Person>()
     private val loose = LinkedHashMap<Long, GroupFace>()
+
+    /** Loose faces that are alike, by face id. */
+    private val alike = HashMap<Long, MutableList<Pair<GroupFace, Float>>>()
+
+    /** Loose faces that nearly fitted a person, by person id. */
+    private val hopeful = HashMap<Long, MutableSet<Long>>()
+
+    /** How many faces a person had when the hopeful ones were last tried. */
+    private val triedAt = HashMap<Long, Int>()
 
     /** Who a face was taken away from. */
     private val takenOut = ArrayList<Pair<GroupFace, Long>>()
@@ -121,7 +152,6 @@ internal class Grouping(
 
     /** Finds a place for [faces], which must not be known yet. */
     fun place(faces: List<GroupFace>): Placed {
-        val before = HashMap<Long, Long?>()
         val created = ArrayList<Long>()
         val joined = ArrayList<Pair<Long, Long>>()
         val touched = LinkedHashSet<Long>()
@@ -132,18 +162,145 @@ internal class Grouping(
             }
         }
         barred += copied
-        for (inPhoto in faces.groupBy { it.photo }.values) {
-            // The surest first: a photo has one face of each person.
-            val sorted = if (inPhoto.size == 1) inPhoto else inPhoto.sortedByDescending { face -> fits(face).maxOfOrNull { it.best } ?: 0f }
-            for (face in sorted) {
-                before[face.id] = null
-                placeOne(face, before, created, joined, touched)
+        placed.clear()
+        val trying = LinkedHashMap<Long, Trial>()
+        for (face in faces) {
+            for (other in loose.values) {
+                val likeness = face.print likeness other.print
+                if (likeness < rules.join) continue
+                alike.getOrPut(face.id) { ArrayList() } += other to likeness
+                alike.getOrPut(other.id) { ArrayList() } += face to likeness
+                if (other.id !in trying) trying[other.id] = Trial(other)
+            }
+            loose[face.id] = face
+            trying[face.id] = Trial(face)
+        }
+        settle(trying, created, joined, touched)
+        // Groups that have grown may now be sure about faces they were not sure about before.
+        val again = LinkedHashMap<Long, Trial>()
+        for (id in touched) {
+            val person = people[id] ?: continue
+            val waiting = hopeful[id] ?: continue
+            if (person.faces.size * 4 < (triedAt[id] ?: 0) * 5) continue
+            triedAt[id] = person.faces.size
+            waiting.retainAll(loose.keys)
+            for (face in waiting) again[face] = Trial(loose.getValue(face))
+        }
+        if (again.isNotEmpty()) settle(again, created, joined, touched)
+
+        touched.retainAll(people.keys)
+        return Placed(
+            placed.associateWith { checkNotNull(person(it)) },
+            created.filter { it in people },
+            joined,
+            links(touched),
+            touched,
+            copied,
+        )
+    }
+
+    /** Faces that got a person in this call. */
+    private val placed = LinkedHashSet<Long>()
+
+    /** A loose face whose place is being looked for, and the people it is somewhat like. */
+    private inner class Trial(val face: GroupFace) {
+        val fits = HashMap<Long, Fit>()
+
+        init {
+            for (person in people.values) look(person)
+        }
+
+        fun look(person: Person) {
+            val fit = fit(face, person)
+            // Somebody further off is neither a home nor a rival.
+            if (fit == null || fit.average < rules.agree - rules.margin) fits -= person.id else fits[person.id] = fit
+        }
+    }
+
+    /**
+     * Takes the surest step there is, again and again, until none is sure enough. So it matters little which of the
+     * faces came first, and a group has its clear faces before it is asked about doubtful ones.
+     */
+    private fun settle(
+        trying: MutableMap<Long, Trial>,
+        created: MutableList<Long>,
+        joined: MutableList<Pair<Long, Long>>,
+        touched: MutableSet<Long>,
+    ) {
+        val bridges = LinkedHashSet<PersonPair>()
+        while (true) {
+            var best = 0f
+            var step: (() -> Person)? = null
+            for (trial in trying.values) {
+                val face = trial.face
+                val home = choose(face, trial.fits.values)
+                if (home != null) {
+                    if (home.average > best) {
+                        best = home.average
+                        step = { home.person.also { give(face, it) } }
+                    }
+                    continue
+                }
+                // Between two known people is no reason for a third.
+                if (!face.good || trial.fits.values.any { accepts(face, it) }) continue
+                for ((other, likeness) in alike[face.id].orEmpty()) {
+                    if (likeness <= best || likeness < rules.start || !other.good || other.id !in loose || other.photo == face.photo) continue
+                    best = likeness
+                    step = { start(face, other).also { created += it.id } }
+                }
+            }
+            val person = step?.invoke()
+            if (person != null) {
+                touched += person.id
+                for (id in trying.keys.filter { it !in loose }) {
+                    for (other in trying.remove(id)?.fits?.keys.orEmpty()) if (other != person.id) bridges += PersonPair.of(person.id, other)
+                }
+                for (trial in trying.values) trial.look(person)
+                continue
+            }
+            val (into, from) = bridge(bridges) ?: break
+            merge(from, into)
+            joined += from.id to into.id
+            touched += into.id
+            for (pair in bridges.filter { it.low == from.id || it.high == from.id }) {
+                bridges -= pair
+                val other = if (pair.low == from.id) pair.high else pair.low
+                if (other != into.id) bridges += PersonPair.of(into.id, other)
+            }
+            for (trial in trying.values) {
+                trial.fits -= from.id
+                trial.look(into)
             }
         }
-        touched.retainAll(people.keys)
-        val moved = HashMap<Long, Long>()
-        for (id in before.keys) person(id)?.let { moved[id] = it }
-        return Placed(moved, created.filter { it in people }, joined, links(touched), touched, copied)
+        for (trial in trying.values) for (fit in trial.fits.values) {
+            if (fit.best >= rules.join) hopeful.getOrPut(fit.person.id) { HashSet() } += trial.face.id
+        }
+    }
+
+    /** The two groups that are most surely one person, the one that stays first. New faces have shown them to be alike. */
+    private fun bridge(pairs: Set<PersonPair>): Pair<Person, Person>? = pairs.mapNotNull { pair ->
+        val a = people[pair.low] ?: return@mapNotNull null
+        val b = people[pair.high] ?: return@mapNotNull null
+        if (isOne(a, b)) Triple(a, b, link(a, b)) else null
+    }.maxByOrNull { it.third }?.let { (a, b, _) -> if (FIRST.compare(a, b) <= 0) a to b else b to a }
+
+    /** Sure enough to join two groups unasked. */
+    private fun isOne(a: Person, b: Person): Boolean =
+        mayJoin(a, b) && link(a, b) >= rules.merge && across(a, b) >= minOf(a.closeness, b.closeness) - rules.mergeSlack
+
+    /** Average likeness of all speakers of one to all of the other. */
+    private fun across(a: Person, b: Person): Float {
+        var sum = 0f
+        for (one in a.speakers) for (other in b.speakers) sum += one.print likeness other.print
+        return sum / (a.speakers.size * b.speakers.size)
+    }
+
+    private fun merge(from: Person, into: Person) {
+        from.faces.forEach(into::add)
+        people -= from.id
+        gone[from.id] = into.id
+        follow(from.id, into.id)
+        hopeful.remove(from.id)?.let { hopeful.getOrPut(into.id) { HashSet() } += it }
     }
 
     private val owner = HashMap<Long, Long>()
@@ -155,56 +312,6 @@ internal class Grouping(
 
     /** People who went into another one, and which. */
     private val gone = HashMap<Long, Long>()
-
-    private fun placeOne(
-        face: GroupFace,
-        before: MutableMap<Long, Long?>,
-        created: MutableList<Long>,
-        joined: MutableList<Pair<Long, Long>>,
-        touched: MutableSet<Long>,
-    ) {
-        val near = loose.values.mapNotNull { other ->
-            val likeness = face.print likeness other.print
-            if (likeness >= rules.join) other to likeness else null
-        }.sortedByDescending { it.second }
-        val fits = fits(face)
-        val known = choose(face, fits, near)
-        val home = known ?: start(face, near, fits)
-        if (home == null) {
-            loose[face.id] = face
-            return
-        }
-        if (known == null) created += home.id else give(face, home)
-        // Faces that waited for company. Those of a new person are already in it.
-        for ((other, _) in near) {
-            if (other.id !in loose) {
-                before[other.id] = null
-                continue
-            }
-            val fit = fit(other, home) ?: continue
-            if (accepts(other, fit)) {
-                give(other, home)
-                before[other.id] = null
-            }
-        }
-        touched += home.id
-        var person: Person = home
-        // The new face may be the bridge between two groups of one person.
-        for (fit in fits) {
-            if (fit.best < rules.join) continue
-            val other = people[fit.person.id] ?: continue
-            val self = people[person.id] ?: break
-            if (other === self || !mayJoin(self, other) || link(self, other) < rules.merge) continue
-            val (into, from) = listOf(self, other).sortedWith(FIRST).let { it[0] to it[1] }
-            from.faces.forEach(into::add)
-            people -= from.id
-            gone[from.id] = into.id
-            follow(from.id, into.id)
-            joined += from.id to into.id
-            touched += into.id
-            person = into
-        }
-    }
 
     /** What was said about [from] now holds for [into]. */
     private fun follow(from: Long, into: Long) {
@@ -220,11 +327,11 @@ internal class Grouping(
 
     private fun give(face: GroupFace, to: Person) {
         loose -= face.id
+        alike -= face.id
         to.add(face)
         owner[face.id] = to.id
+        placed += face.id
     }
-
-    private fun fits(face: GroupFace): List<Fit> = people.values.mapNotNull { fit(face, it) }
 
     /** Null when [person] has no face that may speak for them, or cannot be in the photo. */
     private fun fit(face: GroupFace, person: Person): Fit? {
@@ -232,8 +339,10 @@ internal class Grouping(
         var first = -1f
         var second = -1f
         var third = -1f
+        var sum = 0f
         for (speaker in person.speakers) {
             val likeness = face.print likeness speaker.print
+            sum += likeness
             when {
                 likeness > first -> { third = second; second = first; first = likeness }
                 likeness > second -> { third = second; second = likeness }
@@ -245,38 +354,32 @@ internal class Grouping(
             2 -> (first + second) / 2
             else -> (first + second + third) / 3
         }
-        return Fit(person, first, average, person.speakers.size)
+        return Fit(person, first, average, sum / person.speakers.size)
     }
 
     private fun accepts(face: GroupFace, fit: Fit): Boolean {
         val enough = when {
             !face.good -> rules.poorJoin
-            fit.of == 1 -> rules.start
+            fit.person.speakers.size == 1 -> rules.start
             else -> rules.join
         }
         if (fit.best < enough || fit.average < rules.agree) return false
+        // One face of somebody similar is enough to pass the test above, and would open the door to all the others.
+        if (fit.whole < fit.person.closeness - rules.slack) return false
         return fit.person.byPhoto[face.photo].orEmpty().all { it.print likeness face.print >= rules.samePicture }
     }
 
-    private fun choose(face: GroupFace, fits: List<Fit>, near: List<Pair<GroupFace, Float>>): Person? {
+    private fun choose(face: GroupFace, fits: Collection<Fit>): Fit? {
         val best = fits.filter { accepts(face, it) }.maxByOrNull { it.average } ?: return null
-        val rival = fits.filter { it !== best && !sameOnceJoined(it.person, best.person) }.maxOfOrNull { it.average } ?: -1f
+        val rival = fits.filter { it !== best && !isOne(it.person, best.person) }.maxOfOrNull { it.average } ?: -1f
         if (best.average - rival < rules.margin) return null
         // More like a face that was taken out of this person than like the person.
-        if (near.any { (other, likeness) -> likeness > best.best && Barred(best.person.id, other.photo) in barred }) return null
-        return best.person
+        val away = alike[face.id].orEmpty()
+        if (away.any { (other, likeness) -> likeness > best.best && Barred(best.person.id, other.photo) in barred }) return null
+        return best
     }
 
-    /** Two groups that are about to be joined do not compete for a face. */
-    private fun sameOnceJoined(a: Person, b: Person) = mayJoin(a, b) && link(a, b) >= rules.merge
-
-    private fun start(face: GroupFace, near: List<Pair<GroupFace, Float>>, fits: List<Fit>): Person? {
-        if (!face.good) return null
-        // Between two known people is no reason for a third.
-        if (fits.any { accepts(face, it) }) return null
-        val (partner, _) = near.firstOrNull { (other, likeness) ->
-            likeness >= rules.start && other.good && other.photo != face.photo
-        } ?: return null
+    private fun start(face: GroupFace, partner: GroupFace): Person {
         val person = Person(newId(), named = false, hidden = false)
         people[person.id] = person
         give(face, person)

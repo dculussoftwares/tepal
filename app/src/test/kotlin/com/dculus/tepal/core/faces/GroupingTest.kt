@@ -1,5 +1,6 @@
 package com.dculus.tepal.core.faces
 
+import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -183,5 +184,74 @@ class GroupingTest {
         assertEquals(1, grouping.place(faces(anna, 1)).joined.size)
 
         assertEquals(emptyMap<Long, Long>(), grouping.place(listOf(face(people.picture(anna), photo = barredPhoto))).faces)
+    }
+
+    /** Puts the photos into groups [size] at a time and tells who is with whom. */
+    private fun groups(faces: List<GroupFace>, size: Int): Set<Set<Long>> {
+        val owner = HashMap<Long, Long>()
+        val grouping = grouping()
+        for (batch in faces.chunked(size)) {
+            val placed = grouping.place(batch.map { GroupFace(it.id, it.photo, it.print, it.good) })
+            for ((from, into) in placed.joined) owner.replaceAll { _, person -> if (person == from) into else person }
+            owner += placed.faces
+        }
+        return owner.entries.groupBy({ it.value }, { it.key }).values.mapTo(HashSet()) { it.toSet() }
+    }
+
+    @Test
+    fun `two sisters stay apart, whoever comes first and however few at a time`() {
+        val serious = people.someone()
+        // One is as alike to the other as real sisters were, and one of her photos could be either.
+        val sister = people.like(serious, 0.7f)
+        val middle = checkNotNull(Print.of(FloatArray(PRINT_SIZE) { serious[it] + sister[it] })).bytes
+        val length = sqrt(middle.sumOf { (it * it).toDouble() }).toFloat()
+        val between = people.picture(FloatArray(PRINT_SIZE) { middle[it] / length }, 0.6f)
+        val first = List(14) { face(people.picture(serious, 0.66f)) }
+        val second = List(12) { face(people.picture(sister, 0.62f)) } + face(between)
+        val firstIds = first.map { it.id }.toSet()
+        val secondIds = second.map { it.id }.toSet()
+
+        for (order in 0L until 60L) {
+            for (group in groups((first + second).shuffled(java.util.Random(order)), listOf(1, 5, 20, 50)[(order % 4).toInt()])) {
+                val both = minOf(group.count { it in firstIds }, group.count { it in secondIds })
+                assertTrue("order $order: $both of the other sister", both < 2)
+            }
+        }
+    }
+
+    @Test
+    fun `one face that is like somebody does not bring everybody it knows`() {
+        val anna = people.someone()
+        val sister = people.like(anna, 0.68f)
+        val door = checkNotNull(Print.of(FloatArray(PRINT_SIZE) { anna[it] + sister[it] }))
+        val known = List(8) { face(people.picture(anna), person = 1) } + List(2) { face(door, person = 1) }
+
+        val placed = grouping(known, listOf(GroupPerson(1))).place(List(6) { face(people.picture(sister)) })
+
+        assertTrue(1L !in placed.faces.values)
+        assertEquals(1, placed.created.size)
+        assertEquals(0, placed.joined.size)
+    }
+
+    @Test
+    fun `the order inside a batch changes nothing`() {
+        val faces = List(4) { faces(people.someone(), 6) }.flatten() + faces(people.like(people.someone(), 0.7f), 3)
+        val expected = groups(faces, faces.size)
+
+        assertEquals(5, expected.size)
+        for (order in 1L..20L) assertEquals(expected, groups(faces.shuffled(java.util.Random(order)), faces.size))
+    }
+
+    @Test
+    fun `a face nobody was sure about is tried again when the group has grown`() {
+        val anna = people.someone()
+        val grouping = grouping(faces(anna, 3, person = 1), listOf(GroupPerson(1)))
+        val doubtful = List(12) { face(people.picture(anna, 0.45f)) }
+        val waiting = doubtful.map { it.id }.toSet() - grouping.place(doubtful).faces.keys
+        assertTrue(waiting.isNotEmpty())
+
+        val later = grouping.place(List(20) { face(people.picture(anna, 0.6f)) })
+
+        assertTrue(later.faces.keys.any { it in waiting })
     }
 }

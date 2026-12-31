@@ -105,12 +105,33 @@ on screen, and can be deleted at any time without losing anything. None of it le
 - **Good and poor faces:** the length of the raw print says best how well a face can be seen (0.60 correlation with how
   alike photos of one person come out; sharpness and size said almost nothing). Poor faces never start a group.
 - **Grouping** (`Grouping`, plain Kotlin): a new face is compared with up to 32 faces of each person and with all faces
-  nobody has yet. It joins when the best likeness is 0.55 and the best three average 0.50, and nobody else is within 0.07.
-  Two loose faces start a group at 0.58; two groups become one at 0.60 on average, but never when both are named, when
-  one is hidden, when the person said no, or when a photo shows both. From 0.40 up they are asked about.
-- **Measured** with that code on all of LFW (13,233 photos, 5,749 names), in two random orders: precision 0.9988, recall
-  0.955. Of 712 to 715 groups shown, two held two names with several photos each: one man spelt two ways, and three photos
-  of a woman among 52 of her sister's. 22 of the 423 people with five or more photos got no group.
+  nobody has yet. It joins when the best likeness is 0.57, the best three average 0.53, nobody else is within 0.07, and
+  its average likeness to all of them is at most 0.10 below what they have among themselves. Without that last rule one
+  photo that could be either of two sisters let all the others in. A group's own average counts as 0.66 until enough
+  faces show otherwise, and never as more. Two loose faces start a group at 0.60. Two groups become one when their best
+  likenesses average 0.60 and all of them at most 0.08 below the looser group's own average, but never when both are
+  named, when one is hidden, when the person said no, or when a photo shows both. From 0.40 up they are asked about.
+- In a batch the surest step comes first, whatever order the photos came in. A face nobody was sure about is tried again
+  when a similar face turns up, and during a run when a group it nearly fitted has grown by a quarter.
+- **Measured** with that code on LFW. The numbers were set with one half of the names and are given for the other half,
+  which has the most alike pair of all, Serena and Venus Williams. (Looking at how those two were still joined
+  gave the idea of the 0.66 above, so their rows are not quite blind.) "Mixed" means two people with two or more photos each
+  in one group. The rules before were set on all of LFW. 4,000 random orders and batch sizes of each kind of library:
+
+  | Library | Mixed, rules before | Mixed now |
+  |---|---|---|
+  | The sisters and four others, 14 photos each | 605 | 0 |
+  | The sisters and 2 to 8 others, 5 to 40 photos each | 2,327 | 9 (0 in batches of 50, 25 one photo at a time) |
+  | One of the 30 most alike pairs and 2 to 8 others | 78 | 0 |
+  | A pair made as alike as sisters and 2 to 8 others | 218 | 4 |
+
+  The price is more groups for one person. In these libraries the largest group holds about 70% of a person's photos
+  (86% before), 5% of people have several groups (1% before; all but a few of them are asked about), and 10% of those with
+  five or more photos have none (5% before). All 13,233 photos in two orders: precision 0.9994 and 0.9995 (0.9989 before),
+  recall 0.78 and 0.84 (0.95 and 0.96), no mixed group (2), 42 and 32 pairs to ask about, 36 and 27 of them rightly
+  (16 and 14, 9 and 8). On the held-out half alone recall is 0.72 and 0.69 (0.96 and 0.95).
+- **Undo** (`FaceStore.Change`) keeps the small tables from before and after a change, and turns back what the change did
+  and what became of taken out faces since. Later photos, names and answers stay.
 - **Decisions survive** because a face row is replaced, not deleted: when a photo is read again, the new face takes over
   the person of the old one in the same place, or in a changed photo of the one that looks the same. After new models
   (`FaceStore.MODEL`) every photo is read again this way. A copy or a moved file is known by its print, and
