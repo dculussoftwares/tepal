@@ -20,6 +20,10 @@ class ManifestGuardTest {
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.WAKE_LOCK",
+        // Face groups: WorkManager carries on after a restart, and Play unpacks the downloaded face model.
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
         // AndroidX's own, held by this app alone.
         "com.dculus.tepal.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
     )
@@ -63,6 +67,13 @@ class ManifestGuardTest {
         manifests.forEach { manifest ->
             val providers = manifest.named("provider")
             assertEquals(emptyList<String>(), providers.filter { "firebase" in it.lowercase() })
+        }
+    }
+
+    @Test
+    fun `WorkManager cannot start by itself`() {
+        manifests.forEach { manifest ->
+            assertEquals(emptyList<String>(), manifest.named("meta-data").filter { "WorkManagerInitializer" in it })
         }
     }
 

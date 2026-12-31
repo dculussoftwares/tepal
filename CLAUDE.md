@@ -43,7 +43,7 @@ In: photo access (all, some, refused), Photos by days, months and years, viewer,
 Built after version 1, without AI: Clean up, Places (offline names, no map), Search by words, editor filters and text,
 video trim, save frame and make smaller, and the three themes. `docs/PLAN.md` has the state of every phase. The lists
 below are about version 1; do not remove these later features because of them. Still on hold, ask first: Locked, Scan,
-Tepal Plus and anything with AI.
+Tepal Plus and anything else with AI.
 
 The screens also show later features. Leave these out completely, with no dead buttons:
 - Bottom bar: only Photos and Albums. No For you or Search.
@@ -59,7 +59,7 @@ The screens also show later features. Leave these out completely, with no dead b
 - Place names in Photos and Details: skip in version 1, because looking them up needs internet or an offline place list. Show the date only; Details may show coordinates.
 - Settings: only photo access, WhatsApp in Photos, bin, theme, about and licences.
 
-Not in this app now: payments, ads, accounts, photo uploads, AI models.
+Not in this app now: payments, ads, accounts, photo uploads. The only AI is face groups (phase 20), which runs on the phone.
 
 ## Rules for people's photos
 1. Never delete a file directly. Delete always means the system bin, through MediaStore requests.
@@ -67,7 +67,7 @@ Not in this app now: payments, ads, accounts, photo uploads, AI models.
 3. Editing always saves a copy. The original is never changed.
 4. Write with IS_PENDING so half-written files never appear.
 5. Handle a full disk, a removed SD card, a file changed by another app, and the app being killed midway.
-6. Do not request MANAGE_EXTERNAL_STORAGE. INTERNET is only for Firebase Analytics and Crashlytics, added in phase 9. Nothing is sent before the person agrees. Never send photos, file names, album names, paths or locations.
+6. Do not request MANAGE_EXTERNAL_STORAGE. INTERNET is only for Firebase Analytics and Crashlytics, added in phase 9. Google Play itself fetches the face model, only after the person turns on face groups. Nothing is sent before the person agrees. Never send photos, file names, album names, paths or locations.
 7. Access can be all, partial or refused, and can change while the app is open.
 
 ## Performance

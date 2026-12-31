@@ -16,6 +16,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +25,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** Saved by name. [System] is Day, or Tepal when the phone is dark. */
 enum class ThemeChoice { System, Day, Night, Tepal }
@@ -41,6 +44,14 @@ data class Settings(
     val whatsAppInPhotos: Boolean = false,
     /** Null follows the screen's default column count until the user pinches a gallery grid. */
     val gridColumns: Int? = null,
+    /** Group photos by face. Off until the person turns it on. */
+    val faceGroups: Boolean = false,
+    val facesOnlyWhileCharging: Boolean = true,
+    val facesPaused: Boolean = false,
+    /** Face data or the model may still be on the phone. True from turning face groups on until all of it is deleted. */
+    val facesToClear: Boolean = false,
+    /** The person closed the card about face groups on the Search page. */
+    val facesCardClosed: Boolean = false,
 )
 
 /**
@@ -61,6 +72,7 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
     )
 
     private val current = MutableStateFlow<Settings?>(null)
+    private val saving = Mutex()
 
     /** Null until the file has been read. */
     val settings: StateFlow<Settings?> = current.asStateFlow()
@@ -86,15 +98,30 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
     fun setGridColumns(columns: Int) =
         change({ it.copy(gridColumns = columns) }) { this[GRID_COLUMNS] = columns }
 
+    fun setFaceGroups(on: Boolean) = change({ it.copy(faceGroups = on, facesToClear = on || it.facesToClear) }) {
+        this[FACE_GROUPS] = on
+        if (on) this[FACES_TO_CLEAR] = true
+    }
+
+    fun setFacesCleared() = change({ it.copy(facesToClear = false) }) { this[FACES_TO_CLEAR] = false }
+
+    fun setFacesOnlyWhileCharging(only: Boolean) =
+        change({ it.copy(facesOnlyWhileCharging = only) }) { this[FACES_CHARGING] = only }
+
+    fun setFacesPaused(paused: Boolean) = change({ it.copy(facesPaused = paused) }) { this[FACES_PAUSED] = paused }
+
+    fun closeFacesCard() = change({ it.copy(facesCardClosed = true) }) { this[FACES_CARD_CLOSED] = true }
+
     private fun change(
         next: (Settings) -> Settings,
         write: androidx.datastore.preferences.core.MutablePreferences.() -> Unit,
     ) {
         // Shown at once; saving follows.
         current.update { next(it ?: Settings()) }
-        scope.launch {
+        // Joining the queue before this returns keeps two quick changes in order.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                store.edit { it.write() }
+                saving.withLock { store.edit { it.write() } }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -110,6 +137,11 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
             theme = themeNamed(values[THEME.name]),
             whatsAppInPhotos = values[WHATSAPP.name] as? Boolean ?: false,
             gridColumns = (values[GRID_COLUMNS.name] as? Int)?.takeIf { it > 0 },
+            faceGroups = values[FACE_GROUPS.name] as? Boolean ?: false,
+            facesOnlyWhileCharging = values[FACES_CHARGING.name] as? Boolean ?: true,
+            facesPaused = values[FACES_PAUSED.name] as? Boolean ?: false,
+            facesToClear = values[FACES_TO_CLEAR.name] as? Boolean ?: false,
+            facesCardClosed = values[FACES_CARD_CLOSED.name] as? Boolean ?: false,
         )
     }
 
@@ -117,5 +149,10 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
         val THEME = stringPreferencesKey("theme")
         val WHATSAPP = booleanPreferencesKey("whatsapp_in_photos")
         val GRID_COLUMNS = intPreferencesKey("grid_columns")
+        val FACE_GROUPS = booleanPreferencesKey("face_groups")
+        val FACES_CHARGING = booleanPreferencesKey("faces_only_while_charging")
+        val FACES_PAUSED = booleanPreferencesKey("faces_paused")
+        val FACES_TO_CLEAR = booleanPreferencesKey("faces_to_clear")
+        val FACES_CARD_CLOSED = booleanPreferencesKey("faces_card_closed")
     }
 }

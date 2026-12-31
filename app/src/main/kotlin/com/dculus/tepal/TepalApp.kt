@@ -1,12 +1,17 @@
 package com.dculus.tepal
 
 import android.app.Application
+import android.util.Log
+import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.memory.MemoryCache
+import com.dculus.tepal.core.faces.FaceStarter
 import com.dculus.tepal.core.media.changes.startFileRecovery
 import com.dculus.tepal.core.stats.ConsentController
+import com.dculus.tepal.core.ui.FaceFetcher
+import com.dculus.tepal.core.ui.FaceKeyer
 import com.dculus.tepal.core.ui.ThumbnailFetcher
 import com.dculus.tepal.core.ui.ThumbnailKeyer
 import com.dculus.tepal.feature.video.clearVideoLeftovers
@@ -16,8 +21,15 @@ import javax.inject.Inject
 @HiltAndroidApp
 class TepalApp :
     Application(),
-    SingletonImageLoader.Factory {
+    SingletonImageLoader.Factory,
+    Configuration.Provider {
     @Inject lateinit var consent: ConsentController
+
+    @Inject lateinit var faces: FaceStarter
+
+    /** WorkManager is started by its first use, not with the app: only face groups need it. */
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().setMinimumLoggingLevel(Log.ERROR).build()
 
     override fun onCreate() {
         super.onCreate()
@@ -25,6 +37,7 @@ class TepalApp :
         consent.start()
         startFileRecovery(this)
         clearVideoLeftovers(cacheDir)
+        faces.start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =
@@ -35,6 +48,8 @@ class TepalApp :
             .components {
                 add(ThumbnailKeyer())
                 add(ThumbnailFetcher.Factory(contentResolver))
+                add(FaceKeyer())
+                add(FaceFetcher.Factory(contentResolver))
             }
             .build()
 

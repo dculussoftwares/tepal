@@ -59,6 +59,11 @@ object TepalColors {
     val NightHero = Color(0xFF1E2B22)
     val NightSwitchOff = Color(0xFF77777F)
     val NightOnRed = Color(0xFF3A0A08)
+
+    // The unfilled part of a progress bar on the hero colour.
+    val HeroTrack = Color(0xFF1B6A27)
+    val DarkHeroTrack = Color(0xFF12501F)
+    val NightHeroTrack = Color(0xFF3B4C40)
 }
 
 /** The colours words on a photo can have. They are saved into pictures, so they do not follow the theme. */
@@ -114,6 +119,9 @@ object TepalSizes {
     val ButtonIcon = 18.dp
     val ButtonPadding = 16.dp
     val Divider = 1.dp
+    /** A named person offered on the Search page, and the most room their name takes. */
+    val SuggestedFace = 64.dp
+    val SuggestedFaceName = 96.dp
     val LoadingSpinner = 40.dp
     val LoadingStroke = 4.dp
 
@@ -274,6 +282,8 @@ data class TepalPalette(
     val onHero: Color,
     val heroButton: Color,
     val onHeroButton: Color,
+    /** The unfilled part of a progress bar on [hero]; [onHero] fills it. */
+    val heroTrack: Color,
     /** The card on the first screens. */
     val heroCard: Color,
     val onHeroCard: Color,
@@ -302,6 +312,7 @@ internal val DayPalette = TepalPalette(
     onHero = TepalColors.OnDark,
     heroButton = TepalColors.Surface,
     onHeroButton = TepalColors.Ink,
+    heroTrack = TepalColors.HeroTrack,
     heroCard = TepalColors.Surface,
     onHeroCard = TepalColors.Ink,
     mutedOnHeroCard = TepalColors.MutedText,
@@ -317,6 +328,7 @@ internal val DayPalette = TepalPalette(
 internal val GreenPalette = DayPalette.copy(
     look = TepalLook.Tepal,
     hero = TepalColors.ActionGreen,
+    heroTrack = TepalColors.DarkHeroTrack,
     segment = TepalColors.ActionGreen,
     onSegment = TepalColors.OnDark,
 )
@@ -336,6 +348,7 @@ internal val NightPalette = TepalPalette(
     onHero = TepalColors.NightInk,
     heroButton = TepalColors.NightInk,
     onHeroButton = TepalColors.NightOnInk,
+    heroTrack = TepalColors.NightHeroTrack,
     heroCard = TepalColors.NightBackground,
     onHeroCard = TepalColors.NightInk,
     mutedOnHeroCard = TepalColors.NightMutedText,
@@ -644,4 +657,48 @@ object TepalThemeListSizes {
     val CardRadius = 4.dp
     val Dot = 9.dp
     val DotInset = 5.dp
+}
+
+/** The People pages: groups of photos by face. */
+object TepalPeopleSizes {
+    /** The narrowest a face in the grid gets; three fit beside each other on a phone. */
+    val TileMin = 100.dp
+    val TileRowGap = 18.dp
+    val Face = 100.dp
+    val PageFace = 112.dp
+    val SheetFace = 72.dp
+    val CardFace = 48.dp
+    val CardFaceOverlap = 14.dp
+    val CardFaceRing = 3.dp
+    val ListFace = 48.dp
+    val TileText = 14.sp
+    val TileLineHeight = 18.sp
+    val SectionText = 17.sp
+    val SectionTop = 18.dp
+    val SectionBottom = 10.dp
+
+    val BigNumber = 54.sp
+    val BigNumberLineHeight = 60.sp
+    val ProgressHeight = 8.dp
+
+    val RowHeight = 64.dp
+    val RowIconCircle = 44.dp
+    val RowIcon = 20.dp
+    val ChipHeight = 48.dp
+    val ChipPadding = 18.dp
+
+    val PairThumbHeight = 82.dp
+    val PairThumbGap = 6.dp
+    const val PAIR_THUMBS = 3
+
+    val IntroTop = 44.dp
+    val IntroFaces = 170.dp
+    val IntroFace = 138.dp
+    val IntroSideFace = 92.dp
+    val IntroOverlap = 18.dp
+    val IntroRing = 4.dp
+    val IntroIcon = 56.dp
+    val IntroSideIcon = 38.dp
+    val IntroTitle = 28.sp
+    val IntroTitleLineHeight = 34.sp
 }

@@ -78,10 +78,77 @@ on screen, and can be deleted at any time without losing anything. None of it le
   name. Near a border the nearest town can be on the other side of it.
 - "The person's own country" (state shown, not country) is the language setting's region or the SIM's country.
 
+## People (face groups)
+
+- Off until the person turns it on. Nothing is read, downloaded or stored before that. Photos only, not videos.
+- `core/faces` does everything. Like `core/places` it has no network, statistics or useful logs, and a test reads the
+  sources to keep it so. The one exception is `PlayFaceModels`, which asks Google Play for the model pack and sends
+  nothing about photos.
+- **Models:** `face_finder.tflite` (YuNet) and `face_print.tflite` (AuraFace) in the on-demand asset pack `:facemodel`,
+  run by LiteRT. Debug builds, and a release built with `-PbundleFaceModel=true`, carry them as ordinary assets. The app
+  looks for the asset first, then the pack. `tools/faces/convert.py` makes the files.
+- **Numbers, measured on 2,200 LFW pairs:** two faces above 0.30 cosine similarity were never different people; below
+  0.25 same-person pairs start to be rare. LFW is mostly adults, so for children the app must join carefully and ask.
+- **Facts and decisions are kept apart.** What the models found can be thrown away and read again. Names, joins, "not this
+  person", "not the same person", hidden people and main photos are the person's own and must survive a new scan, a
+  changed photo, an app update and a photo that is away for a while.
+- Rows are removed only when the item is gone from both library and bin, access is `All`, and its volume is mounted.
+  MediaStore is asked about those ids once more just before.
+  With partial access a missing photo means nothing.
+- A photo in the bin keeps its faces but is not shown.
+- **When it runs:** in WorkManager while charging (or any time with a healthy battery, if the person allows that), and
+  while the scanning page is open. Never two at once, never on the main thread, and it stops between two photos.
+- **Reading a photo** (`FaceReader`): the finder sees the whole photo at 640 pixels. If that shows small faces, it looks
+  again in four or more overlapping tiles; if it shows nothing, once more from further back, for a face that fills the
+  picture. Faces with few pixels are cut from the file again at a larger size. A file that will not open is remembered in
+  memory only.
+- **Good and poor faces:** the length of the raw print says best how well a face can be seen (0.60 correlation with how
+  alike photos of one person come out; sharpness and size said almost nothing). Poor faces never start a group.
+- **Grouping** (`Grouping`, plain Kotlin): a new face is compared with up to 32 faces of each person and with all faces
+  nobody has yet. It joins when the best likeness is 0.57, the best three average 0.53, nobody else is within 0.07, and
+  its average likeness to all of them is at most 0.10 below what they have among themselves. Without that last rule one
+  photo that could be either of two sisters let all the others in. A group's own average counts as 0.66 until enough
+  faces show otherwise, and never as more. Two loose faces start a group at 0.60. Two groups become one when their best
+  likenesses average 0.60 and all of them at most 0.08 below the looser group's own average, but never when both are
+  named, when one is hidden, when the person said no, or when a photo shows both. From 0.40 up they are asked about.
+- In a batch the surest step comes first, whatever order the photos came in. A face nobody was sure about is tried again
+  when a similar face turns up, and during a run when a group it nearly fitted has grown by a quarter.
+- **Measured** with that code on LFW. The numbers were set with one half of the names and are given for the other half,
+  which has the most alike pair of all, two well-known sisters. (Looking at how those two were still joined
+  gave the idea of the 0.66 above, so their rows are not quite blind.) "Mixed" means two people with two or more photos each
+  in one group. The rules before were set on all of LFW. 4,000 random orders and batch sizes of each kind of library:
+
+  | Library | Mixed, rules before | Mixed now |
+  |---|---|---|
+  | The sisters and four others, 14 photos each | 605 | 0 |
+  | The sisters and 2 to 8 others, 5 to 40 photos each | 2,327 | 9 (0 in batches of 50, 25 one photo at a time) |
+  | One of the 30 most alike pairs and 2 to 8 others | 78 | 0 |
+  | A pair made as alike as sisters and 2 to 8 others | 218 | 4 |
+
+  The price is more groups for one person. In these libraries the largest group holds about 70% of a person's photos
+  (86% before), 5% of people have several groups (1% before; all but a few of them are asked about), and 10% of those with
+  five or more photos have none (5% before). All 13,233 photos in two orders: precision 0.9994 and 0.9995 (0.9989 before),
+  recall 0.78 and 0.84 (0.95 and 0.96), no mixed group (2), 42 and 32 pairs to ask about, 36 and 27 of them rightly
+  (16 and 14, 9 and 8). On the held-out half alone recall is 0.72 and 0.69 (0.96 and 0.95).
+- **Undo** (`FaceStore.Change`) keeps the small tables from before and after a change, and turns back what the change did
+  and what became of taken out faces since. Later photos, names and answers stay.
+- **Decisions survive** because a face row is replaced, not deleted: when a photo is read again, the new face takes over
+  the person of the old one in the same place, or in a changed photo of the one that looks the same. After new models
+  (`FaceStore.MODEL`) every photo is read again this way. A copy or a moved file is known by its print, and
+  "not this person" is handed on to it; so a photo that is gone keeps its rows while an unread one has the same size.
+- LiteRT 2.5.0 runs XNNPACK on one thread whatever it is told. The print model therefore runs without it.
+- Turning it off deletes every row, the model pack and the pending work, after one confirmation. `secure_delete` is on.
+- Face pictures are cut from the photo when shown and held only in the memory cache.
+- Features use `FaceRepository` and nothing else from `core/faces`, except `FaceImage` in `core/ui` to draw a face.
+- The viewer gets person ids (`ViewerSource.People`) and shows the photos that have all of them.
+- The People screens are not counted by `TrackScreens`, and `feature/people` does not use `core/stats`.
+- Never logged, counted or sent: names, number of people, that somebody was found, or that the feature is on.
+
 ## Search
 
-- `core/search` is the engine: `SearchIndex` is one reading of the library and `PlaceRepository.index` made ready to
-  search, built off the main thread only while `SearchRepository.index` is collected, and held in memory only.
+- `core/search` is the engine: `SearchIndex` is one reading of the library, `PlaceRepository.index` and the named,
+  not hidden people of `FaceRepository.index` made ready to search, built off the main thread only while
+  `SearchRepository.index` is collected, and held in memory only. It never waits for faces.
 - The viewer gets the words (`ViewerSource.Search`), not the ids, and searches again, so it survives the app being
   killed. The words are never stored elsewhere, logged or counted.
 - Search finds everything the app may see, whatever the WhatsApp-in-Photos setting says.

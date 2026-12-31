@@ -73,6 +73,8 @@ class ContrastTest {
             Pairing("hero card icon", onHeroCardIcon, heroCardIcon),
             // White text this large (the welcome headline) needs what an icon needs.
             Pairing("welcome headline", onHero, hero),
+            // The progress of looking for faces and of getting the face model.
+            Pairing("progress on the hero colour", onHero, heroTrack),
         )
     }
 

@@ -15,6 +15,7 @@ import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.ui.TepalTheme
+import com.dculus.tepal.core.ui.selection.ExtraAction
 import com.dculus.tepal.core.ui.selection.FakeFileChanges
 import com.dculus.tepal.core.ui.selection.FakeMedia
 import com.dculus.tepal.core.ui.selection.items
@@ -46,13 +47,17 @@ class SelectionScaffoldTest {
     private val media = FakeMedia(items(1L..3L))
     private val model by lazy { SelectionViewModel(media, changes, SavedStateHandle()) }
 
-    private fun show(onAddToAlbum: ((List<MediaItem>) -> Unit)? = null) = compose.setContent {
+    private fun show(
+        extraAction: ExtraAction? = null,
+        onAddToAlbum: ((List<MediaItem>) -> Unit)? = null,
+    ) = compose.setContent {
         TepalTheme {
             SelectionScaffold(
                 model,
                 aboveBar = { Text("copying") },
                 bottomBar = { Text("tabs") },
                 onAddToAlbum = onAddToAlbum,
+                extraAction = extraAction,
             ) { Box {} }
         }
     }
@@ -75,6 +80,19 @@ class SelectionScaffoldTest {
         button(R.string.select_favourite).assertExists()
         button(R.string.select_delete).assertExists()
         compose.onNode(hasText("copying")).assertExists()
+    }
+
+    @Test
+    fun `a page's own action takes the favourite's place, gets the items and ends selecting`() {
+        val taken = mutableListOf<List<Long>>()
+        show(extraAction = ExtraAction("Not Amma", { items -> taken += items.map { it.id } }))
+        model.selection.toggle(2)
+
+        button(R.string.select_favourite).assertDoesNotExist()
+        compose.onNode(hasClickAction() and hasText("Not Amma")).performClick()
+
+        assertEquals(listOf(listOf(2L)), taken)
+        assertEquals(false, model.selection.active)
     }
 
     @Test

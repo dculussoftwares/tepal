@@ -2,6 +2,8 @@ package com.dculus.tepal.core.data
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -16,7 +18,8 @@ object DatabaseModule {
     @Singleton
     fun database(@ApplicationContext context: Context): TepalDatabase =
         Room.databaseBuilder(context, TepalDatabase::class.java, "tepal.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addCallback(OverwriteDeleted)
             .build()
 
     @Provides
@@ -33,4 +36,14 @@ object DatabaseModule {
 
     @Provides
     fun photoSpots(database: TepalDatabase): PhotoSpotDao = database.photoSpots()
+
+    @Provides
+    fun faces(database: TepalDatabase): FaceDao = database.faces()
+}
+
+/** Deleted rows are overwritten, not only marked as free: faces and places must really be gone. */
+internal object OverwriteDeleted : RoomDatabase.Callback() {
+    override fun onOpen(db: SupportSQLiteDatabase) {
+        db.query("PRAGMA secure_delete = ON").use { it.moveToFirst() }
+    }
 }

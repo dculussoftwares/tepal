@@ -36,6 +36,18 @@ internal fun Context.readLicences(): List<Licence> {
             getString(R.string.licences_geonames_note),
             R.raw.licence_cc_by_geonames,
         ),
+        Licence(
+            "auraface",
+            getString(R.string.licences_auraface),
+            getString(R.string.licences_auraface_note),
+            R.raw.licence_apache_2_0,
+        ),
+        Licence(
+            "yunet",
+            getString(R.string.licences_yunet),
+            getString(R.string.licences_yunet_note),
+            R.raw.licence_mit_yunet,
+        ),
     )
     val json = resources.openRawResource(R.raw.aboutlibraries).bufferedReader().use { it.readText() }
     return borrowed + librariesIn(json)
@@ -64,4 +76,5 @@ private val licenceTexts = mapOf(
     // Only the Checker Framework annotations; the text names their authors.
     "MIT" to R.raw.licence_mit_checker,
     "ASDKL" to R.raw.licence_android_sdk,
+    "PCSDKToS" to R.raw.licence_play_core,
 )

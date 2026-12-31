@@ -1,0 +1,5 @@
+This part is made by Google and is not open source. It is used under the Play Core Software Development Kit Terms of Service:
+
+https://developer.android.com/guide/playcore/license
+
+It asks Google Play for the face model, and only if you turn on Face groups. No photo or face is sent.

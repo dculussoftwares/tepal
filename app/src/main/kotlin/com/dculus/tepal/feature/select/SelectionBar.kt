@@ -26,10 +26,14 @@ import androidx.compose.ui.text.style.TextAlign
 import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.TepalSelectionSizes
+import com.dculus.tepal.core.ui.selection.ExtraAction
 
 private const val LARGE_FONT = 1.5f
 
-/** The dark bar of actions on the selected items. A null [onAlbum] leaves that action out. */
+/**
+ * The dark bar of actions on the selected items. A null [onAlbum] leaves that action out. An [extra] action of the
+ * page comes first and takes the favourite action's place, which keeps four to a line.
+ */
 @Composable
 internal fun SelectionBar(
     favourite: Boolean,
@@ -38,6 +42,8 @@ internal fun SelectionBar(
     onAlbum: (() -> Unit)?,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    extra: ExtraAction? = null,
+    onExtra: () -> Unit = {},
 ) {
     val palette = LocalTepalPalette.current
     Surface(
@@ -56,11 +62,12 @@ internal fun SelectionBar(
             ),
         ) {
             val item = Modifier.weight(1f)
+            if (extra != null) Action(extra.icon, extra.label, onExtra, item)
             Action(R.drawable.ic_viewer_share, R.string.select_share, onShare, item)
-            if (favourite) {
-                Action(R.drawable.ic_viewer_heart, R.string.select_favourite, onFavourite, item)
-            } else {
-                Action(R.drawable.ic_viewer_heart_filled, R.string.select_unfavourite, onFavourite, item)
+            when {
+                extra != null -> Unit
+                favourite -> Action(R.drawable.ic_viewer_heart, R.string.select_favourite, onFavourite, item)
+                else -> Action(R.drawable.ic_viewer_heart_filled, R.string.select_unfavourite, onFavourite, item)
             }
             if (onAlbum != null) Action(R.drawable.ic_viewer_album, R.string.select_album, onAlbum, item)
             Action(R.drawable.ic_viewer_delete, R.string.select_delete, onDelete, item)
@@ -69,7 +76,11 @@ internal fun SelectionBar(
 }
 
 @Composable
-private fun Action(@DrawableRes icon: Int, label: Int, onClick: () -> Unit, modifier: Modifier) {
+private fun Action(@DrawableRes icon: Int, label: Int, onClick: () -> Unit, modifier: Modifier) =
+    Action(icon, stringResource(label), onClick, modifier)
+
+@Composable
+private fun Action(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(TepalSelectionSizes.BarGap, Alignment.CenterVertically),
@@ -80,7 +91,7 @@ private fun Action(@DrawableRes icon: Int, label: Int, onClick: () -> Unit, modi
     ) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(TepalSelectionSizes.BarIcon))
         Text(
-            stringResource(label),
+            label,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = TepalSelectionSizes.BarText),
             textAlign = TextAlign.Center,
         )

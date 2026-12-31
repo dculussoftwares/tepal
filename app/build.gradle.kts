@@ -77,6 +77,18 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Google Play delivers the face models apart from the app. An APK has no such pack, so debug builds carry them inside;
+    // -PbundleFaceModel=true does the same for a release APK that is not installed from Play.
+    assetPacks += ":facemodel"
+    sourceSets.getByName("debug").assets.directories.add("../facemodel/src/main/assets")
+    if (providers.gradleProperty("bundleFaceModel").orNull == "true") {
+        sourceSets.getByName("release").assets.directories.add("../facemodel/src/main/assets")
+    }
+    androidResources {
+        // Read by mapping the file, which a compressed one does not allow.
+        noCompress += "tflite"
+    }
+
     buildFeatures {
         compose = true
     }
@@ -153,6 +165,9 @@ dependencies {
         // Annotations only. Firebase brings 2.28, the device tests need 2.30, and both must get the same.
         implementation(libs.errorprone.annotations)
     }
+    implementation(libs.litert)
+    implementation(libs.play.asset.delivery)
+    implementation(libs.work.runtime)
     implementation(libs.profileinstaller)
     baselineProfile(project(":baselineprofile"))
 
@@ -163,6 +178,7 @@ dependencies {
     testImplementation(libs.coroutines.test)
     testImplementation(libs.turbine)
     testImplementation(libs.room.testing)
+    testImplementation(libs.work.testing)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.androidx.test.runner)

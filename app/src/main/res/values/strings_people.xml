@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="people_title">People</string>
+    <string name="people_settings">People settings</string>
+    <string name="people_loading">Loading people…</string>
+    <plurals name="people_photos">
+        <item quantity="one">%,d photo</item>
+        <item quantity="other">%,d photos</item>
+    </plurals>
+
+    <!-- Asking first -->
+    <string name="people_intro_title">Find photos by person</string>
+    <string name="people_intro_body">Tepal can group photos of the same face, so you can open everyone’s photos in one place.</string>
+    <string name="people_intro_stays">Stays on this phone</string>
+    <string name="people_intro_stays_hint">Faces and names are never uploaded or backed up</string>
+    <string name="people_intro_delete">Delete it any time</string>
+    <string name="people_intro_delete_hint">Turning this off deletes all face data</string>
+    <string name="people_intro_unchanged">Your photos don’t change</string>
+    <string name="people_intro_unchanged_hint">Nothing is written into them</string>
+    <string name="people_intro_download">One download of about 58 MB</string>
+    <string name="people_intro_download_hint">Turning this on gets it from Google Play</string>
+    <string name="people_turn_on">Turn on face groups</string>
+    <string name="people_not_now">Not now</string>
+
+    <!-- Getting the face model -->
+    <string name="people_getting">Getting the face model</string>
+    <string name="people_getting_mb">%,d MB</string>
+    <string name="people_getting_of">of %,d MB</string>
+    <string name="people_getting_body">You can leave this page. Google Play carries on with the download.</string>
+    <string name="people_wait_wifi">Waiting for Wi-Fi</string>
+    <string name="people_wait_wifi_body">The download starts by itself when Wi-Fi is connected.</string>
+    <string name="people_wait_confirm">Waiting for your answer</string>
+    <string name="people_wait_confirm_body">Google Play asks before it downloads this using mobile data.</string>
+    <string name="people_confirm_download">Continue download</string>
+    <string name="people_failed_space_title">Not enough free space</string>
+    <string name="people_failed_space_body">The face model couldn’t be saved. Free some space, then try again.</string>
+    <string name="people_failed_network_title">No internet connection</string>
+    <string name="people_failed_network_body">The face model couldn’t be downloaded. Connect to the internet, then try again.</string>
+    <string name="people_failed_play_title">Can’t set up face groups here</string>
+    <string name="people_failed_play_body">This copy of Tepal didn’t come from Google Play, so face groups can’t be set up here.</string>
+    <string name="people_failed_other_title">The download didn’t work</string>
+    <string name="people_failed_other_body">Google Play couldn’t get the face model. Try again in a while.</string>
+    <string name="people_try_again">Try again</string>
+
+    <!-- Looking for faces -->
+    <string name="people_scan_running">Looking for faces</string>
+    <string name="people_scan_paused">Paused</string>
+    <string name="people_scan_charger">Waiting for a charger</string>
+    <string name="people_scan_battery">Waiting for more battery</string>
+    <string name="people_scan_done">All photos checked</string>
+    <string name="people_checked">Photos checked</string>
+    <string name="people_checked_of">of %,d</string>
+    <string name="people_checked_value">%1$,d of %2$,d</string>
+    <string name="people_pause">Pause</string>
+    <string name="people_continue">Continue</string>
+    <string name="people_scan_leave_charging">You can leave this page. Tepal carries on in the background while your phone is charging.</string>
+    <string name="people_scan_leave_battery">You can leave this page. Tepal carries on in the background while the battery isn’t low.</string>
+    <string name="people_found">Found so far</string>
+    <string name="people_see">See people</string>
+    <string name="people_progress_link">See progress</string>
+    <string name="people_partial">Tepal can see only some of your photos, so people come from those.</string>
+
+    <!-- Everyone -->
+    <plurals name="people_named_count">
+        <item quantity="one">%,d named</item>
+        <item quantity="other">%,d named</item>
+    </plurals>
+    <plurals name="people_unnamed_count">
+        <item quantity="one">%,d without a name</item>
+        <item quantity="other">%,d without a name</item>
+    </plurals>
+    <string name="people_counts">%1$s, %2$s</string>
+    <string name="people_named">Named</string>
+    <string name="people_unnamed">Who are they?</string>
+    <string name="people_add_name">Add name</string>
+    <string name="people_no_name">No name</string>
+    <string name="people_no_name_yet">No name yet</string>
+    <string name="people_tile_named">%1$s, %2$s</string>
+    <string name="people_tile_unnamed">Person without a name, %s</string>
+    <string name="people_none_title">No faces found</string>
+    <string name="people_none_body">None of your photos show a face that can be grouped.</string>
+    <string name="people_none_yet_title">No faces found yet</string>
+    <string name="people_none_yet_body">People appear here as your photos are checked.</string>
+    <string name="people_all_hidden_title">Everyone is hidden</string>
+    <string name="people_all_hidden_body">Show people again from People settings.</string>
+
+    <!-- Naming -->
+    <string name="people_who">Who is this?</string>
+    <plurals name="people_who_in">
+        <item quantity="one">In %,d photo</item>
+        <item quantity="other">In %,d photos</item>
+    </plurals>
+    <plurals name="people_who_in_so_far">
+        <item quantity="one">In %,d photo so far</item>
+        <item quantity="other">In %,d photos so far</item>
+    </plurals>
+    <string name="people_face_to_name">The person to name</string>
+    <string name="people_name">Name</string>
+    <string name="people_name_private">Kept only in Tepal. Not linked to your contacts.</string>
+    <string name="people_cancel">Cancel</string>
+    <string name="people_save">Save</string>
+    <string name="people_namesake_title">There is already someone called %s</string>
+    <string name="people_namesake_body">If this is the same person, join them. All their photos go under %s. If not, use a different name.</string>
+    <string name="people_namesake_change">Change name</string>
+    <string name="people_namesake_join">Join them</string>
+
+    <!-- Same person? -->
+    <string name="people_same">Same person?</string>
+    <string name="people_same_count">%,d to check</string>
+    <string name="people_same_check">Check</string>
+    <string name="people_same_of">%1$,d of %2$,d</string>
+    <string name="people_same_stop">Stop checking</string>
+    <string name="people_same_second">Photos in the second group</string>
+    <string name="people_same_explain">Yes puts both groups under %s. You can undo it straight after.</string>
+    <string name="people_same_explain_unnamed">Yes puts both groups together. You can undo it straight after.</string>
+    <string name="people_same_no">No</string>
+    <string name="people_same_yes">Yes, same person</string>
+    <string name="people_same_skip">Not sure, skip</string>
+    <string name="people_same_done_title">Nothing left to check</string>
+    <string name="people_same_done_body">Tepal asks again when it isn’t sure about two groups.</string>
+    <string name="people_same_done_back">Back to People</string>
+
+    <!-- One person -->
+    <string name="people_person_subtitle">%1$s, %2$s</string>
+    <string name="people_years">%1$s to %2$s</string>
+    <string name="people_all">All</string>
+    <string name="people_with">With %s</string>
+    <string name="people_no_date">No date</string>
+    <string name="people_tap_select">Tap to select</string>
+    <string name="people_more_for">More for %s</string>
+    <string name="people_more">More for this person</string>
+    <string name="people_change_name">Change name</string>
+    <string name="people_main_photo">Choose main photo</string>
+    <string name="people_main_photo_hint">Shown on the People page</string>
+    <string name="people_main_photo_tap">Tap a photo</string>
+    <string name="people_join">Join with someone</string>
+    <string name="people_join_hint">When one person has two groups</string>
+    <string name="people_hide">Hide this person</string>
+    <string name="people_hide_hint">Photos stay. Undo it in People settings</string>
+    <string name="people_close">Close</string>
+    <string name="people_join_nobody_title">No one to join with</string>
+    <string name="people_join_nobody_body">There is only one person so far.</string>
+    <string name="people_join_title">Join these two?</string>
+    <string name="people_join_body">Both groups go under %s. You can undo it straight after.</string>
+    <string name="people_join_body_unnamed">Both groups become one. You can undo it straight after.</string>
+    <string name="people_join_confirm">Join</string>
+    <string name="people_not">Not %s</string>
+    <string name="people_not_unnamed">Not them</string>
+    <string name="people_empty_title">No photos left here</string>
+    <string name="people_empty_body">Undo to bring them back.</string>
+
+    <!-- After a change -->
+    <plurals name="people_taken_out">
+        <item quantity="one">Taken out of %2$s. The photo is still in Photos.</item>
+        <item quantity="other">Taken out of %2$s. The %1$,d photos are still in Photos.</item>
+    </plurals>
+    <plurals name="people_taken_out_unnamed">
+        <item quantity="one">Taken out. The photo is still in Photos.</item>
+        <item quantity="other">Taken out. The %,d photos are still in Photos.</item>
+    </plurals>
+    <string name="people_joined">Put together under %s.</string>
+    <string name="people_joined_unnamed">Put together.</string>
+    <string name="people_undo">Undo</string>
+    <string name="people_save_failed">Couldn’t save that. Try again.</string>
+    <string name="people_delete_failed">Some face data couldn’t be deleted. Tepal tries again when it next starts.</string>
+
+    <!-- Settings -->
+    <string name="people_group_switch">Group photos by face</string>
+    <string name="people_group_on">On. Turning this off deletes face data</string>
+    <string name="people_group_off">Off. No photos are checked</string>
+    <string name="people_charging_switch">Only check while charging</string>
+    <string name="people_charging_hint">Saves battery, but takes longer</string>
+    <string name="people_hidden">Hidden people</string>
+    <plurals name="people_hidden_count">
+        <item quantity="one">%,d person</item>
+        <item quantity="other">%,d people</item>
+    </plurals>
+    <string name="people_hidden_none">No one is hidden</string>
+    <string name="people_hidden_see">See</string>
+    <string name="people_show_again">Show again</string>
+    <string name="people_on_phone">On this phone</string>
+    <string name="people_space">Space used by face data</string>
+    <string name="people_note">Face groups can be wrong, especially for children and family members who look alike. Faces and names stay on this phone and are not included in backups, so a new phone has to check your photos again.</string>
+    <string name="people_off_title">Delete all face data?</string>
+    <plurals name="people_off_body">
+        <item quantity="one">This turns off face groups and deletes every group and the %,d name you added. Your photos are not deleted.</item>
+        <item quantity="other">This turns off face groups and deletes every group and the %,d names you added. Your photos are not deleted.</item>
+    </plurals>
+    <string name="people_off_body_no_names">This turns off face groups and deletes every group. Your photos are not deleted.</string>
+    <string name="people_off_confirm">Turn off and delete</string>
+</resources>

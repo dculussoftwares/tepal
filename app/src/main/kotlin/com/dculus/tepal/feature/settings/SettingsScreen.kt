@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -30,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
 import com.dculus.tepal.core.data.Settings
 import com.dculus.tepal.core.data.ThemeChoice
+import com.dculus.tepal.core.faces.FacesState
 import com.dculus.tepal.core.media.PhotoAccess
 import com.dculus.tepal.core.stats.ConsentChoices
 import com.dculus.tepal.core.stats.PRIVACY_POLICY_URL
@@ -49,6 +51,7 @@ internal data class SettingsUi(
     val managesMedia: Boolean?,
     val version: String,
     val choices: ConsentChoices = ConsentChoices(),
+    val faces: FacesLine = FacesLine(),
 )
 
 internal data class SettingsActions(
@@ -63,6 +66,7 @@ internal data class SettingsActions(
     val onSource: () -> Unit = {},
     val onPrivacy: () -> Unit = {},
     val onLicences: () -> Unit = {},
+    val onFaces: () -> Unit = {},
 )
 
 @Composable
@@ -70,12 +74,16 @@ internal fun SettingsScreen(
     onBack: () -> Unit,
     onOpenBin: () -> Unit,
     onLicences: () -> Unit,
+    /** The introduction to face groups. */
+    onOpenPeople: () -> Unit,
+    onOpenPeopleSettings: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val choices by viewModel.choices.collectAsStateWithLifecycle()
     val access by viewModel.access.collectAsStateWithLifecycle()
+    val faces by viewModel.faces.collectAsStateWithLifecycle()
     var managesMedia by remember { mutableStateOf(context.managesMedia()) }
     val request = rememberAccessRequest(viewModel::onAccessMayHaveChanged, context::openAppSettings)
     LifecycleResumeEffect(viewModel) {
@@ -86,7 +94,7 @@ internal fun SettingsScreen(
     }
     val version = remember(context) { context.versionName() }
     SettingsContent(
-        ui = SettingsUi(settings ?: return, access, managesMedia, version, choices),
+        ui = SettingsUi(settings ?: return, access, managesMedia, version, choices, faces),
         actions = SettingsActions(
             onBack = onBack,
             // With full access Android's dialog has nothing to offer; only its settings can reduce it.
@@ -100,6 +108,7 @@ internal fun SettingsScreen(
             onSource = { context.openWeb(SOURCE_URL) },
             onPrivacy = { context.openWeb(PRIVACY_POLICY_URL) },
             onLicences = onLicences,
+            onFaces = if (faces.state is FacesState.On) onOpenPeopleSettings else onOpenPeople,
         ),
     )
 }
@@ -146,6 +155,15 @@ internal fun SettingsContent(
                         allowed,
                     ) { actions.onManageMedia() }
                 }
+            }
+            SectionTitle(stringResource(R.string.settings_people))
+            SettingsCard {
+                SettingsRow(
+                    stringResource(R.string.settings_faces),
+                    facesText(ui.faces),
+                    stringResource(R.string.settings_open),
+                    actions.onFaces,
+                )
             }
             SectionTitle(stringResource(R.string.settings_app))
             SettingsCard {
@@ -212,6 +230,20 @@ internal fun SettingsContent(
             },
             onDismiss = { choosingTheme = false },
         )
+    }
+}
+
+/** Null, so no line at all, until the settings behind it have been read. */
+@Composable
+private fun facesText(faces: FacesLine): String? = when (faces.state) {
+    FacesState.Unknown -> null
+    FacesState.Off -> stringResource(R.string.settings_faces_off)
+    is FacesState.Getting -> stringResource(R.string.settings_faces_getting)
+    is FacesState.GetFailed -> stringResource(R.string.settings_faces_failed)
+    is FacesState.On -> when (faces.named) {
+        null -> stringResource(R.string.settings_faces_on)
+        0 -> stringResource(R.string.settings_faces_none_named)
+        else -> pluralStringResource(R.plurals.settings_faces_named, faces.named, faces.named)
     }
 }
 
