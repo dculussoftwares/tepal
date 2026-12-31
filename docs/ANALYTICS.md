@@ -30,7 +30,7 @@ through `https://tepal.dculus.com/_e/track` (a Worker in `dculus-infra` forwards
 website's client ID. Each event adds only `platform`, the app version and the time; the user agent gives the app and
 Android version. No ID is made or sent. OpenPanel works out country, region and city from the IP address, and a daily
 device code from the IP address and user agent. Nothing is queued on the phone: offline events are lost, and switching
-off drops what is waiting. Kept 25 months (`retention.sh` in `dculus-infra`).
+off drops what is waiting. No deletion limit yet: add `tepal` to `retention.sh` in `dculus-infra`, then state it in the privacy page.
 
 ## What the SDKs collect by themselves
 
