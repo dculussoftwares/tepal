@@ -63,11 +63,11 @@ import com.dculus.tepal.core.stats.StatsEvent
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.rememberMediaRequestLauncher
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.NoticeBar
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.SystemBarIcons
-import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalMediaTheme
 import com.dculus.tepal.core.ui.TepalViewerSizes
 import com.dculus.tepal.core.ui.thumbnailRequest
@@ -103,11 +103,11 @@ fun ViewerScreen(
     SystemBars(visible = state.controlsVisible)
 
     TepalMediaTheme {
-        CompositionLocalProvider(LocalContentColor provides TepalColors.OnDark) {
+        CompositionLocalProvider(LocalContentColor provides LocalTepalPalette.current.onMedia) {
             ViewerContent(model, state, onBack, onEdit, video)
         }
     }
-    // Sheets follow the phone's theme: white in light, as designed.
+    // Sheets follow the app's theme: white in Day, as designed.
     ViewerSheets(model, state, onAddToAlbum, video)
 }
 
@@ -153,7 +153,7 @@ private fun ViewerContent(
     }
     if (pager != null) PagerSync(state, pager, model::onSettled)
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(TepalColors.MediaBackground)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(LocalTepalPalette.current.media)) {
         val compact = maxHeight < TepalViewerSizes.CompactHeight
         val fastSwipeVelocityPx = with(LocalDensity.current) { FAST_SWIPE_VELOCITY_DP.toPx() }
         var filmStripVisible by remember(controls) { mutableStateOf(true) }
@@ -343,7 +343,7 @@ private fun SheetBackdrop(sheet: ViewerSheet?) {
     }
     val item = sheet.item
     val context = LocalContext.current
-    Box(Modifier.fillMaxSize().background(TepalColors.MediaBackground)) {
+    Box(Modifier.fillMaxSize().background(LocalTepalPalette.current.media)) {
         AsyncImage(
             model = remember(item.uri, item.modifiedAtSeconds) {
                 thumbnailRequest(context, item, BACKDROP_PX)
@@ -372,7 +372,7 @@ private fun LibraryFailed(model: ViewerViewModel) {
         PillButton(
             text = stringResource(R.string.viewer_try_again),
             onClick = model::retry,
-            colors = PillButtonColors.of(TepalColors.OnDark),
+            colors = PillButtonColors.of(LocalTepalPalette.current.onMedia),
             border = outline(),
         )
     }

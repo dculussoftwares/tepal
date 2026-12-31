@@ -37,7 +37,7 @@ import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.stats.Feature
 import com.dculus.tepal.core.stats.Stats
 import com.dculus.tepal.core.stats.StatsEvent
-import com.dculus.tepal.core.ui.TepalColors
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.TransferCard
 import com.dculus.tepal.core.ui.TransferRequests
 import com.dculus.tepal.core.ui.transferCardShown
@@ -110,9 +110,9 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
 
     TransferRequests()
     TrackScreens(navController)
-    // The viewer is dark in both themes, and so must be what is around the card below it.
+    // The viewer is dark in every theme, and so must be what is around the card below it.
     val overMedia = page?.destination?.hasRoute<ViewerRoute>() == true
-    Surface(color = if (overMedia) TepalColors.MediaBackground else MaterialTheme.colorScheme.background) {
+    Surface(color = if (overMedia) LocalTepalPalette.current.media else MaterialTheme.colorScheme.background) {
         Column {
             Box(
                 Modifier

@@ -31,9 +31,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
-import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalViewerColors
 import com.dculus.tepal.core.ui.TepalViewerSizes
@@ -65,7 +65,7 @@ fun ViewerTopBar(
                     if (item.isFavourite) R.string.viewer_remove_favourite else R.string.viewer_add_favourite,
                 ),
                 onClick = onFavourite,
-                tint = if (item.isFavourite) TepalViewerColors.FavouriteOn else TepalColors.OnDark,
+                tint = if (item.isFavourite) TepalViewerColors.FavouriteOn else LocalTepalPalette.current.onMedia,
             )
             TopIconButton(
                 icon = R.drawable.ic_viewer_info,
@@ -104,7 +104,7 @@ private fun Title(item: MediaItem, town: String?) {
             fontSize = TepalViewerSizes.SubtitleText,
             lineHeight = TepalViewerSizes.SubtitleLineHeight,
         ),
-        color = TepalColors.MutedTextOnDark,
+        color = LocalTepalPalette.current.mutedOnMedia,
     )
 }
 
@@ -113,7 +113,7 @@ private fun TopIconButton(
     @DrawableRes icon: Int,
     label: String,
     onClick: () -> Unit,
-    tint: Color = TepalColors.OnDark,
+    tint: Color = LocalTepalPalette.current.onMedia,
 ) {
     IconButton(onClick = onClick, modifier = Modifier.size(TepalSizes.MinTouchTarget)) {
         Icon(painterResource(icon), contentDescription = label, tint = tint, modifier = Modifier.size(TepalViewerSizes.TopIcon))
@@ -158,7 +158,10 @@ fun ViewerBottomBar(
                 text = stringResource(R.string.viewer_edit),
                 icon = R.drawable.ic_viewer_edit,
                 onClick = onEdit,
-                colors = PillButtonColors.of(TepalColors.Ink, container = TepalColors.Background),
+                colors = PillButtonColors.of(
+                    LocalTepalPalette.current.onLightButton,
+                    container = LocalTepalPalette.current.lightButton,
+                ),
                 modifier = pill,
             )
         }
@@ -168,7 +171,10 @@ fun ViewerBottomBar(
                 icon = R.drawable.ic_editor_crop,
                 onClick = videoTools.onTrim,
                 enabled = videoTools.enabled,
-                colors = PillButtonColors.of(TepalColors.Ink, container = TepalColors.Background),
+                colors = PillButtonColors.of(
+                    LocalTepalPalette.current.onLightButton,
+                    container = LocalTepalPalette.current.lightButton,
+                ),
                 modifier = if (large && narrow) pill else Modifier,
             )
             PillButton(
@@ -176,7 +182,7 @@ fun ViewerBottomBar(
                 icon = R.drawable.ic_viewer_image,
                 onClick = videoTools.onSaveFrame,
                 enabled = videoTools.enabled,
-                colors = PillButtonColors.of(TepalColors.OnDark),
+                colors = PillButtonColors.of(LocalTepalPalette.current.onMedia),
                 border = outline(),
                 modifier = pill,
             )
@@ -186,7 +192,7 @@ fun ViewerBottomBar(
                 text = stringResource(R.string.viewer_share),
                 icon = R.drawable.ic_viewer_share,
                 onClick = onShare,
-                colors = PillButtonColors.of(TepalColors.OnDark),
+                colors = PillButtonColors.of(LocalTepalPalette.current.onMedia),
                 border = outline(),
                 modifier = pill,
             )
@@ -198,7 +204,8 @@ fun ViewerBottomBar(
     }
 }
 
-fun outline() = BorderStroke(TepalViewerSizes.ButtonStroke, TepalColors.MutedTextOnDark)
+@Composable
+fun outline() = BorderStroke(TepalViewerSizes.ButtonStroke, LocalTepalPalette.current.mutedOnMedia)
 
 @Composable
 private fun CircleButton(@DrawableRes icon: Int, label: String, onClick: () -> Unit) {
@@ -212,7 +219,7 @@ private fun CircleButton(@DrawableRes icon: Int, label: String, onClick: () -> U
             Icon(
                 painterResource(icon),
                 contentDescription = label,
-                tint = TepalColors.OnDark,
+                tint = LocalTepalPalette.current.onMedia,
                 modifier = Modifier.size(TepalViewerSizes.CircleIcon),
             )
         }

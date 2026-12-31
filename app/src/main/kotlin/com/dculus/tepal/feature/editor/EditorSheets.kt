@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.dculus.tepal.R
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalColors
@@ -131,20 +132,20 @@ fun SavingOverlay(progress: Float, onCancel: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(TepalEditorSizes.SheetGap, Alignment.CenterVertically),
         modifier = Modifier
             .fillMaxSize()
-            .background(TepalColors.MediaBackground.copy(alpha = TepalEditorSizes.SAVING_ALPHA))
+            .background(LocalTepalPalette.current.media.copy(alpha = TepalEditorSizes.SAVING_ALPHA))
             .verticalScroll(rememberScrollState())
             .padding(TepalEditorSizes.PanelPadding),
     ) {
         Text(
             text = stringResource(R.string.editor_saving),
             style = MaterialTheme.typography.titleMedium,
-            color = TepalColors.OnDark,
+            color = LocalTepalPalette.current.onMedia,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         LinearProgressIndicator(
             progress = { progress },
             color = TepalColors.HeroGreen,
-            trackColor = TepalColors.MutedTextOnDark,
+            trackColor = LocalTepalPalette.current.mutedOnMedia,
         )
         PillButton(stringResource(R.string.editor_cancel), onCancel, colors = lightPill())
     }
