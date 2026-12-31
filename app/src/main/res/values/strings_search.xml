@@ -15,6 +15,16 @@
     <string name="search_nothing_title">Nothing found</string>
     <string name="search_nothing_body">You can search by place, album, file name, date or type, such as video.</string>
     <string name="search_nothing_no_places">Places are not searched, because Tepal can’t see where photos were taken.</string>
+    <string name="search_people">People</string>
+    <string name="search_faces_title">Find photos by person</string>
+    <string name="search_faces_body">Tepal can group photos of the same face. Faces and names stay on this phone.</string>
+    <string name="search_faces_see">See how</string>
+    <string name="search_faces_name">Name the people in your photos</string>
+    <string name="search_faces_close">Close this card</string>
+    <plurals name="search_person_photos">
+        <item quantity="one">%,d photo</item>
+        <item quantity="other">%,d photos</item>
+    </plurals>
     <plurals name="search_found">
         <item quantity="one">%,d item</item>
         <item quantity="other">%,d items</item>

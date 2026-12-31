@@ -7,6 +7,10 @@ import com.dculus.tepal.core.places.PlaceIndex
 import com.dculus.tepal.core.places.PlaceGroup
 import com.dculus.tepal.core.places.Place
 import androidx.lifecycle.SavedStateHandle
+import com.dculus.tepal.core.faces.person
+import com.dculus.tepal.core.faces.facesOn
+import com.dculus.tepal.core.faces.LinkFaceRepository
+import com.dculus.tepal.core.faces.FaceIndex
 import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.FailureReason
 import com.dculus.tepal.core.media.MediaRequestLauncher.Outcome
@@ -477,5 +481,33 @@ class ViewerViewModelTest {
         assertEquals(3, model.shown)
         assertEquals("Munnar", model.state.value.places.getValue(3).place.town)
         assertFalse(model.state.value.closed)
+    }
+
+    @Test
+    fun `swiping from people shows the photos with all of them, once their groups are read`() {
+        repository = FakeRepository(item(1), item(2), item(3), item(4))
+        val faces = LinkFaceRepository(facesOn(), FaceIndex())
+        val model = ViewerViewModel(
+            repository, changes, NoDetails, FakeLocationRemover(), ViewerSource.People(listOf(8, 9)), startId = 3,
+            SavedStateHandle(), faces = faces,
+        )
+        assertFalse("waits until the groups are read", model.state.value.loaded)
+
+        // One of the two is hidden: their page shows their photos all the same.
+        faces.index.value = FaceIndex(
+            people = listOf(person(8, "Amma", item(1), item(2), item(3))),
+            hidden = listOf(person(9, "Appa", item(1), item(3), item(4))),
+            ready = true,
+        )
+
+        assertEquals(listOf(1L, 3L), model.ids)
+        assertEquals(3, model.shown)
+    }
+
+    @Test
+    fun `the people the viewer swipes through survive the route`() {
+        val source = ViewerSource.People(listOf(8, 9))
+
+        assertEquals(source, ViewerRoute.of(source, 3).source)
     }
 }

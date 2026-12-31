@@ -4,6 +4,8 @@ import android.content.IntentSender
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.tepal.core.faces.FaceIndex
+import com.dculus.tepal.core.faces.FaceRepository
 import com.dculus.tepal.core.media.CopyFormat
 import com.dculus.tepal.core.media.FailureReason
 import com.dculus.tepal.core.media.MediaChanges
@@ -88,6 +90,7 @@ class ViewerViewModel(
     private val showWhatsApp: Boolean = true,
     private val places: PlaceRepository? = null,
     search: SearchRepository? = null,
+    faces: FaceRepository? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ViewerState(currentId = saved[KEY_CURRENT] ?: startId))
     val state = mutableState.asStateFlow()
@@ -102,7 +105,7 @@ class ViewerViewModel(
     private var library: List<MediaItem>? = null
     private var binned = emptySet<Long>()
 
-    /** The ids in the place or search being swiped through, null until known. */
+    /** The ids in the place, search or people being swiped through, null until known. */
     private var placed: Set<Long>? = null
 
     /** Sent to the bin and not yet answered, or restored and not yet back. The viewer stays open meanwhile. */
@@ -118,6 +121,16 @@ class ViewerViewModel(
             viewModelScope.launch {
                 search.ids(source.query).collect {
                     placed = it
+                    publish()
+                }
+            }
+        }
+        if (source is ViewerSource.People && faces != null) {
+            viewModelScope.launch {
+                faces.index.collect { index ->
+                    // Nothing is known until the saved groups have been read, as after the app was killed.
+                    if (!index.ready) return@collect
+                    placed = index.photosWithAll(source.ids)
                     publish()
                 }
             }
@@ -155,7 +168,8 @@ class ViewerViewModel(
 
     private fun publish() {
         val all = library?.let(::applyPendingFavourites) ?: return
-        if ((source is ViewerSource.Place || source is ViewerSource.Search) && placed == null) return
+        val picked = source is ViewerSource.Place || source is ViewerSource.Search || source is ViewerSource.People
+        if (picked && placed == null) return
         mutableState.update { old ->
             val returned = restoring?.takeIf { waiting -> all.any { it.id == waiting.id } }
             val items = all.forSource(source, returned?.id ?: old.currentId, showWhatsApp, placed.orEmpty())
@@ -440,4 +454,12 @@ class ViewerViewModel(
         if (hadPending) publish()
         onFailure
     }
+}
+
+/** The ids of the photos that show every one of [personIds], hidden people too. Nothing when one of them is gone. */
+private fun FaceIndex.photosWithAll(personIds: List<Long>): Set<Long> {
+    val everyone = (people + hidden).associateBy { it.id }
+    return personIds.map { id -> everyone[id]?.items.orEmpty().mapTo(HashSet()) { it.id } }
+        .reduceOrNull { all, next -> all.apply { retainAll(next) } }
+        .orEmpty()
 }

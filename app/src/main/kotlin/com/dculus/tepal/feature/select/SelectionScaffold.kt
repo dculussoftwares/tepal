@@ -36,6 +36,7 @@ import com.dculus.tepal.core.ui.ConfirmSheet
 import com.dculus.tepal.core.ui.NoticeBar
 import com.dculus.tepal.core.ui.TepalSelectionSizes
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.selection.ExtraAction
 
 /**
  * The frame around a screen whose items can be selected: while selecting, [bottomBar] gives way to the actions on the
@@ -53,6 +54,7 @@ fun SelectionScaffold(
     bottomBar: @Composable () -> Unit = {},
     onAddToAlbum: ((List<MediaItem>) -> Unit)? = null,
     beforeDelete: (suspend (List<MediaItem>) -> List<MediaItem>)? = null,
+    @Suppress("UNUSED_PARAMETER") extraAction: ExtraAction? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val state by model.state.collectAsStateWithLifecycle()

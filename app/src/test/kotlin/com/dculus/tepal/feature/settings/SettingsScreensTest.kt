@@ -21,6 +21,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.dculus.tepal.R
 import com.dculus.tepal.core.data.Settings
 import com.dculus.tepal.core.data.ThemeChoice
+import com.dculus.tepal.core.faces.facesOn
+import com.dculus.tepal.core.faces.FacesState
 import com.dculus.tepal.core.media.PhotoAccess
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalTheme
@@ -55,10 +57,11 @@ class SettingsScreensTest {
         access: PhotoAccess = PhotoAccess.All,
         settings: Settings = Settings(),
         managesMedia: Boolean? = false,
+        faces: FacesLine = FacesLine(FacesState.Off, 0),
     ) = compose.setContent {
         TepalTheme {
             SettingsContent(
-                SettingsUi(settings, access, managesMedia, "1.2.3"),
+                SettingsUi(settings, access, managesMedia, "1.2.3", faces = faces),
                 SettingsActions(
                     onBack = { done += "back" },
                     onChangeAccess = { done += "access" },
@@ -71,6 +74,7 @@ class SettingsScreensTest {
                     onSource = { done += "source" },
                     onPrivacy = { done += "privacy" },
                     onLicences = { done += "licences" },
+                    onFaces = { done += "faces" },
                 ),
             )
         }
@@ -143,6 +147,30 @@ class SettingsScreensTest {
         compose.onNode(hasText(text(R.string.theme_night)) and hasClickAction()).performClick()
 
         assertEquals(listOf("theme Night"), done)
+    }
+
+    @Test
+    fun `the face groups row says they are off and opens them`() {
+        show()
+
+        compose.onNode(hasText(text(R.string.settings_faces_off))).assertExists()
+        node(R.string.settings_faces).performScrollTo().performClick()
+
+        assertEquals(listOf("faces"), done)
+    }
+
+    @Test
+    fun `the face groups row counts the people who have a name`() {
+        show(faces = FacesLine(facesOn(), 6))
+
+        compose.onNode(hasText("On, 6 people named")).assertExists()
+    }
+
+    @Test
+    fun `one named person is one person`() {
+        show(faces = FacesLine(facesOn(), 1))
+
+        compose.onNode(hasText("On, 1 person named")).assertExists()
     }
 
     @Test

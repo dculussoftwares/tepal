@@ -41,6 +41,7 @@ import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.TransferCard
 import com.dculus.tepal.core.ui.TransferRequests
 import com.dculus.tepal.core.ui.transferCardShown
+import com.dculus.tepal.core.ui.selection.ExtraAction
 import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.feature.albums.AlbumFilter
 import com.dculus.tepal.feature.albums.CopyMoveRoute
@@ -56,6 +57,10 @@ import com.dculus.tepal.feature.cleanup.CleanUpRoute
 import com.dculus.tepal.feature.cleanup.cleanUpScreen
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.editor.editorScreen
+import com.dculus.tepal.feature.people.PeopleRoute
+import com.dculus.tepal.feature.people.PeopleSettingsRoute
+import com.dculus.tepal.feature.people.PersonRoute
+import com.dculus.tepal.feature.people.peopleScreens
 import com.dculus.tepal.feature.photos.photosDestination
 import com.dculus.tepal.feature.places.PlacesRoute
 import com.dculus.tepal.feature.places.PlaceRoute
@@ -72,6 +77,7 @@ import com.dculus.tepal.feature.video.TrimRoute
 import com.dculus.tepal.feature.video.rememberSaveFrame
 import com.dculus.tepal.feature.video.videoScreens
 import com.dculus.tepal.feature.viewer.VideoActions
+import com.dculus.tepal.feature.viewer.ViewerFacesViewModel
 import com.dculus.tepal.feature.viewer.ViewerRoute
 import com.dculus.tepal.feature.viewer.ViewerSource
 import com.dculus.tepal.feature.viewer.viewerScreen
@@ -103,6 +109,8 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
         onMakeSmaller = { navController.navigate(SmallerRoute(it.id)) { launchSingleTop = true } },
     )
     val openBin = { navController.navigate(BinRoute) { launchSingleTop = true } }
+    val openPeople = { navController.navigate(PeopleRoute) { launchSingleTop = true } }
+    val faces = hiltViewModel<ViewerFacesViewModel>().faces
     val places = hiltViewModel<PlacesViewModel>()
     val placeIndex = places.index.collectAsStateWithLifecycle()
     // For the viewer opened from a search; the tab has a model of its own.
@@ -140,6 +148,8 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             onAddToAlbum = { copyMove(it, null) },
                             onSettings = navController::openSettings,
                             onCleanUp = { navController.navigate(CleanUpRoute) { launchSingleTop = true } },
+                            onOpenPeople = openPeople,
+                            onOpenPerson = { navController.navigate(PersonRoute(it)) { launchSingleTop = true } },
                         )
                     }
                     cleanUpScreen(
@@ -147,7 +157,7 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                         onView = { ids, id ->
                             navController.navigate(ViewerRoute.of(ViewerSource.Group(ids), id)) { launchSingleTop = true }
                         },
-                        selectable = { check, content -> Selectable(onAddToAlbum = null, check, content) },
+                        selectable = { check, content -> Selectable(onAddToAlbum = null, check, content = content) },
                     )
                     albumsScreens(
                         navController,
@@ -156,6 +166,13 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                         },
                         copyMove = copyMove,
                         selectable = { content -> Selectable({ copyMove(it, null) }, content = content) },
+                    )
+                    peopleScreens(
+                        navController,
+                        onOpen = { item, ids -> navController.view(ViewerSource.People(ids), item) },
+                        selectable = { extra, content ->
+                            Selectable({ copyMove(it, null) }, extraAction = extra, content = content)
+                        },
                     )
                     placesScreens(
                         navController,
@@ -177,9 +194,17 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                         places = places.repository,
                         video = videoActions,
                         search = search,
+                        faces = faces,
                     )
                     videoScreens(onClose = { navController.popBackStack() })
-                    settingsScreens(navController, openBin)
+                    settingsScreens(
+                        navController,
+                        openBin,
+                        onOpenPeople = openPeople,
+                        onOpenPeopleSettings = {
+                            navController.navigate(PeopleSettingsRoute) { launchSingleTop = true }
+                        },
+                    )
                     editorScreen(
                         onClose = { navController.popBackStack<EditorRoute>(inclusive = true) },
                         onSaved = {
@@ -202,10 +227,16 @@ private fun NavHostController.view(source: ViewerSource, item: MediaItem) =
 private fun Selectable(
     onAddToAlbum: ((List<MediaItem>) -> Unit)?,
     beforeDelete: (suspend (List<MediaItem>) -> List<MediaItem>)? = null,
+    extraAction: ExtraAction? = null,
     content: @Composable (SelectionState) -> Unit,
 ) {
     val model = hiltViewModel<SelectionViewModel>()
-    SelectionScaffold(model, onAddToAlbum = onAddToAlbum, beforeDelete = beforeDelete) { padding ->
+    SelectionScaffold(
+        model,
+        onAddToAlbum = onAddToAlbum,
+        beforeDelete = beforeDelete,
+        extraAction = extraAction,
+    ) { padding ->
         Box(Modifier.padding(padding).consumeWindowInsets(padding)) { content(model.selection) }
     }
 }
@@ -223,6 +254,8 @@ private fun Tabs(
     onAddToAlbum: (List<MediaItem>) -> Unit,
     onSettings: () -> Unit,
     onCleanUp: () -> Unit,
+    onOpenPeople: () -> Unit,
+    onOpenPerson: (Long) -> Unit,
 ) {
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
@@ -247,8 +280,25 @@ private fun Tabs(
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
             photosDestination(selecting.selection, onOpen, onSettings)
-            albumsTab(onOpenAlbum, onSeeAll, onOpenBin, onSettings, onOpenPlaces, hasPlaces) { CleanUpCard(onCleanUp) }
-            searchDestination(selecting.selection, onOpenFound, onOpenAlbum, onOpenPlace, onSettings)
+            albumsTab(
+                onOpenAlbum,
+                onSeeAll,
+                onOpenBin,
+                onSettings,
+                onOpenPlaces,
+                hasPlaces,
+                cleanUp = { CleanUpCard(onCleanUp) },
+                onOpenPeople = onOpenPeople,
+            )
+            searchDestination(
+                selecting.selection,
+                onOpenFound,
+                onOpenAlbum,
+                onOpenPlace,
+                onSettings,
+                onOpenPerson,
+                onOpenPeople,
+            )
         }
     }
 }
