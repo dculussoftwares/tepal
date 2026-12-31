@@ -4,6 +4,8 @@
     <string name="tab_photos">Photos</string>
     <string name="tab_albums">Albums</string>
     <string name="back">Back</string>
+    <string name="loading_photos">Loading your photos…</string>
+    <string name="loading">Loading…</string>
 
     <string name="theme_title">Theme</string>
     <string name="theme_system">Phone\'s setting</string>

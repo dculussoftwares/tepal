@@ -114,6 +114,8 @@ object TepalSizes {
     val ButtonIcon = 18.dp
     val ButtonPadding = 16.dp
     val Divider = 1.dp
+    val LoadingSpinner = 40.dp
+    val LoadingStroke = 4.dp
 
     /** The side margin of screen content. */
     val ScreenPadding = 20.dp
