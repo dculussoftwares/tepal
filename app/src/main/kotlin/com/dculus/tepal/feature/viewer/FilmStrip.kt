@@ -17,8 +17,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,9 +46,19 @@ private const val ANIMATE_WITHIN = 8
 
 /** A lazy row, so only the handful of thumbnails on screen exist however large the library is. */
 @Composable
-fun FilmStrip(items: List<MediaItem>, current: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun FilmStrip(
+    items: List<MediaItem>,
+    current: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    onInteractingChanged: (Boolean) -> Unit = {},
+) {
+    val latestInteracting by rememberUpdatedState(onInteractingChanged)
     BoxWithConstraints(modifier.fillMaxWidth().height(TepalViewerSizes.StripHeight)) {
         val state = rememberLazyListState(current.coerceAtLeast(0))
+        val scrolling = state.isScrollInProgress
+        LaunchedEffect(scrolling) { latestInteracting(scrolling) }
+        DisposableEffect(Unit) { onDispose { latestInteracting(false) } }
         // Padding of half the width puts the current item, and also the first and last, in the middle.
         val side = ((maxWidth - TepalViewerSizes.StripCurrentWidth) / 2).coerceAtLeast(TepalViewerSizes.StripGap)
         LaunchedEffect(current, items.size, side) {

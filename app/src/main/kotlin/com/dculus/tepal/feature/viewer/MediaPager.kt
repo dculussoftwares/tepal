@@ -77,7 +77,7 @@ fun MediaPager(
             if (item.isVideo) {
                 VideoPage(item, playback?.takeIf { settled && it.id == item.id }, controls, description, onTap)
             } else {
-                PhotoPage(item, settled, rounded = controls, description, location, onTap)
+                PhotoPage(item, settled, description, location, onTap)
             }
         }
     }

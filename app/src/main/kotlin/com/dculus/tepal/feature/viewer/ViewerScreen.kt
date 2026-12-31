@@ -1,7 +1,14 @@
 package com.dculus.tepal.feature.viewer
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -16,7 +23,6 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,16 +31,27 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -51,13 +68,21 @@ import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.SystemBarIcons
 import com.dculus.tepal.core.ui.TepalColors
-import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalTheme
 import com.dculus.tepal.core.ui.TepalViewerSizes
 import com.dculus.tepal.core.ui.thumbnailRequest
+import kotlin.math.abs
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 private const val BACKDROP_PX = 1080
+private val FILM_STRIP_AUTO_HIDE_DELAY = 2.seconds
+private const val RAPID_SWIPE_WINDOW_MS = 1_800L
+private const val FAST_FLICK_PAGE_WINDOW_MS = 600L
+private val FAST_SWIPE_VELOCITY_DP = 1_500.dp
+private const val UNSET_MS = -1L
 
 @Composable
 fun ViewerScreen(
@@ -130,6 +155,48 @@ private fun ViewerContent(
 
     BoxWithConstraints(Modifier.fillMaxSize().background(TepalColors.MediaBackground)) {
         val compact = maxHeight < TepalViewerSizes.CompactHeight
+        val fastSwipeVelocityPx = with(LocalDensity.current) { FAST_SWIPE_VELOCITY_DP.toPx() }
+        var filmStripVisible by remember(controls) { mutableStateOf(true) }
+        var filmStripInteracting by remember { mutableStateOf(false) }
+        var filmStripActivity by remember { mutableIntStateOf(0) }
+        var fastSwipeTick by remember { mutableIntStateOf(0) }
+        var lastPageChangeMs by remember { mutableLongStateOf(UNSET_MS) }
+        var lastFastSwipeMs by remember { mutableLongStateOf(UNSET_MS) }
+        var lastThumbnailSelectMs by remember { mutableLongStateOf(UNSET_MS) }
+        val filmStripAvailable = controls && current != null && pager != null && !compact
+        fun revealFilmStrip() {
+            if (controls && !compact) {
+                filmStripVisible = true
+                filmStripActivity++
+            }
+        }
+        LaunchedEffect(pager) {
+            if (pager == null) return@LaunchedEffect
+            snapshotFlow { pager.currentPage }.drop(1).collect {
+                val now = withFrameNanos { it / 1_000_000L }
+                if (lastThumbnailSelectMs != UNSET_MS && now - lastThumbnailSelectMs <= FAST_FLICK_PAGE_WINDOW_MS) {
+                    return@collect
+                }
+                val rapid = lastPageChangeMs != UNSET_MS && now - lastPageChangeMs <= RAPID_SWIPE_WINDOW_MS
+                val fast = lastFastSwipeMs != UNSET_MS && now - lastFastSwipeMs <= FAST_FLICK_PAGE_WINDOW_MS
+                lastPageChangeMs = now
+                if (rapid || fast) revealFilmStrip()
+            }
+        }
+        LaunchedEffect(fastSwipeTick) {
+            if (fastSwipeTick == 0) return@LaunchedEffect
+            val now = withFrameNanos { it / 1_000_000L }
+            lastFastSwipeMs = now
+            if (lastPageChangeMs != UNSET_MS && now - lastPageChangeMs <= FAST_FLICK_PAGE_WINDOW_MS) {
+                revealFilmStrip()
+            }
+        }
+        LaunchedEffect(filmStripAvailable, filmStripVisible, filmStripInteracting, filmStripActivity, state.sheet != null) {
+            if (filmStripAvailable && filmStripVisible && !filmStripInteracting && state.sheet == null) {
+                delay(FILM_STRIP_AUTO_HIDE_DELAY)
+                filmStripVisible = false
+            }
+        }
         // Not the keyboard: the picture behind the rename dialog should not move when it opens.
         val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
         Column(Modifier.fillMaxSize().then(if (controls) Modifier.windowInsetsPadding(bars) else Modifier)) {
@@ -150,7 +217,6 @@ private fun ViewerContent(
                     .then(
                         if (controls) {
                             Modifier.padding(
-                                horizontal = TepalViewerSizes.FrameMargin,
                                 vertical = if (compact) TepalViewerSizes.StripGap else TepalViewerSizes.FrameTopGap,
                             )
                         } else {
@@ -160,7 +226,15 @@ private fun ViewerContent(
             ) {
                 if (pager != null) {
                     MediaPager(
-                        items, pager, controls, playback, location, model::toggleControls, Modifier.fillMaxSize(),
+                        items,
+                        pager,
+                        controls,
+                        playback,
+                        location,
+                        model::toggleControls,
+                        Modifier
+                            .fillMaxSize()
+                            .detectFastHorizontalSwipe(fastSwipeVelocityPx) { fastSwipeTick++ },
                     )
                 } else if (state.failed) {
                     LibraryFailed(model)
@@ -172,12 +246,25 @@ private fun ViewerContent(
                     if (playback != null && !playback.failed) VideoControls(playback, compact)
                 }
                 if (pager != null && !compact) {
-                    FilmStrip(
-                        items = items,
-                        current = pager.currentPage,
-                        onSelect = { scope.launch { pager.scrollToPage(it) } },
-                        modifier = Modifier.padding(bottom = TepalViewerSizes.FrameTopGap),
-                    )
+                    AnimatedVisibility(
+                        visible = filmStripVisible,
+                        enter = fadeIn() + expandVertically(expandFrom = Alignment.Bottom),
+                        exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Bottom),
+                    ) {
+                        FilmStrip(
+                            items = items,
+                            current = pager.currentPage,
+                            onSelect = {
+                                filmStripActivity++
+                                scope.launch {
+                                    lastThumbnailSelectMs = withFrameNanos { nanos -> nanos / 1_000_000L }
+                                    pager.scrollToPage(it)
+                                }
+                            },
+                            onInteractingChanged = { filmStripInteracting = it },
+                            modifier = Modifier.padding(bottom = TepalViewerSizes.FrameTopGap),
+                        )
+                    }
                 }
                 ViewerBottomBar(
                     isVideo = current.isVideo,
@@ -215,6 +302,37 @@ private fun ViewerContent(
     }
 }
 
+/** Reports quick single-finger horizontal swipes without consuming events from the pager or zoom gestures. */
+@Composable
+private fun Modifier.detectFastHorizontalSwipe(minVelocityPx: Float, onFastSwipe: () -> Unit): Modifier {
+    val latestOnFastSwipe by rememberUpdatedState(onFastSwipe)
+    return pointerInput(minVelocityPx) {
+        awaitEachGesture {
+            val tracker = VelocityTracker()
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            tracker.addPosition(down.uptimeMillis, down.position)
+            var pointerId = down.id
+            var multiTouch = false
+            while (true) {
+                val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+                if (event.changes.count { it.pressed } > 1) multiTouch = true
+                val change = event.changes.firstOrNull { it.id == pointerId } ?: event.changes.firstOrNull() ?: break
+                pointerId = change.id
+                tracker.addPosition(change.uptimeMillis, change.position)
+                if (event.changes.none { it.pressed }) {
+                    if (!multiTouch) {
+                        val velocity = tracker.calculateVelocity()
+                        if (abs(velocity.x) >= minVelocityPx && abs(velocity.x) > abs(velocity.y)) {
+                            latestOnFastSwipe()
+                        }
+                    }
+                    break
+                }
+            }
+        }
+    }
+}
+
 /** While a sheet is open the picture moves to the top, as designed, so it stays in sight. */
 @Composable
 private fun SheetBackdrop(sheet: ViewerSheet?) {
@@ -234,8 +352,7 @@ private fun SheetBackdrop(sheet: ViewerSheet?) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(height)
-                .clip(RoundedCornerShape(TepalRadii.LargePhoto)),
+                .height(height),
         )
     }
 }

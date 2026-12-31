@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,14 +29,12 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
@@ -49,7 +46,6 @@ import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.SliderThumb
 import com.dculus.tepal.core.ui.TepalColors
-import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalViewerColors
 import com.dculus.tepal.core.ui.TepalViewerSizes
 
@@ -63,7 +59,6 @@ fun VideoPage(
     description: String,
     onTap: () -> Unit,
 ) {
-    val radius = if (controls) TepalRadii.LargePhoto else 0.dp
     if (playback?.failed == true) return UnreadableFile(stringResource(R.string.viewer_cannot_play), onTap)
 
     Box(
@@ -75,18 +70,16 @@ fun VideoPage(
     ) {
         var covered = true
         if (playback != null) {
-            // A texture, not a surface view, so it takes rounded corners and moves with the back gesture.
+            // A texture, not a surface view, so it moves with the back gesture.
             val presentation = rememberPresentationState(playback.player)
             PlayerSurface(
                 playback.player,
-                Modifier
-                    .resizeWithContentScale(ContentScale.Fit, presentation.videoSizeDp)
-                    .clip(RoundedCornerShape(radius)),
+                Modifier.resizeWithContentScale(ContentScale.Fit, presentation.videoSizeDp),
                 SURFACE_TYPE_TEXTURE_VIEW,
             )
             covered = presentation.coverSurface
         }
-        if (covered) Placeholder(item, radius)
+        if (covered) Placeholder(item)
         if (playback != null && controls) PlayButton(playback)
     }
 }

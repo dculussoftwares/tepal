@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,23 +27,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.dculus.tepal.R
@@ -52,13 +39,11 @@ import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalColors
-import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalViewerSizes
 import com.dculus.tepal.core.ui.thumbnailRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import me.saket.telephoto.zoomable.ZoomableState
 import me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage
 import me.saket.telephoto.zoomable.rememberZoomableImageState
 import me.saket.telephoto.zoomable.rememberZoomableState
@@ -67,12 +52,11 @@ import me.saket.telephoto.zoomable.zoomable
 private const val PLACEHOLDER_PX = 512
 private const val ANIMATION_MAX_PX = 2048
 
-/** One photo in the pager. [rounded] is off when the controls are hidden and it fills the screen. */
+/** One photo in the pager. */
 @Composable
 fun PhotoPage(
     item: MediaItem,
     settled: Boolean,
-    rounded: Boolean,
     description: String,
     location: LocationAccess,
     onTap: () -> Unit,
@@ -83,16 +67,15 @@ fun PhotoPage(
     // A page that is swiped away must not come back still zoomed.
     if (!settled) LaunchedEffect(Unit) { zoomable.resetZoom(SnapSpec()) }
 
-    val radius = if (rounded) TepalRadii.LargePhoto else 0.dp
     val animated = rememberAnimation(item)
     when {
         failed -> UnreadablePhoto(location, onTap)
-        animated != null -> AnimatedPhoto(animated, settled, radius, description, onTap)
+        animated != null -> AnimatedPhoto(animated, settled, description, onTap)
         else -> {
             val context = LocalContext.current
             val state = rememberZoomableImageState(zoomable)
             Box(Modifier.fillMaxSize()) {
-                if (!state.isImageDisplayed) Placeholder(item, radius)
+                if (!state.isImageDisplayed) Placeholder(item)
                 ZoomableAsyncImage(
                     model = remember(item.uri, item.modifiedAtSeconds) {
                         ImageRequest.Builder(context)
@@ -105,38 +88,16 @@ fun PhotoPage(
                     contentDescription = description,
                     state = state,
                     onClick = { onTap() },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .roundContent(zoomable, radius),
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }
     }
 }
 
-/** Rounds the corners of the picture itself, which moves and grows with zoom. */
-private fun Modifier.roundContent(state: ZoomableState, radius: Dp) = graphicsLayer {
-    if (radius > 0.dp) {
-        val bounds = state.transformedContentBounds
-        clip = true
-        shape = if (bounds.isEmpty) RectangleShape else RoundedPart(bounds, radius)
-    }
-}
-
-/** A rounded rectangle over [bounds], cut off at the edges of the layer. */
-private data class RoundedPart(val bounds: Rect, val radius: Dp) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val visible = bounds.intersect(Rect(0f, 0f, size.width, size.height))
-        val corner = with(density) { radius.toPx() }
-        return Outline.Rounded(
-            RoundRect(visible.left, visible.top, visible.right, visible.bottom, corner, corner),
-        )
-    }
-}
-
 /** The small picture, in the same place the full one will take. */
 @Composable
-fun Placeholder(item: MediaItem, radius: Dp) {
+fun Placeholder(item: MediaItem) {
     val context = LocalContext.current
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AsyncImage(
@@ -145,9 +106,7 @@ fun Placeholder(item: MediaItem, radius: Dp) {
             },
             contentDescription = null,
             contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .fitted(item)
-                .clip(RoundedCornerShape(radius)),
+            modifier = Modifier.fitted(item),
         )
     }
 }
@@ -231,7 +190,6 @@ private fun rememberAnimation(item: MediaItem): AnimatedImageDrawable? {
 private fun AnimatedPhoto(
     drawable: AnimatedImageDrawable,
     settled: Boolean,
-    radius: Dp,
     description: String,
     onTap: () -> Unit,
 ) {
@@ -258,9 +216,7 @@ private fun AnimatedPhoto(
         Image(
             painter = painter,
             contentDescription = description,
-            modifier = Modifier
-                .aspectRatio(painter.intrinsicSize.width / painter.intrinsicSize.height)
-                .clip(RoundedCornerShape(radius)),
+            modifier = Modifier.aspectRatio(painter.intrinsicSize.width / painter.intrinsicSize.height),
         )
     }
 }
