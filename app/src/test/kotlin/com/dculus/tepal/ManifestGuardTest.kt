@@ -71,6 +71,13 @@ class ManifestGuardTest {
     }
 
     @Test
+    fun `WorkManager cannot start by itself`() {
+        manifests.forEach { manifest ->
+            assertEquals(emptyList<String>(), manifest.named("meta-data").filter { "WorkManagerInitializer" in it })
+        }
+    }
+
+    @Test
     fun `everything Firebase could collect is off until asked for`() {
         manifests.forEach { manifest ->
             val data = manifest.getElementsByTagName("meta-data")

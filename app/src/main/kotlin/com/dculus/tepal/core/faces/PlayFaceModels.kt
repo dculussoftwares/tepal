@@ -154,7 +154,7 @@ internal class PlayFaceModels(
     }
 
     private suspend fun Task<*>.finished(): Boolean = suspendCancellableCoroutine { waiting ->
-        addOnCompleteListener { waiting.resume(it.isSuccessful) }
+        addOnCompleteListener(Runnable::run) { waiting.resume(it.isSuccessful) }
     }
 }
 

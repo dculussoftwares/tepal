@@ -35,8 +35,11 @@ internal class ModelFiles(val finder: ByteBuffer, val print: ByteBuffer)
 
 internal class LiteRtFaceReader(private val resolver: ContentResolver, files: ModelFiles, threads: Int) : FaceReader {
     private val finder = Interpreter(files.finder, Interpreter.Options().setNumThreads(threads))
+
+    // Without XNNPACK, which in LiteRT 2.5.0 stays on one thread whatever it is told. With four threads the plain kernels
+    // take half the time and give the same prints (0.999 alike).
     private val printer = try {
-        Interpreter(files.print, Interpreter.Options().setNumThreads(threads))
+        Interpreter(files.print, Interpreter.Options().setNumThreads(threads).setUseXNNPACK(false))
     } catch (e: Throwable) {
         finder.close()
         throw e

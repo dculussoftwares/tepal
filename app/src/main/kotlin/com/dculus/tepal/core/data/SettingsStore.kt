@@ -16,6 +16,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +25,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** Saved by name. [System] is Day, or Tepal when the phone is dark. */
 enum class ThemeChoice { System, Day, Night, Tepal }
@@ -69,6 +72,7 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
     )
 
     private val current = MutableStateFlow<Settings?>(null)
+    private val saving = Mutex()
 
     /** Null until the file has been read. */
     val settings: StateFlow<Settings?> = current.asStateFlow()
@@ -114,9 +118,10 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
     ) {
         // Shown at once; saving follows.
         current.update { next(it ?: Settings()) }
-        scope.launch {
+        // Joining the queue before this returns keeps two quick changes in order.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
-                store.edit { it.write() }
+                saving.withLock { store.edit { it.write() } }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

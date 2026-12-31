@@ -62,6 +62,9 @@ internal class DefaultFaceRepository(
     private val compute: CoroutineDispatcher,
     scan: CoroutineDispatcher,
     now: () -> Long,
+    /** Changes to the library often come several at a time. */
+    private val settleMillis: Long = 2_000,
+    private val againMillis: Long = 1_000,
 ) : FaceRepository {
     /** [left] of [total] photos have not been looked at. */
     private data class Progress(val total: Int, val left: Int)
@@ -210,7 +213,7 @@ internal class DefaultFaceRepository(
                 progress.first { it != null && it.left > 0 }
                 scanner.run()
                 // After a full pass the count needs a moment to follow, and after a failure there is no hurry.
-                delay(AGAIN_MILLIS)
+                delay(againMillis)
             }
         }
     }
@@ -246,7 +249,7 @@ internal class DefaultFaceRepository(
             }
         }.collectLatest { seen ->
             if (seen == null) return@collectLatest
-            delay(SETTLE_MILLIS)
+            delay(settleMillis)
             quietly { forgetGone(seen.first, seen.second) }
         }
     }
@@ -348,8 +351,6 @@ internal class DefaultFaceRepository(
 
     private companion object {
         const val KEEP_MILLIS = 5_000L
-        const val AGAIN_MILLIS = 1_000L
-        const val SETTLE_MILLIS = 2_000L
         const val READY_MILLIS = 60_000L
     }
 }
