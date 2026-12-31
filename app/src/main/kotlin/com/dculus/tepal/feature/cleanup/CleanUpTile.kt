@@ -94,10 +94,10 @@ internal fun CleanUpTile(
                         .background(TepalColors.Ink, CircleShape),
                 ) {
                     Icon(
-                        painterResource(R.drawable.ic_viewer_star_filled),
+                        painterResource(R.drawable.ic_viewer_heart_filled),
                         contentDescription = null,
                         tint = TepalColors.LightGreen,
-                        modifier = Modifier.size(TepalCleanUpSizes.Star),
+                        modifier = Modifier.size(TepalCleanUpSizes.Heart),
                     )
                 }
             }

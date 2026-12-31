@@ -422,7 +422,7 @@ object TepalCleanUpSizes {
     val CardPadding = 18.dp
     /** Bold text this large may be white on the hero green; the design's 15 is too small to read there. */
     val CardTitle = 19.sp
-    val Star = 16.dp
+    val Heart = 16.dp
     val Badge = 24.dp
 }
 

@@ -55,9 +55,13 @@ class FakeRepository(vararg items: MediaItem) : MediaRepository {
     override val bin = MutableStateFlow<MediaState>(MediaState.Ready(emptyList()))
     override val albums = emptyFlow<List<Album>>()
 
+    var refreshes = 0
+
     override fun onAccessMayHaveChanged() = Unit
 
-    override fun refresh() = Unit
+    override fun refresh() {
+        refreshes++
+    }
 
     val items get() = (library.value as MediaState.Ready).items
 

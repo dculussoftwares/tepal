@@ -108,6 +108,8 @@ class ViewerViewModel(
     /** Sent to the bin and not yet answered, or restored and not yet back. The viewer stays open meanwhile. */
     private var binning: MediaItem? = null
     private var restoring: MediaItem? = null
+    /** Target favourite state until MediaStore reports it (or the request fails or is refused). */
+    private val pendingFavourites = HashMap<Long, Boolean>()
     private var preparing: Job? = null
 
     init {
@@ -152,7 +154,7 @@ class ViewerViewModel(
     }
 
     private fun publish() {
-        val all = library ?: return
+        val all = library?.let(::applyPendingFavourites) ?: return
         if ((source is ViewerSource.Place || source is ViewerSource.Search) && placed == null) return
         mutableState.update { old ->
             val returned = restoring?.takeIf { waiting -> all.any { it.id == waiting.id } }
@@ -180,6 +182,23 @@ class ViewerViewModel(
         }
         saved[KEY_CURRENT] = mutableState.value.currentId
         binning?.takeIf { it.id in binned }?.let(::offerUndo)
+    }
+
+    private fun applyPendingFavourites(all: List<MediaItem>): List<MediaItem> {
+        if (pendingFavourites.isEmpty()) return all
+        val seen = HashSet<Long>(pendingFavourites.size)
+        val updated = all.map { item ->
+            val target = pendingFavourites[item.id] ?: return@map item
+            seen.add(item.id)
+            if (item.isFavourite == target) {
+                pendingFavourites.remove(item.id)
+                item
+            } else {
+                item.copy(isFavourite = target)
+            }
+        }
+        pendingFavourites.keys.retainAll(seen)
+        return updated
     }
 
     private fun ViewerSheet.withItem(item: MediaItem): ViewerSheet = when (this) {
@@ -224,10 +243,31 @@ class ViewerViewModel(
     fun showMessage(message: ViewerMessage) = mutableState.update { it.copy(message = message) }
 
     fun toggleFavourite() {
+        if (preparing?.isActive == true) return
         val item = state.value.current ?: return
-        prepare {
-            prompt(changes.favouriteRequests(listOf(item.uri), !item.isFavourite)) { used(Feature.Favourite, it) }
+        val target = !item.isFavourite
+        val optimistic = changes.skipsSystemConfirmation()
+        if (optimistic) {
+            pendingFavourites[item.id] = target
+            publish()
         }
+        prepare {
+            val asked = prompt(changes.favouriteRequests(listOf(item.uri), target)) { outcome ->
+                used(Feature.Favourite, outcome)
+                if (outcome.approvedRequests > 0) {
+                    pendingFavourites[item.id] = target
+                    publish()
+                    repository.refresh()
+                } else if (optimistic) {
+                    clearPendingFavourite(item.id)
+                }
+            }
+            if (!asked && optimistic) clearPendingFavourite(item.id)
+        }
+    }
+
+    private fun clearPendingFavourite(id: Long) {
+        if (pendingFavourites.remove(id) != null) publish()
     }
 
     /** Exactly one confirmation: ours when Android shows none, otherwise only Android's. */
@@ -394,7 +434,10 @@ class ViewerViewModel(
     } catch (e: Exception) {
         binning = null
         restoring = null
+        val hadPending = pendingFavourites.isNotEmpty()
+        pendingFavourites.clear()
         showMessage(ViewerMessage.Failed)
+        if (hadPending) publish()
         onFailure
     }
 }

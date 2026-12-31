@@ -60,7 +60,7 @@ fun ViewerTopBar(
         }
         if (item != null) {
             TopIconButton(
-                icon = if (item.isFavourite) R.drawable.ic_viewer_star_filled else R.drawable.ic_viewer_star,
+                icon = if (item.isFavourite) R.drawable.ic_viewer_heart_filled else R.drawable.ic_viewer_heart,
                 label = stringResource(
                     if (item.isFavourite) R.string.viewer_remove_favourite else R.string.viewer_add_favourite,
                 ),

@@ -57,9 +57,9 @@ internal fun SelectionBar(
             val item = Modifier.weight(1f)
             Action(R.drawable.ic_viewer_share, R.string.select_share, onShare, item)
             if (favourite) {
-                Action(R.drawable.ic_viewer_star, R.string.select_favourite, onFavourite, item)
+                Action(R.drawable.ic_viewer_heart, R.string.select_favourite, onFavourite, item)
             } else {
-                Action(R.drawable.ic_viewer_star_filled, R.string.select_unfavourite, onFavourite, item)
+                Action(R.drawable.ic_viewer_heart_filled, R.string.select_unfavourite, onFavourite, item)
             }
             if (onAlbum != null) Action(R.drawable.ic_viewer_album, R.string.select_album, onAlbum, item)
             Action(R.drawable.ic_viewer_delete, R.string.select_delete, onDelete, item)

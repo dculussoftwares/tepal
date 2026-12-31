@@ -196,6 +196,7 @@ class SelectionViewModel @Inject constructor(
             if (count > 0) {
                 used(Feature.Favourite, count)
                 show(if (favourite) SelectMessage.Favourited(count) else SelectMessage.Unfavourited(count))
+                repository.refresh()
             }
         }
     }

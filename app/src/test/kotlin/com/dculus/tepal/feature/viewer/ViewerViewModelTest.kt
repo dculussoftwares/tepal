@@ -193,6 +193,36 @@ class ViewerViewModelTest {
     }
 
     @Test
+    fun `favourite updates right away when Android needs no question, and reverts if refused`() {
+        changes.skipsConfirmation = true
+        val model = viewer(1)
+
+        model.toggleFavourite()
+        assertTrue(model.state.value.current!!.isFavourite)
+
+        refuse()
+        assertFalse(model.state.value.current!!.isFavourite)
+    }
+
+    @Test
+    fun `favourite updates on approval and refreshes right away`() {
+        val model = viewer(1)
+
+        model.toggleFavourite()
+        assertFalse(model.state.value.current!!.isFavourite)
+
+        agree()
+        assertTrue(model.state.value.current!!.isFavourite)
+        assertEquals(1, repository.refreshes)
+
+        // A stale emission does not undo it, and the confirming emission clears the override.
+        repository.set(item(1, favourite = false))
+        assertTrue(model.state.value.current!!.isFavourite)
+        repository.set(item(1, favourite = true))
+        assertTrue(model.state.value.current!!.isFavourite)
+    }
+
+    @Test
     fun `a page that is not in the list is never made current`() {
         val model = viewer(1, 2)
 
