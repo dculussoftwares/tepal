@@ -1,6 +1,7 @@
 package com.dculus.tepal.feature.photos
 
 import app.cash.turbine.test
+import com.dculus.tepal.core.data.ThemeChoice
 import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.PhotoAccess
 import com.dculus.tepal.core.media.item
@@ -78,4 +79,17 @@ class PhotosViewModelTest {
             assertEquals(PhotosUiState.Empty(partial = false, shared = 1), expectMostRecentItem())
         }
     }
+
+    @Test
+    fun `the theme follows the setting, and choosing one saves it`() = runTest(dispatcher) {
+        val saved = MutableStateFlow(ThemeChoice.Night)
+        val viewModel = PhotosViewModel(repository, dispatcher, theme = saved, saveTheme = { saved.value = it })
+
+        viewModel.theme.test {
+            assertEquals(ThemeChoice.Night, expectMostRecentItem())
+            viewModel.setTheme(ThemeChoice.Day)
+            assertEquals(ThemeChoice.Day, awaitItem())
+        }
+    }
+
 }

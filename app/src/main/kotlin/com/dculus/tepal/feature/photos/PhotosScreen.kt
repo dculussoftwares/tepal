@@ -34,6 +34,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
+import com.dculus.tepal.core.data.ThemeChoice
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.PhotoPermissions
 import com.dculus.tepal.core.places.PlaceName
@@ -48,6 +49,7 @@ import com.dculus.tepal.core.ui.ScreenTitle
 import com.dculus.tepal.core.ui.SettingsButton
 import com.dculus.tepal.core.ui.Swap
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.ThemeSheet
 import com.dculus.tepal.core.ui.pinchToResizeGrid
 import com.dculus.tepal.core.ui.rememberGridColumns
 import com.dculus.tepal.core.ui.rememberPinchGridState
@@ -62,6 +64,7 @@ data class PhotosActions(
     val onOpenSettings: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onSettings: () -> Unit = {},
+    val onTheme: (ThemeChoice) -> Unit = {},
     /** Null when the device has no camera app. */
     val onOpenCamera: (() -> Unit)? = null,
 )
@@ -75,6 +78,7 @@ fun PhotosScreen(
     viewModel: PhotosViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val theme by viewModel.theme.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val placeNames = viewModel.placeNames.collectAsStateWithLifecycle()
     // So Android's "fully drawn" time means the photos are there, not just an empty screen.
@@ -102,11 +106,13 @@ fun PhotosScreen(
             onOpenSettings = context::openAppSettings,
             onRetry = viewModel::retry,
             onSettings = onSettings,
+            onTheme = viewModel::setTheme,
             onOpenCamera = if (hasCamera) context::openCamera else null,
         ),
         selection = selection,
         modifier = modifier,
         placeNames = { placeNames.value },
+        theme = theme,
     )
 }
 
@@ -119,7 +125,9 @@ internal fun PhotosContent(
     modifier: Modifier = Modifier,
     selection: SelectionState = remember { SelectionState() },
     placeNames: () -> Map<Long, PlaceName> = { emptyMap() },
+    theme: ThemeChoice = ThemeChoice.System,
 ) {
+    var choosingTheme by rememberSaveable { mutableStateOf(false) }
     // There is nothing to select on these screens, and no way to leave selection from them.
     val nothingToSelect = state == PhotosUiState.NoAccess || state is PhotosUiState.Empty
     LaunchedEffect(nothingToSelect) {
@@ -127,9 +135,12 @@ internal fun PhotosContent(
     }
     Column(modifier.fillMaxSize()) {
         if (state is PhotosUiState.Content) {
-            PhotosHeader(state.timeline, selection, actions.onSettings)
+            PhotosHeader(state.timeline, selection, theme, { choosingTheme = true }, actions.onSettings)
         } else {
-            ScreenTitle(stringResource(R.string.tab_photos)) { SettingsButton(actions.onSettings) }
+            ScreenTitle(stringResource(R.string.tab_photos)) {
+                ThemeButton(theme) { choosingTheme = true }
+                SettingsButton(actions.onSettings)
+            }
         }
         when (state) {
             PhotosUiState.Loading -> Unit
@@ -146,6 +157,16 @@ internal fun PhotosContent(
             is PhotosUiState.Empty -> Empty(state, canChooseSome, actions)
             is PhotosUiState.Content -> Library(state, selection, canChooseSome, actions, placeNames)
         }
+    }
+    if (choosingTheme) {
+        ThemeSheet(
+            selected = theme,
+            onSelect = {
+                choosingTheme = false
+                actions.onTheme(it)
+            },
+            onDismiss = { choosingTheme = false },
+        )
     }
 }
 
