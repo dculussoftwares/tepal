@@ -45,6 +45,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.AlbumKey
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
 import com.dculus.tepal.core.ui.PillButton
@@ -124,7 +125,7 @@ internal fun AlbumsContent(
             SettingsButton(onSettings)
         }
         when (state) {
-            AlbumsUiState.Loading -> Unit
+            AlbumsUiState.Loading -> LoadingPage()
             AlbumsUiState.NoAccess -> MessagePage {
                 MessageCard(
                     R.drawable.ic_lock,

@@ -63,6 +63,7 @@ import com.dculus.tepal.core.stats.StatsEvent
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.rememberMediaRequestLauncher
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.NoticeBar
 import com.dculus.tepal.core.ui.PillButton
@@ -238,6 +239,11 @@ private fun ViewerContent(
                     )
                 } else if (state.failed) {
                     LibraryFailed(model)
+                } else if (!state.loaded) {
+                    LoadingPage(
+                        color = LocalTepalPalette.current.onMedia,
+                        textColor = LocalTepalPalette.current.onMedia,
+                    )
                 }
                 SheetBackdrop(state.sheet)
             }

@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
@@ -78,7 +79,7 @@ internal fun BinBody(state: BinState, selection: SelectionState, actions: BinAct
                 actions.onRetry,
             )
         }
-        items == null -> Unit
+        items == null -> LoadingPage(modifier)
         items.isEmpty() -> Page(modifier) {
             if (state.partial) PartialLine()
             BinMessageCard(

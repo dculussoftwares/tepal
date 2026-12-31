@@ -88,7 +88,10 @@ class SelectionViewModel @Inject constructor(
         saved.setSavedStateProvider(KEY_SELECTION) { selection.save() }
         viewModelScope.launch {
             repository.library.collect { media ->
-                if (media is MediaState.Ready) selection.retain(media.items.mapTo(HashSet()) { it.id })
+                // Runs on the main thread, so a large library is only gone through when something is selected.
+                if (media is MediaState.Ready && selection.ids.isNotEmpty()) {
+                    selection.retain(media.items.mapTo(HashSet()) { it.id })
+                }
             }
         }
         // Photos being copied or moved must not also be deleted from here by accident.

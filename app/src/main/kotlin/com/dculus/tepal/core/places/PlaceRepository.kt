@@ -25,6 +25,8 @@ data class PlaceIndex(
     val places: List<PlaceGroup> = emptyList(),
     /** False until the library has been read once. */
     val ready: Boolean = false,
+    /** The library could not be read. */
+    val failed: Boolean = false,
 )
 
 /** Where the library's items were taken. Empty without permission to see locations. */
@@ -64,7 +66,7 @@ internal class DefaultPlaceRepository(
         allowed,
     ) { library, spots, allowed ->
         when {
-            library !is MediaState.Ready -> PlaceIndex()
+            library !is MediaState.Ready -> PlaceIndex(failed = library == MediaState.Failed)
             !allowed || spots.isEmpty() -> PlaceIndex(ready = true)
             else -> indexOf(library.items, spots)
         }

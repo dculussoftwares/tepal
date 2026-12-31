@@ -38,6 +38,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.AlbumKey
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.SubPageHeader
 import com.dculus.tepal.core.ui.TepalAlbumSizes
 import com.dculus.tepal.core.ui.TepalSizes
@@ -86,24 +87,28 @@ fun AllAlbumsScreen(
         ) {
             AlbumFilter.entries.forEach { Chip(stringResource(it.label), it == filter) { filter = it } }
         }
-        val grid = rememberLazyGridState()
-        val large = isLargeText()
-        val showPlaceRow = albums.any { it.place != null }
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(cardColumns(maxWidth - TepalSizes.ScreenPadding * 2, large)),
-                state = grid,
-                contentPadding = PaddingValues(
-                    start = TepalSizes.ScreenPadding,
-                    end = TepalSizes.ScreenPadding,
-                    bottom = TepalSizes.Space16,
-                ),
-                horizontalArrangement = Arrangement.spacedBy(TepalAlbumSizes.CardGap),
-                verticalArrangement = Arrangement.spacedBy(TepalAlbumSizes.CardGap),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                items(albums, key = { it.key?.let { key -> key.volume + "/" + key.relativePath } ?: "" }) { album ->
-                    AlbumCard(album, { onOpenAlbum(it.key) }, showPlaceRow = showPlaceRow)
+        if (state == AlbumsUiState.Loading) {
+            LoadingPage()
+        } else {
+            val grid = rememberLazyGridState()
+            val large = isLargeText()
+            val showPlaceRow = albums.any { it.place != null }
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(cardColumns(maxWidth - TepalSizes.ScreenPadding * 2, large)),
+                    state = grid,
+                    contentPadding = PaddingValues(
+                        start = TepalSizes.ScreenPadding,
+                        end = TepalSizes.ScreenPadding,
+                        bottom = TepalSizes.Space16,
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(TepalAlbumSizes.CardGap),
+                    verticalArrangement = Arrangement.spacedBy(TepalAlbumSizes.CardGap),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    items(albums, key = { it.key?.let { key -> key.volume + "/" + key.relativePath } ?: "" }) { album ->
+                        AlbumCard(album, { onOpenAlbum(it.key) }, showPlaceRow = showPlaceRow)
+                    }
                 }
             }
         }

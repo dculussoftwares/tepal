@@ -1,7 +1,10 @@
 package com.dculus.tepal.core.places
 
+import java.io.EOFException
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class PlaceLookupTest {
@@ -79,5 +82,16 @@ class PlaceLookupTest {
         assertNull(Coordinates.of(0.0, 181.0))
         assertNull(Coordinates.of(Double.NaN, 10.0))
         assertNull(Coordinates.of(10.0, Double.POSITIVE_INFINITY))
+    }
+
+    @Test
+    fun `a cut-off list is an end of file error`() {
+        val whole = File("src/main/assets/places.bin").readBytes()
+
+        for (length in listOf(0, 3, 4, 10, whole.size / 2, whole.size - 1)) {
+            assertThrows("cut at $length bytes", EOFException::class.java) {
+                PlaceLookup.read(whole.copyOf(length).inputStream())
+            }
+        }
     }
 }

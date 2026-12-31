@@ -1,6 +1,9 @@
 package com.dculus.tepal.core.media
 
+import android.content.ContentUris
 import android.database.MatrixCursor
+import android.net.Uri
+import android.provider.MediaStore
 import android.provider.MediaStore.Files.FileColumns
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -107,6 +110,69 @@ class MediaRowsTest {
         )
 
         assertEquals(listOf(2L, 3L, 1L), items.map { it.id })
+    }
+
+    @Test
+    fun `columns that are missing read the same as columns that are null`() {
+        val types = listOf(FileColumns.MEDIA_TYPE_IMAGE, FileColumns.MEDIA_TYPE_VIDEO)
+        val nulls = types.mapIndexed { i, type ->
+            row(i + 1L, FileColumns.MEDIA_TYPE to type, FileColumns.DATE_TAKEN to null)
+        }
+        val short = MatrixCursor(arrayOf(FileColumns._ID, FileColumns.MEDIA_TYPE))
+        types.forEachIndexed { i, type -> short.addRow(arrayOf<Any>(i + 1L, type)) }
+
+        assertEquals(read(*nulls.toTypedArray()), MediaRows.read(short, false, NOW))
+    }
+
+    @Test
+    fun `addresses are the ones MediaStore would build`() {
+        val volumes = listOf("external_primary", "1a2b-3c4d")
+        val collections = listOf<Pair<Int, (String) -> Uri>>(
+            FileColumns.MEDIA_TYPE_IMAGE to { MediaStore.Images.Media.getContentUri(it) },
+            FileColumns.MEDIA_TYPE_VIDEO to { MediaStore.Video.Media.getContentUri(it) },
+        )
+        var id = 0L
+        val expected = mutableMapOf<Long, Uri>()
+        val rows = volumes.flatMap { volume ->
+            collections.flatMap { (type, collection) ->
+                // Two of each, so the second comes from what was kept for the first.
+                List(2) {
+                    id++
+                    expected[id] = ContentUris.withAppendedId(collection(volume), id)
+                    row(id, FileColumns.MEDIA_TYPE to type, FileColumns.VOLUME_NAME to volume)
+                }
+            }
+        }
+
+        val items = read(*rows.toTypedArray())
+
+        assertEquals(expected.size, items.size)
+        for (item in items) {
+            val uri = expected.getValue(item.id)
+            assertEquals(uri, item.uri)
+            assertEquals(uri.toString(), item.uri.toString())
+            assertEquals(uri.hashCode(), item.uri.hashCode())
+            assertEquals(uri.pathSegments, item.uri.pathSegments)
+        }
+    }
+
+    @Test
+    fun `repeated folders do not mix up items from different volumes or folders`() {
+        val places = listOf(
+            "external_primary" to "DCIM/A/",
+            "external_primary" to "DCIM/A/",
+            "external_primary" to "DCIM/B/",
+            "1a2b-3c4d" to "DCIM/B/",
+            "external_primary" to "DCIM/A/",
+        )
+        val rows = places.mapIndexed { i, (volume, path) ->
+            row(i + 1L, FileColumns.VOLUME_NAME to volume, FileColumns.RELATIVE_PATH to path)
+        }
+
+        val items = read(*rows.toTypedArray()).sortedBy { it.id }
+
+        assertEquals(places.map { AlbumKey(it.first, it.second) }, items.map { it.album })
+        assertEquals(listOf("A", "A", "B", "B", "A"), items.map { it.albumName })
     }
 
     @Test

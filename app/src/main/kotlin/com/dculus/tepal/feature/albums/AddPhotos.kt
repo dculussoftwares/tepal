@@ -45,6 +45,8 @@ import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.changes.isAllowedFolder
 import com.dculus.tepal.core.ui.DateLabels
 import com.dculus.tepal.core.ui.FastScroller
+import com.dculus.tepal.core.ui.LibraryFailedPage
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.MediaThumbnail
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.SubPageHeader
@@ -88,6 +90,10 @@ class AddPhotosViewModel @AssistedInject constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    val failed: StateFlow<Boolean> = repository.library
+        .map { it == MediaState.Failed }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     val chosen: StateFlow<LongArray> = saved.getStateFlow(CHOSEN, LongArray(0))
 
     fun toggle(id: Long) {
@@ -108,6 +114,7 @@ fun AddPhotosScreen(
     modifier: Modifier = Modifier,
 ) {
     val items by viewModel.items.collectAsStateWithLifecycle()
+    val failed by viewModel.failed.collectAsStateWithLifecycle()
     val chosen by viewModel.chosen.collectAsStateWithLifecycle()
     val ids = remember(chosen) { chosen.toHashSet() }
     // Only what still exists counts.
@@ -121,7 +128,8 @@ fun AddPhotosScreen(
         Box(Modifier.weight(1f)) {
             val library = items
             when {
-                library == null -> Unit
+                failed -> LibraryFailedPage()
+                library == null -> LoadingPage()
                 library.isEmpty() -> Text(
                     stringResource(R.string.add_nothing),
                     style = MaterialTheme.typography.bodyLarge,

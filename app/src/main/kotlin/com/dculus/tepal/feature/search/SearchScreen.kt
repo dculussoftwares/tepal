@@ -73,6 +73,7 @@ import com.dculus.tepal.core.search.SearchResult
 import com.dculus.tepal.core.search.Suggestions
 import com.dculus.tepal.core.ui.DateLabels
 import com.dculus.tepal.core.ui.FastScroller
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.MediaThumbnail
 import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
@@ -167,7 +168,7 @@ internal fun SearchContent(
                 second = { SelectionTopBar(items, selection) },
             )
             when (state) {
-                SearchUiState.Loading -> Unit
+                SearchUiState.Loading -> LoadingPage()
                 SearchUiState.NoAccess -> MessagePage {
                     MessageCard(
                         R.drawable.ic_lock,

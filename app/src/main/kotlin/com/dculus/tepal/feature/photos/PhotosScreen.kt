@@ -39,6 +39,7 @@ import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.PhotoPermissions
 import com.dculus.tepal.core.places.PlaceName
 import com.dculus.tepal.core.ui.DateLabels
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
 import com.dculus.tepal.core.ui.PillButton
@@ -140,7 +141,7 @@ internal fun PhotosContent(
             ScreenTitle(stringResource(R.string.tab_photos)) { SettingsButton(actions.onSettings) }
         }
         when (state) {
-            PhotosUiState.Loading -> Unit
+            PhotosUiState.Loading -> LoadingPage()
             PhotosUiState.NoAccess -> NoAccess(canAskAgain, canChooseSome, actions)
             PhotosUiState.Failed -> MessagePage {
                 MessageCard(

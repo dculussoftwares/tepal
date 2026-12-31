@@ -1,7 +1,10 @@
 package com.dculus.tepal.core.places
 
-import java.io.DataInputStream
+import java.io.EOFException
 import java.io.InputStream
+import java.nio.BufferUnderflowException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.cos
@@ -118,29 +121,39 @@ class PlaceLookup private constructor(
     companion object {
         private const val E5 = 100_000.0
 
-        /** The format is described in the generator. */
+        /** The format is described in the generator. The whole stream is read once, then parsed from memory. */
         fun read(input: InputStream): PlaceLookup {
-            val data = DataInputStream(input.buffered())
-            fun bytes(size: Int) = ByteArray(size).also(data::readFully)
-            fun name() = bytes(data.readUnsignedByte())
+            val data = ByteBuffer.wrap(input.readBytes()).order(ByteOrder.BIG_ENDIAN)
+            try {
+                return parse(data)
+            } catch (e: BufferUnderflowException) {
+                // The same error DataInputStream gave for a cut-off file, so callers see no difference.
+                throw EOFException("The place list ends early").also { it.initCause(e) }
+            }
+        }
+
+        private fun parse(data: ByteBuffer): PlaceLookup {
+            fun bytes(size: Int) = ByteArray(size).also { data.get(it) }
+            fun unsignedShort() = data.getShort().toInt() and 0xFFFF
+            fun name() = bytes(data.get().toInt() and 0xFF)
             require(String(bytes(4), Charsets.US_ASCII) == "TPL1") { "Not a place list" }
-            val countryCount = data.readUnsignedShort()
+            val countryCount = unsignedShort()
             val codes = Array(countryCount) { "" }
             val countries = Array(countryCount) { "" }
             for (i in 0 until countryCount) {
                 codes[i] = String(bytes(2), Charsets.US_ASCII)
                 countries[i] = String(name(), Charsets.UTF_8)
             }
-            val regions = Array(data.readUnsignedShort()) { String(name(), Charsets.UTF_8) }
-            val n = data.readInt()
+            val regions = Array(unsignedShort()) { String(name(), Charsets.UTF_8) }
+            val n = data.getInt()
             return PlaceLookup(
                 countryCodes = codes,
                 countries = countries,
                 regions = regions,
-                latitudes = IntArray(n) { data.readInt() },
-                longitudes = IntArray(n) { data.readInt() },
-                countryOf = IntArray(n) { data.readUnsignedShort() },
-                regionOf = IntArray(n) { data.readUnsignedShort() },
+                latitudes = IntArray(n) { data.getInt() },
+                longitudes = IntArray(n) { data.getInt() },
+                countryOf = IntArray(n) { unsignedShort() },
+                regionOf = IntArray(n) { unsignedShort() },
                 sizes = bytes(n),
                 names = Array(n) { name() },
             )
