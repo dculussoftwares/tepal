@@ -45,6 +45,8 @@ data class Settings(
     val faceGroups: Boolean = false,
     val facesOnlyWhileCharging: Boolean = true,
     val facesPaused: Boolean = false,
+    /** Face data or the model may still be on the phone. True from turning face groups on until all of it is deleted. */
+    val facesToClear: Boolean = false,
     /** The person closed the card about face groups on the Search page. */
     val facesCardClosed: Boolean = false,
 )
@@ -92,7 +94,12 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
     fun setGridColumns(columns: Int) =
         change({ it.copy(gridColumns = columns) }) { this[GRID_COLUMNS] = columns }
 
-    fun setFaceGroups(on: Boolean) = change({ it.copy(faceGroups = on) }) { this[FACE_GROUPS] = on }
+    fun setFaceGroups(on: Boolean) = change({ it.copy(faceGroups = on, facesToClear = on || it.facesToClear) }) {
+        this[FACE_GROUPS] = on
+        if (on) this[FACES_TO_CLEAR] = true
+    }
+
+    fun setFacesCleared() = change({ it.copy(facesToClear = false) }) { this[FACES_TO_CLEAR] = false }
 
     fun setFacesOnlyWhileCharging(only: Boolean) =
         change({ it.copy(facesOnlyWhileCharging = only) }) { this[FACES_CHARGING] = only }
@@ -128,6 +135,7 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
             faceGroups = values[FACE_GROUPS.name] as? Boolean ?: false,
             facesOnlyWhileCharging = values[FACES_CHARGING.name] as? Boolean ?: true,
             facesPaused = values[FACES_PAUSED.name] as? Boolean ?: false,
+            facesToClear = values[FACES_TO_CLEAR.name] as? Boolean ?: false,
             facesCardClosed = values[FACES_CARD_CLOSED.name] as? Boolean ?: false,
         )
     }
@@ -139,6 +147,7 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
         val FACE_GROUPS = booleanPreferencesKey("face_groups")
         val FACES_CHARGING = booleanPreferencesKey("faces_only_while_charging")
         val FACES_PAUSED = booleanPreferencesKey("faces_paused")
+        val FACES_TO_CLEAR = booleanPreferencesKey("faces_to_clear")
         val FACES_CARD_CLOSED = booleanPreferencesKey("faces_card_closed")
     }
 }
