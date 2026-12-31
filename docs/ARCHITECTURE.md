@@ -114,7 +114,7 @@ on screen, and can be deleted at any time without losing anything. None of it le
 - In a batch the surest step comes first, whatever order the photos came in. A face nobody was sure about is tried again
   when a similar face turns up, and during a run when a group it nearly fitted has grown by a quarter.
 - **Measured** with that code on LFW. The numbers were set with one half of the names and are given for the other half,
-  which has the most alike pair of all, Serena and Venus Williams. (Looking at how those two were still joined
+  which has the most alike pair of all, two well-known sisters. (Looking at how those two were still joined
   gave the idea of the 0.66 above, so their rows are not quite blind.) "Mixed" means two people with two or more photos each
   in one group. The rules before were set on all of LFW. 4,000 random orders and batch sizes of each kind of library:
 

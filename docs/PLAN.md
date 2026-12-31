@@ -185,6 +185,8 @@ Approved 2026-12-31, the first use of AI in Tepal. Photos of the same face are g
 - The screens: introduction, scanning, naming, all people, one person, "Same person?", hidden people, settings, turning
   off. A card on Search tells people about it, and typing a name finds that person's photos.
 - Joining two different people is the worse mistake, so doubtful pairs are asked about, never joined.
+- **State:** built, and tried on an emulator with public test photos, including the download through Google's local test
+  mode. Not yet tried: a real phone's speed, a real download from Play, and children's faces.
 - **Done when:** names and corrections survive a new scan, turning it off leaves no face data, a library of 20,000
   photos still scrolls smoothly, and groups have been checked by the owner on real family photos
 
