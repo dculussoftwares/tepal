@@ -1,12 +1,17 @@
 package com.dculus.tepal.core.faces
 
+import android.content.BroadcastReceiver
 import android.content.ContentResolver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
 import android.provider.MediaStore
+import androidx.core.content.ContextCompat
 import com.dculus.tepal.core.data.SettingsStore
 import com.dculus.tepal.core.data.TepalDatabase
 import com.dculus.tepal.core.media.AppVisibility
@@ -25,7 +30,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -56,6 +65,7 @@ internal interface FacesModule {
                 models = PlayFaceModels(context),
                 work = WorkManagerFaceWork(context),
                 storage = MediaStoreFaceStorage(context),
+                power = powerState(context),
                 open = { LiteRtFaceReader(context.contentResolver, it, threads()) },
                 cool = { if (power.currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE) delay(COOLING_MILLIS) },
                 scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
@@ -68,6 +78,25 @@ internal interface FacesModule {
         private const val COOLING_MILLIS = 5_000L
     }
 }
+
+/** The battery as it is now and every time it changes. */
+private fun powerState(context: Context): Flow<PowerState> = callbackFlow {
+    val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            trySend(powerOf(intent))
+        }
+    }
+    // Android hands over the last broadcast on registering.
+    val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+    ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        ?.let { trySend(powerOf(it)) }
+    awaitClose { context.unregisterReceiver(receiver) }
+}.distinctUntilChanged()
+
+private fun powerOf(intent: Intent) = PowerState(
+    charging = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0,
+    batteryLow = intent.getBooleanExtra(BatteryManager.EXTRA_BATTERY_LOW, false),
+)
 
 /** Half the phone's cores, and not more than the models can use. */
 private fun threads() = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 4)

@@ -97,7 +97,9 @@ on screen, and can be deleted at any time without losing anything. None of it le
   With partial access a missing photo means nothing.
 - A photo in the bin keeps its faces but is not shown.
 - **When it runs:** in WorkManager while charging (or any time with a healthy battery, if the person allows that), and
-  while the scanning page is open. Never two at once, never on the main thread, and it stops between two photos.
+  while the app is open: always on the scanning page, on other pages under the same charger and battery rules. Never
+  two at once (background work that finds the app checking ends and is asked for again), never on the main thread, and
+  it stops between two photos.
 - **Reading a photo** (`FaceReader`): the finder sees the whole photo at 640 pixels. If that shows small faces, it looks
   again in four or more overlapping tiles; if it shows nothing, once more from further back, for a face that fills the
   picture. Faces with few pixels are cut from the file again at a larger size. A file that will not open is remembered in

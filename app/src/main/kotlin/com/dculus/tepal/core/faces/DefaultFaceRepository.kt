@@ -37,6 +37,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** What the phone's battery allows right now. */
+internal data class PowerState(val charging: Boolean, val batteryLow: Boolean) {
+    /** The same rules as for work in the background. */
+    fun allows(onlyWhileCharging: Boolean) = if (onlyWhileCharging) charging else !batteryLow
+}
+
 /** What the repository asks Android about storage. */
 internal interface FaceStorage {
     /** Storage that is plugged in now. */
@@ -56,6 +62,8 @@ internal class DefaultFaceRepository(
     private val models: FaceModels,
     private val work: FaceWork,
     private val storage: FaceStorage,
+    /** Listened to only while the app is on screen and there may be something to check. */
+    private val power: Flow<PowerState>,
     open: (ModelFiles) -> FaceReader,
     cool: suspend () -> Unit,
     private val scope: CoroutineScope,
@@ -109,6 +117,14 @@ internal class DefaultFaceRepository(
 
     /** Someone is looking at the scanning page. */
     private val inFront = combine(watched, visible) { watched, visible -> watched && visible }.distinctUntilChanged()
+
+    /** The app is on screen and the battery allows it, whichever page is showing. */
+    private val openAndPowered: Flow<Boolean> = combine(
+        visible,
+        settings.settings.map { it?.takeIf { saved -> saved.wantsScan }?.facesOnlyWhileCharging }.distinctUntilChanged(),
+    ) { visible, onlyWhileCharging -> onlyWhileCharging.takeIf { visible } }
+        .flatMapLatest { only -> if (only == null) flowOf(false) else power.map { it.allows(only) } }
+        .distinctUntilChanged()
 
     override val state: StateFlow<FacesState> = combine(
         settings.settings,
@@ -168,7 +184,7 @@ internal class DefaultFaceRepository(
             }
         }
         scope.launch { askForWork() }
-        scope.launch { checkWhileWatched() }
+        scope.launch { checkWhileOpen() }
         scope.launch { tidyUp() }
     }
 
@@ -205,17 +221,32 @@ internal class DefaultFaceRepository(
         data class Ask(val onlyWhileCharging: Boolean, val waiting: Boolean) : Plan
     }
 
-    private suspend fun checkWhileWatched() {
-        combine(inFront, settings.settings, models.state) { inFront, settings, model ->
-            inFront && settings?.wantsScan == true && model == ModelState.Ready
+    /** Checks while its page is watched, and on any other page if the battery allows. */
+    private suspend fun checkWhileOpen() {
+        combine(inFront, openAndPowered, settings.settings, models.state) { inFront, powered, settings, model ->
+            (inFront || powered) && settings?.wantsScan == true && model == ModelState.Ready
         }.distinctUntilChanged().collectLatest { wanted ->
-            while (wanted) {
-                progress.first { it != null && it.left > 0 }
-                scanner.run()
-                // After a full pass the count needs a moment to follow, and after a failure there is no hurry.
-                delay(againMillis)
+            if (!wanted) return@collectLatest
+            try {
+                while (true) {
+                    progress.first { it != null && it.left > 0 }
+                    val end = scanner.run()
+                    // After a full pass the count needs a moment to follow. A failure is not tried again in a hurry
+                    // unless someone is waiting for it.
+                    val failedUnseen = end == FaceScanner.End.Failed && !watched.value
+                    delay(if (failedUnseen) againMillis * AFTER_FAILURE else againMillis)
+                }
+            } finally {
+                carryOnLater()
             }
         }
+    }
+
+    /** Work in the background that found this busy has ended, so it is asked for again if none is waiting. */
+    private suspend fun carryOnLater() {
+        val saved = settings.settings.value ?: return
+        if (!saved.wantsScan || models.state.value != ModelState.Ready) return
+        if ((progress.value?.left ?: 0) > 0) quietly { work.ask(saved.facesOnlyWhileCharging, anew = false) }
     }
 
     /** Called by [FaceWorker]. False when it should be tried again. */
@@ -228,13 +259,14 @@ internal class DefaultFaceRepository(
         }
         // Once the model has arrived, or the app is opened, new work is asked for.
         if (ready == null) return true
-        return when (scanner.run(millis)) {
+        // Waiting for the app's own run would use up the time Android allows.
+        return when (scanner.run(millis, wait = false)) {
             FaceScanner.End.TimeUp -> {
                 quietly { work.askForMore(saved.facesOnlyWhileCharging) }
                 true
             }
             FaceScanner.End.Failed -> false
-            FaceScanner.End.AllChecked, FaceScanner.End.NotAllowed -> true
+            FaceScanner.End.AllChecked, FaceScanner.End.NotAllowed, FaceScanner.End.Busy -> true
         }
     }
 
@@ -352,5 +384,6 @@ internal class DefaultFaceRepository(
     private companion object {
         const val KEEP_MILLIS = 5_000L
         const val READY_MILLIS = 60_000L
+        const val AFTER_FAILURE = 60
     }
 }

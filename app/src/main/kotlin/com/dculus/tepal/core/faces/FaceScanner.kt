@@ -37,7 +37,7 @@ internal class FaceScanner(
     private val work: CoroutineDispatcher,
     private val now: () -> Long,
 ) {
-    enum class End { AllChecked, TimeUp, NotAllowed, Failed }
+    enum class End { AllChecked, TimeUp, NotAllowed, Failed, Busy }
 
     private val lock = Mutex()
     private val busy = MutableStateFlow(false)
@@ -48,10 +48,22 @@ internal class FaceScanner(
     /** Files that would not open. Not tried again until they change or the app starts anew, and never written down. */
     val unreadable: StateFlow<Set<FileVersion>> = notOpened.asStateFlow()
 
-    /** Checks what is left, for [millis] at most. A second call waits until the first has ended. */
-    suspend fun run(millis: Long = Long.MAX_VALUE): End = lock.withLock {
+    /**
+     * Checks what is left, for [millis] at most. A second call waits until the first has ended, or with [wait] false
+     * gives up at once.
+     */
+    suspend fun run(millis: Long = Long.MAX_VALUE, wait: Boolean = true): End {
+        if (wait) lock.lock() else if (!lock.tryLock()) return End.Busy
+        return try {
+            checkAlone(millis)
+        } finally {
+            lock.unlock()
+        }
+    }
+
+    private suspend fun checkAlone(millis: Long): End {
         busy.value = true
-        try {
+        return try {
             withContext(work) { check(if (millis == Long.MAX_VALUE) millis else now() + millis) }
         } catch (e: CancellationException) {
             throw e
