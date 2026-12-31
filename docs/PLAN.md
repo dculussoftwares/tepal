@@ -109,6 +109,7 @@ released on its own from its tag.
 | 12 | Places: offline place names, no map | Built; check on a real phone |
 | 17 | Editor: filters and text. Video: trim, save a frame, make smaller | Built; needs a real phone, above all for HDR and HEVC video. No Erase (AI) |
 | 14 | Search by date, place, album, name and type, without AI | Built; check on a real phone |
+| 19 | Themes: Day, Night and Tepal, with a theme button in Photos | Designed; not built |
 | 13 | Locked | Waiting: needs use on real phones and a security review first |
 | 14, 15 | Search by description, text in photos, people | Waiting: AI models |
 | 16 | Scan | Waiting: ML Kit is not open source |
@@ -143,6 +144,24 @@ released on its own from its tag.
 - A third tab. Words narrow each other and match the start of a word. Nothing typed is stored (beyond the screen's own
   saved state), logged or sent.
 - **Done when:** a search of 20,000 items answers without visible delay
+
+### Phase 19: themes
+Decided 2026-12-31. Three themes, each with one fixed look:
+
+| Theme | Look |
+|---|---|
+| Day | Today's light look, unchanged |
+| Tepal | Today's dark look, deep green, unchanged |
+| Night | New: near black, with no green background |
+
+- "Phone's setting" stays the default: Day, or Tepal when the phone is dark. Nobody's look changes after the update.
+- A saved choice of Light becomes Day, and Dark becomes Tepal.
+- A theme button in the Photos header, left of the select button, opens the theme list. Its icon shows the theme in use:
+  a sun, a moon or the Tepal flower. The same list stays in Settings.
+- The viewer and editor stay dark in every theme: deep green in Day and Tepal, near black in Night.
+- Night's colours go in the one theme file, like all the others.
+- **Done when:** every screen is readable in all three themes, and a test shows that saved Light and Dark choices keep
+  their look
 
 ## Biggest risks
 
