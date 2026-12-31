@@ -1,5 +1,6 @@
 package com.dculus.tepal.core.search
 
+import com.dculus.tepal.core.faces.Person
 import com.dculus.tepal.core.media.Album
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.albumsOf
@@ -11,11 +12,12 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 
-/** What was found. [items] are newest first; [places] and [albums] are those the words name. */
+/** What was found. [items] are newest first; [places], [albums] and [people] are those the words name. */
 data class SearchResult(
     val items: List<MediaItem>,
     val places: List<PlaceGroup> = emptyList(),
     val albums: List<Album> = emptyList(),
+    val people: List<Person> = emptyList(),
 )
 
 /** Words worth offering before anything is typed. Each one finds something. */
@@ -26,6 +28,8 @@ data class Suggestions(
     val videos: Boolean = false,
     val favourites: Boolean = false,
     val screenshots: Boolean = false,
+    /** Named people, those in the most photos first. */
+    val people: List<Person> = emptyList(),
 )
 
 /**
@@ -35,12 +39,14 @@ data class Suggestions(
  * one town share its text.
  *
  * @param items newest first.
+ * @param people whoever has a name and is not hidden.
  */
 class SearchIndex(
     private val items: List<MediaItem>,
     places: PlaceIndex = PlaceIndex(),
     locale: Locale = Locale.getDefault(),
     zone: ZoneId = ZoneId.systemDefault(),
+    people: List<Person> = emptyList(),
 ) {
     private val parser = QueryParser(locale)
 
@@ -52,9 +58,14 @@ class SearchIndex(
         textOf(listOfNotNull(place.town, place.region, place.country).joinToString(" "))
     }
 
+    // A name with no words in it (only signs or emoji) cannot be typed, so it is left out.
+    private val persons: List<Pair<Person, String>> =
+        people.mapNotNull { person -> person.name?.let { person to textOf(it) } }.filter { it.second.isNotEmpty() }
+
     private val names = Array(items.size) { textOf(items[it].name) }
     private val albumOf: Array<String>
     private val placeOf: Array<String>
+    private val peopleOf: Array<String>
 
     /** `year * 10000 + month * 100 + day`, or 0 for an item with no date. */
     private val dates = IntArray(items.size)
@@ -67,6 +78,9 @@ class SearchIndex(
         val byItem = HashMap<Long, String>()
         placeGroups.forEachIndexed { i, group -> group.items.forEach { byItem[it.id] = placeTexts[i] } }
         placeOf = Array(items.size) { byItem[items[it].id].orEmpty() }
+        val inPhoto = HashMap<Long, String>()
+        persons.forEach { (person, text) -> person.items.forEach { inPhoto[it.id] = inPhoto[it.id].orEmpty() + text } }
+        peopleOf = Array(items.size) { inPhoto[items[it].id].orEmpty() }
         val rules = zone.rules
         items.forEachIndexed { i, item ->
             kinds[i] = kindOf(item).toByte()
@@ -95,10 +109,12 @@ class SearchIndex(
             items = found,
             places = placeGroups.filterIndexed { i, _ -> named(placeTexts[i]) },
             albums = albums.filterIndexed { i, _ -> named(albumTexts[i]) },
+            people = persons.filter { named(it.second) }.map { it.first },
         )
     }
 
-    private fun has(i: Int, needle: String) = needle in names[i] || needle in albumOf[i] || needle in placeOf[i]
+    private fun has(i: Int, needle: String) =
+        needle in names[i] || needle in albumOf[i] || needle in placeOf[i] || needle in peopleOf[i]
 
     private fun matches(filter: Filter, i: Int): Boolean {
         if (filter is Filter.OfKind) return kinds[i].toInt() and filter.bits != 0
@@ -131,6 +147,7 @@ class SearchIndex(
             videos = kinds.any { it.toInt() and Kind.VIDEO != 0 },
             favourites = kinds.any { it.toInt() and Kind.FAVOURITE != 0 },
             screenshots = kinds.any { it.toInt() and Kind.SCREENSHOT != 0 },
+            people = persons.map { it.first }.sortedByDescending { it.items.size }.take(SUGGESTED_PEOPLE),
         )
     }
 
@@ -151,6 +168,9 @@ class SearchIndex(
     private companion object {
         const val SECONDS_IN_DAY = 86_400L
         const val SUGGESTED = 4
+
+        /** Faces scroll sideways, so there is room for more of them. */
+        const val SUGGESTED_PEOPLE = 12
     }
 }
 
