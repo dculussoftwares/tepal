@@ -67,6 +67,8 @@ class ContrastTest {
             Pairing("current frame ring", TepalColors.HeroGreen, media),
             Pairing("switch off", switchOff, card),
             Pairing("switch knob off", TepalColors.Surface, switchOff),
+            Pairing("consent switch off", heroCardSwitchOff, heroCard),
+            Pairing("consent knob off", TepalColors.Surface, heroCardSwitchOff),
             Pairing("switch knob on", TepalColors.Surface, TepalColors.HeroGreen),
             Pairing("hero card icon", onHeroCardIcon, heroCardIcon),
             // White text this large (the welcome headline) needs what an icon needs.

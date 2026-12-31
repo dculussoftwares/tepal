@@ -279,6 +279,7 @@ data class TepalPalette(
     val heroCardDivider: Color,
     val heroCardIcon: Color,
     val onHeroCardIcon: Color,
+    val heroCardSwitchOff: Color,
     /** The chosen one of Days, Months and Years. */
     val segment: Color,
     val onSegment: Color,
@@ -305,6 +306,7 @@ internal val DayPalette = TepalPalette(
     heroCardDivider = TepalColors.Divider,
     heroCardIcon = TepalColors.SoftGreen,
     onHeroCardIcon = TepalColors.ActionGreen,
+    heroCardSwitchOff = TepalColors.MutedText,
     segment = TepalColors.Ink,
     onSegment = TepalColors.Surface,
 )
@@ -338,6 +340,7 @@ internal val NightPalette = TepalPalette(
     heroCardDivider = TepalColors.NightDivider,
     heroCardIcon = TepalColors.NightSoftGreen,
     onHeroCardIcon = TepalColors.NightOnSoftGreen,
+    heroCardSwitchOff = TepalColors.NightSwitchOff,
     segment = TepalColors.NightInk,
     onSegment = TepalColors.NightOnInk,
 )

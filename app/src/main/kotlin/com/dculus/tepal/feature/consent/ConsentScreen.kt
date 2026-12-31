@@ -162,8 +162,8 @@ private fun Choice(@StringRes title: Int, @StringRes detail: Int, on: Boolean, o
                 checkedThumbColor = TepalColors.Surface,
                 checkedTrackColor = TepalColors.HeroGreen,
                 uncheckedThumbColor = TepalColors.Surface,
-                uncheckedTrackColor = palette.mutedOnHeroCard,
-                uncheckedBorderColor = palette.mutedOnHeroCard,
+                uncheckedTrackColor = palette.heroCardSwitchOff,
+                uncheckedBorderColor = palette.heroCardSwitchOff,
             ),
         )
     }
