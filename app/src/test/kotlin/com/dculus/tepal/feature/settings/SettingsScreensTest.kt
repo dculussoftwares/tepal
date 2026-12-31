@@ -134,15 +134,15 @@ class SettingsScreensTest {
     }
 
     @Test
-    fun `a theme is picked from three choices`() {
-        show(settings = Settings(theme = ThemeChoice.Light))
+    fun `a theme is picked from the list`() {
+        show(settings = Settings(theme = ThemeChoice.Day))
 
         node(R.string.settings_theme).performClick()
-        compose.onNode(hasText(text(R.string.settings_theme_light)) and hasClickAction() and isToggleable().not()
+        compose.onNode(hasText(text(R.string.settings_theme_day)) and hasClickAction() and isToggleable().not()
             and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).assertIsSelected()
-        compose.onNode(hasText(text(R.string.settings_theme_dark)) and hasClickAction()).performClick()
+        compose.onNode(hasText(text(R.string.settings_theme_night)) and hasClickAction()).performClick()
 
-        assertEquals(listOf("theme Dark"), done)
+        assertEquals(listOf("theme Night"), done)
     }
 
     @Test

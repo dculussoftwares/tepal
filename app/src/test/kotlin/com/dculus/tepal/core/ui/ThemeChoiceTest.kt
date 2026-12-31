@@ -34,30 +34,28 @@ class ThemeChoiceTest {
         val seen = mutableMapOf<ThemeChoice, Color>()
         compose.setContent {
             ThemeChoice.entries.forEach { choice ->
-                TepalTheme(darkTheme = choice.isDark()) { seen[choice] = MaterialTheme.colorScheme.background }
+                TepalTheme(choice.look()) { seen[choice] = MaterialTheme.colorScheme.background }
             }
         }
         compose.waitForIdle()
         return seen
     }
 
+    private val chosen = mapOf(
+        ThemeChoice.Day to TepalColors.Background,
+        ThemeChoice.Night to TepalColors.NightBackground,
+        ThemeChoice.Tepal to TepalColors.MediaBackground,
+    )
+
     @Test
     @Config(qualifiers = "notnight")
-    fun `on a light phone only the dark choice is dark`() {
-        val light = TepalColors.Background
-        assertEquals(
-            mapOf(ThemeChoice.System to light, ThemeChoice.Light to light, ThemeChoice.Dark to TepalColors.MediaBackground),
-            backgrounds(),
-        )
+    fun `on a light phone the phone's setting is Day`() {
+        assertEquals(chosen + (ThemeChoice.System to TepalColors.Background), backgrounds())
     }
 
     @Test
     @Config(qualifiers = "night")
-    fun `on a dark phone only the light choice is light`() {
-        val dark = TepalColors.MediaBackground
-        assertEquals(
-            mapOf(ThemeChoice.System to dark, ThemeChoice.Light to TepalColors.Background, ThemeChoice.Dark to dark),
-            backgrounds(),
-        )
+    fun `on a dark phone the phone's setting is Tepal, and the other choices stay as they are`() {
+        assertEquals(chosen + (ThemeChoice.System to TepalColors.MediaBackground), backgrounds())
     }
 }

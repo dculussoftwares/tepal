@@ -25,7 +25,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class ThemeChoice { System, Light, Dark }
+/** Saved by name. [System] is Day, or Tepal when the phone is dark. */
+enum class ThemeChoice { System, Day, Night, Tepal }
+
+/** Before Night was added there were two looks, saved as "Light" and "Dark". Each keeps its look under its new name. */
+private fun themeNamed(name: Any?): ThemeChoice = when (name) {
+    "Light" -> ThemeChoice.Day
+    "Dark" -> ThemeChoice.Tepal
+    else -> ThemeChoice.entries.firstOrNull { it.name == name } ?: ThemeChoice.System
+}
 
 data class Settings(
     val theme: ThemeChoice = ThemeChoice.System,
@@ -99,7 +107,7 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
         // By name and type, so a value of an unexpected type is ignored rather than cast.
         val values = asMap().entries.associate { it.key.name to it.value }
         return Settings(
-            theme = ThemeChoice.entries.firstOrNull { it.name == values[THEME.name] } ?: ThemeChoice.System,
+            theme = themeNamed(values[THEME.name]),
             whatsAppInPhotos = values[WHATSAPP.name] as? Boolean ?: false,
             gridColumns = (values[GRID_COLUMNS.name] as? Int)?.takeIf { it > 0 },
         )

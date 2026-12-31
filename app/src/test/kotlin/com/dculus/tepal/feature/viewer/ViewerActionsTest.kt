@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.TepalLook
 import com.dculus.tepal.core.ui.TepalTheme
 import org.junit.Rule
 import org.junit.Test
@@ -38,7 +39,7 @@ class ViewerActionsTest {
     private fun text(id: Int) = compose.activity.getString(id)
 
     private fun bottomBar(video: Boolean = false, onEdit: (() -> Unit)? = null) = compose.setContent {
-        TepalTheme(darkTheme = true) { ViewerBottomBar(video, onEdit, {}, {}, {}) }
+        TepalTheme(TepalLook.Tepal) { ViewerBottomBar(video, onEdit, {}, {}, {}) }
     }
 
     private fun more(video: Boolean = false, onAlbum: (() -> Unit)? = null) = compose.setContent {

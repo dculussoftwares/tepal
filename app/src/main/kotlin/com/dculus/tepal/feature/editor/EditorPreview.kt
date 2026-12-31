@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -41,10 +42,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.core.graphics.withTranslation
 import com.dculus.tepal.R
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalEditorSizes
 import com.dculus.tepal.core.ui.TepalRadii
-import com.dculus.tepal.core.ui.TepalViewerColors
 import com.dculus.tepal.feature.editor.edit.CropHandle
 import com.dculus.tepal.feature.editor.edit.CropRect
 import com.dculus.tepal.feature.editor.edit.EditParams
@@ -177,6 +178,7 @@ fun EditorPreview(
             Modifier
         }
 
+        val scrim = LocalTepalPalette.current.scrim
         Canvas(
             Modifier
                 .fillMaxSize()
@@ -187,7 +189,7 @@ fun EditorPreview(
             val corners = Path().apply { addRoundRect(RoundRect(target, CornerRadius(radius))) }
             val outlined = if (writingOn) state.selectedText else null
             clipPath(corners) { drawPicture(bitmap, params, shown, target, paint, painter, outlined) }
-            if (cropping) drawFrame(target, frameIn(target, params.crop))
+            if (cropping) drawFrame(target, frameIn(target, params.crop), scrim)
         }
     }
 }
@@ -245,8 +247,7 @@ private fun frameIn(image: Rect, crop: CropRect) = Rect(
     image.top + crop.bottom * image.height,
 )
 
-private fun DrawScope.drawFrame(image: Rect, frame: Rect) {
-    val dim = TepalViewerColors.Scrim
+private fun DrawScope.drawFrame(image: Rect, frame: Rect, dim: Color) {
     clipRect(frame.left, frame.top, frame.right, frame.bottom, clipOp = ClipOp.Difference) {
         drawRect(dim, image.topLeft, image.size)
     }

@@ -25,7 +25,7 @@ import com.dculus.tepal.core.ui.TepalCleanUpSizes
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
-import com.dculus.tepal.core.ui.heroColor
+import com.dculus.tepal.core.ui.LocalTepalPalette
 
 /** The green card at the top of Albums. Shows nothing without a library. */
 @Composable
@@ -39,7 +39,7 @@ internal fun CleanUpCardContent(state: CleanUpCardState, onOpen: () -> Unit) {
     val context = LocalContext.current
     Surface(
         shape = RoundedCornerShape(TepalRadii.Hero),
-        color = heroColor(),
+        color = LocalTepalPalette.current.hero,
         contentColor = TepalColors.OnDark,
         modifier = Modifier
             .fillMaxWidth()

@@ -21,8 +21,8 @@ import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.ui.GridColumnPreference
 import com.dculus.tepal.core.ui.LocalGridColumns
 import com.dculus.tepal.core.ui.TepalTheme
-import com.dculus.tepal.core.ui.applyNightMode
-import com.dculus.tepal.core.ui.isDark
+import com.dculus.tepal.core.ui.applyTheme
+import com.dculus.tepal.core.ui.look
 import com.dculus.tepal.core.ui.setThemeBarIcons
 import com.dculus.tepal.feature.photos.RootViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -53,8 +53,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val saved by settings.settings.collectAsStateWithLifecycle()
             val theme = saved?.theme ?: return@setContent
-            val dark = theme.isDark()
-            LaunchedEffect(theme) { applyNightMode(theme) }
+            val look = theme.look()
+            val dark = look.isDark
+            LaunchedEffect(theme) { applyTheme(theme) }
             // The system bar icons follow the app's theme, which may not be the phone's.
             LaunchedEffect(dark) {
                 enableEdgeToEdge(
@@ -67,7 +68,7 @@ class MainActivity : ComponentActivity() {
             val gridColumns = remember(saved?.gridColumns, settings) {
                 GridColumnPreference(saved?.gridColumns, settings::setGridColumns)
             }
-            TepalTheme(darkTheme = dark) {
+            TepalTheme(look) {
                 CompositionLocalProvider(LocalGridColumns provides gridColumns) {
                     TepalRoot(root, repository, changes, settings)
                 }

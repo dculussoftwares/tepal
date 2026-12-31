@@ -39,7 +39,7 @@ import com.dculus.tepal.core.ui.TepalCleanUpSizes
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalSelectionSizes
 import com.dculus.tepal.core.ui.TepalSizes
-import com.dculus.tepal.core.ui.TepalViewerColors
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.selection.SelectedCheck
 import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.core.ui.selection.selectionRing
@@ -118,7 +118,7 @@ internal fun CleanUpTile(
                         .padding(TepalSelectionSizes.CheckInset)
                         .size(TepalSelectionSizes.Check)
                         // Dark under light, so the ring shows on any photo.
-                        .background(TepalViewerColors.Scrim, CircleShape)
+                        .background(LocalTepalPalette.current.scrim, CircleShape)
                         .border(TepalSelectionSizes.Ring, TepalColors.OnDark, CircleShape),
                 )
             }

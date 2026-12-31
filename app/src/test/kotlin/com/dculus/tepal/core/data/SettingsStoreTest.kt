@@ -67,13 +67,13 @@ class SettingsStoreTest {
     fun `choices survive a restart`() {
         run {
             it.loaded()
-            it.setTheme(ThemeChoice.Dark)
+            it.setTheme(ThemeChoice.Night)
             it.setWhatsAppInPhotos(true)
             it.setGridColumns(5)
-            assertEquals(Settings(ThemeChoice.Dark, true, 5), it.settings.value)
+            assertEquals(Settings(ThemeChoice.Night, true, 5), it.settings.value)
         }
 
-        assertEquals(Settings(ThemeChoice.Dark, true, 5), run { it.loaded() })
+        assertEquals(Settings(ThemeChoice.Night, true, 5), run { it.loaded() })
     }
 
     @Test
@@ -82,10 +82,10 @@ class SettingsStoreTest {
 
         run {
             assertEquals(Settings(), it.loaded())
-            it.setTheme(ThemeChoice.Light)
+            it.setTheme(ThemeChoice.Day)
         }
 
-        assertEquals(ThemeChoice.Light, run { it.loaded() }.theme)
+        assertEquals(ThemeChoice.Day, run { it.loaded() }.theme)
     }
 
     @Test
@@ -95,8 +95,8 @@ class SettingsStoreTest {
 
         run {
             assertEquals(Settings(), it.loaded())
-            it.setTheme(ThemeChoice.Dark)
-            assertEquals(ThemeChoice.Dark, it.settings.value?.theme)
+            it.setTheme(ThemeChoice.Night)
+            assertEquals(ThemeChoice.Night, it.settings.value?.theme)
         }
     }
 
@@ -115,5 +115,25 @@ class SettingsStoreTest {
         writeRaw { this[stringPreferencesKey("theme")] = "Sepia" }
 
         assertEquals(ThemeChoice.System, run { it.loaded() }.theme)
+    }
+
+    @Test
+    fun `choices saved before there were three themes keep their look`() {
+        writeRaw { this[stringPreferencesKey("theme")] = "Light" }
+        assertEquals(ThemeChoice.Day, run { it.loaded() }.theme)
+
+        writeRaw { this[stringPreferencesKey("theme")] = "Dark" }
+        assertEquals(ThemeChoice.Tepal, run { it.loaded() }.theme)
+    }
+
+    @Test
+    fun `every theme survives a restart`() {
+        ThemeChoice.entries.forEach { theme ->
+            run {
+                it.loaded()
+                it.setTheme(theme)
+            }
+            assertEquals(theme, run { it.loaded() }.theme)
+        }
     }
 }

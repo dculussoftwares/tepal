@@ -2,6 +2,7 @@
 <!-- Only for what Android draws before Compose does (window, splash, icon). Mirrors TepalTheme.kt. -->
 <resources>
     <color name="window_background">#EDEDEB</color>
+    <color name="window_background_black">#0F0F10</color>
     <color name="ink">#163D22</color>
     <color name="hero_green">#2F9A3C</color>
     <color name="soft_green">#E8F5EA</color>

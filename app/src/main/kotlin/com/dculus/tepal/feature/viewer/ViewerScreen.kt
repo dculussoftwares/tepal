@@ -68,7 +68,7 @@ import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.SystemBarIcons
 import com.dculus.tepal.core.ui.TepalColors
-import com.dculus.tepal.core.ui.TepalTheme
+import com.dculus.tepal.core.ui.TepalMediaTheme
 import com.dculus.tepal.core.ui.TepalViewerSizes
 import com.dculus.tepal.core.ui.thumbnailRequest
 import kotlin.math.abs
@@ -102,7 +102,7 @@ fun ViewerScreen(
     }
     SystemBars(visible = state.controlsVisible)
 
-    TepalTheme(darkTheme = true) {
+    TepalMediaTheme {
         CompositionLocalProvider(LocalContentColor provides TepalColors.OnDark) {
             ViewerContent(model, state, onBack, onEdit, video)
         }

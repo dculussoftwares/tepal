@@ -27,8 +27,9 @@ import com.dculus.tepal.core.ui.TepalViewerSizes
 internal val ThemeChoice.label: Int
     get() = when (this) {
         ThemeChoice.System -> R.string.settings_theme_system
-        ThemeChoice.Light -> R.string.settings_theme_light
-        ThemeChoice.Dark -> R.string.settings_theme_dark
+        ThemeChoice.Day -> R.string.settings_theme_day
+        ThemeChoice.Night -> R.string.settings_theme_night
+        ThemeChoice.Tepal -> R.string.settings_theme_tepal
     }
 
 @Composable
