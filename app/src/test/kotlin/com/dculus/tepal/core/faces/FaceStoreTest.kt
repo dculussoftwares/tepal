@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.dculus.tepal.core.data.Face
 import com.dculus.tepal.core.data.FaceLink
 import com.dculus.tepal.core.data.FacePerson
+import com.dculus.tepal.core.data.FacePhoto
 import com.dculus.tepal.core.data.NotInPhoto
 import com.dculus.tepal.core.data.NotSame
 import com.dculus.tepal.core.data.OverwriteDeleted
@@ -204,6 +205,97 @@ class FaceStoreTest {
 
         assertEquals((1L..6L).toSet(), photosOf(a))
         assertNull(dao.person(other))
+    }
+
+    /**
+     * Two groups of one person, 1 to 7 and 11 to 14, that are offered as a pair. Photos 6 and 7 look like the second one,
+     * and photo 21 does too but waits.
+     */
+    private suspend fun aPair(): Pair<Long, Long> {
+        val older = people.like(anna, 0.6f)
+        suspend fun add(photo: Long, who: FloatArray, person: Long?) {
+            dao.savePhotos(listOf(FacePhoto(photo, photo, 1, "external_primary", FaceStore.MODEL)))
+            dao.addFace(Face(0, photo, 0.1f, 0.1f, 0.3f, 0.3f, 0.9f, 20f, true, people.picture(who).bytes, person, placed = true))
+        }
+        dao.savePerson(FacePerson(1, mainPhotoId = 6))
+        dao.savePerson(FacePerson(2))
+        for (photo in 1L..5L) add(photo, anna, 1)
+        for (photo in 6L..7L) add(photo, older, 1)
+        for (photo in 11L..14L) add(photo, older, 2)
+        add(21, older, null)
+        dao.saveLinks(listOf(FaceLink(1, 2, 0.5f)))
+        return 1L to 2L
+    }
+
+    @Test
+    fun `undo also takes back what became of the faces since they were taken out`() = runBlocking {
+        val (a, b) = aPair()
+        val before = all()
+
+        val undo = checkNotNull(store.takeOut(a, setOf(6, 7)))
+        store.placeWaiting()
+
+        // They went to the other group, and the photo that waited went along. Now the two cannot be one person.
+        assertEquals((11L..14L).toSet() + setOf(6L, 7L, 21L), photosOf(b))
+        assertEquals(emptyList<FaceLink>(), dao.linksNow().first())
+
+        assertTrue(store.undo(undo))
+        assertEquals(before, all())
+    }
+
+    @Test
+    fun `undo leaves photos alone that came in the meantime`() = runBlocking {
+        val (a, b) = aPair()
+        val undo = checkNotNull(store.takeOut(a, setOf(6, 7)))
+        // Reading goes on before the faces have a new place.
+        store.save(listOf(photo(8, anna), photo(31, ben), photo(32, ben), photo(33, ben)))
+        val c = checkNotNull(personIn(31))
+        store.rename(b, "Older")
+
+        assertTrue(store.undo(undo))
+
+        assertEquals((1L..8L).toSet(), photosOf(a))
+        assertEquals((11L..14L).toSet(), photosOf(b))
+        assertEquals((31L..33L).toSet(), photosOf(c))
+        assertEquals("Older", dao.person(b)?.name)
+        assertEquals(emptyList<NotInPhoto>(), dao.notInPhoto())
+        assertEquals(setOf(PersonPair.of(a, b)), dao.links().map { PersonPair.of(it.low, it.high) }.toSet())
+    }
+
+    @Test
+    fun `undo of joining is exact too when faces were placed in between`() = runBlocking {
+        val (a, b) = aPair()
+        val before = all()
+
+        val undo = checkNotNull(store.join(from = b, into = a))
+        store.placeWaiting()
+        assertEquals(emptyList<FaceLink>(), dao.linksNow().first())
+
+        assertTrue(store.undo(undo))
+        assertEquals(before, all())
+    }
+
+    @Test
+    fun `undo parts two groups again that the taken out faces had joined`() = runBlocking {
+        val (a, b) = twoPeople()
+        dao.savePerson(FacePerson(90))
+        val cleo = people.someone()
+        store.save((21L..26L).map { photo(it, cleo) })
+        val c = checkNotNull(personIn(21))
+        // Two of her photos in a group of their own, and two more with Anna by mistake.
+        for (photo in 21L..22L) dao.give(listOf(rows().single { it.photoId == photo }.id), 90, placed = true)
+        for (photo in 23L..24L) dao.give(listOf(rows().single { it.photoId == photo }.id), a, placed = true)
+        store.setMainPhoto(90, 21)
+        store.notSame(90, b)
+        dao.saveLinks(listOf(FaceLink(minOf(a, 90), maxOf(a, 90), 0.45f)))
+        val before = all()
+
+        val undo = checkNotNull(store.takeOut(a, setOf(23, 24)))
+        store.placeWaiting()
+        assertEquals(1, listOf(90L, c).count { dao.person(it) != null })
+
+        assertTrue(store.undo(undo))
+        assertEquals(before, all())
     }
 
     @Test

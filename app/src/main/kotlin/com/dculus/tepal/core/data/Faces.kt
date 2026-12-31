@@ -85,6 +85,9 @@ data class FaceSpot(
     val good: Boolean,
 )
 
+/** Whose a face is, or null while nobody is sure. */
+data class FaceOwner(val id: Long, val personId: Long?)
+
 /** What tells whether a photo has to be looked at. */
 data class FaceVersion(val id: Long, val modifiedAtSeconds: Long, val model: Int)
 
@@ -118,8 +121,8 @@ interface FaceDao {
     @Query("SELECT id FROM face WHERE personId = :person")
     suspend fun faceIds(person: Long): List<Long>
 
-    @Query("SELECT DISTINCT personId FROM face WHERE id IN (:ids) AND personId IS NOT NULL")
-    suspend fun ownersOf(ids: List<Long>): List<Long>
+    @Query("SELECT id, personId FROM face WHERE id IN (:ids)")
+    suspend fun owners(ids: List<Long>): List<FaceOwner>
 
     @Query("SELECT DISTINCT photoId FROM face WHERE personId = :person")
     suspend fun photosOf(person: Long): List<Long>
@@ -193,6 +196,12 @@ interface FaceDao {
 
     @Query("SELECT * FROM face_link")
     fun linksNow(): Flow<List<FaceLink>>
+
+    @Query("SELECT * FROM face_link")
+    suspend fun links(): List<FaceLink>
+
+    @Query("DELETE FROM face_link WHERE low = :low AND high = :high")
+    suspend fun removeLink(low: Long, high: Long)
 
     @Query("SELECT * FROM face_link WHERE low = :person OR high = :person")
     suspend fun links(person: Long): List<FaceLink>

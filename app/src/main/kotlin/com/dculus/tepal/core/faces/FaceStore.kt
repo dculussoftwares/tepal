@@ -36,8 +36,13 @@ internal class FaceStore(
     private var grouping: Grouping? = null
     private var lastPerson = 0L
 
+    /** The last faces that were taken out. Where they go next is a part of that change, and undone with it. */
+    private var lastOut: Change? = null
+
     /** Keeps what was read from [photos] and finds a group for every new face. */
     suspend fun save(photos: List<ReadPhoto>) = write {
+        // By themselves, so that undoing the change they come from leaves the new photos alone.
+        placeAll()
         for (photo in photos) replace(photo)
         placeAll()
     }
@@ -94,8 +99,12 @@ internal class FaceStore(
     private suspend fun placeAll() {
         val waiting = dao.unplaced().filter { it.personId == null }
         if (waiting.isEmpty()) return
+        val out = lastOut?.takeIf { change -> waiting.any { it.id in change.faces } }
+        val before = if (out == null) null else said()
         val grouping = grouping ?: load().also { grouping = it }
         val placed = grouping.place(waiting.map { it.forGrouping() })
+        val moved = HashMap<Long, Long?>()
+        if (out != null) for (face in placed.faces.keys) moved[face] = null
         for (id in placed.created) dao.savePerson(FacePerson(id))
         placed.faces.entries.groupBy({ it.value }, { it.key }).forEach { (person, faces) ->
             for (part in faces.chunked(AT_ONCE)) dao.give(part, person, placed = true)
@@ -104,12 +113,15 @@ internal class FaceStore(
         for (from in went.keys) {
             // Several groups may have become one step by step, some of them never saved: only the last one counts.
             val into = generateSequence(from) { went[it] }.last()
-            merge(dao.person(from) ?: continue, checkNotNull(dao.person(into)))
+            val row = dao.person(from) ?: continue
+            if (out != null) for (face in dao.faceIds(from)) moved[face] = from
+            merge(row, checkNotNull(dao.person(into)))
         }
         dao.addNotInPhoto(placed.barred.map { NotInPhoto(it.person, it.photo) })
         placed.touched.forEach { dao.removeLinks(it) }
         dao.saveLinks(placed.links.map { (pair, likeness) -> FaceLink(pair.low, pair.high, likeness) })
         dao.allPlaced()
+        if (out != null && before != null) out.placed += Change(before, said(), moved, owners(moved.keys))
     }
 
     private suspend fun load(): Grouping {
@@ -164,85 +176,115 @@ internal class FaceStore(
 
     private fun notSameRow(a: Long, b: Long) = PersonPair.of(a, b).let { NotSame(it.low, it.high) }
 
-    /** Everything said about one person, to put back later. */
+    /** Everything that is known about people, except which faces are theirs. */
     private class Said(
-        val person: FacePerson,
-        val notIn: List<NotInPhoto>,
-        val notSame: List<NotSame>,
-        val links: List<FaceLink>,
+        val people: Map<Long, FacePerson>,
+        val notIn: Set<NotInPhoto>,
+        val notSame: Set<NotSame>,
+        val links: Map<PersonPair, FaceLink>,
     )
 
-    private suspend fun said(person: FacePerson) =
-        Said(person, dao.notInPhoto(person.id), dao.notSame(person.id), dao.links(person.id))
+    private suspend fun said() = Said(
+        dao.people().associateBy { it.id },
+        dao.notInPhoto().toSet(),
+        dao.notSame().toSet(),
+        dao.links().associateBy { PersonPair.of(it.low, it.high) },
+    )
 
-    private class JoinUndo(val from: Said, val into: Said, val after: Said, val faces: List<Long>) : FaceUndo
+    private suspend fun owners(faces: Collection<Long>): Map<Long, Long?> =
+        faces.chunked(AT_ONCE).flatMap { dao.owners(it) }.associate { it.id to it.personId }
 
-    private class TakeOutUndo(val person: FacePerson, val faces: List<Long>, val barred: List<NotInPhoto>) : FaceUndo
+    /** One change, as what was there before and after it. What happened since then stays when it is undone. */
+    private class Change(
+        val before: Said,
+        val after: Said,
+        /** Whose the faces were that it moved. */
+        val faces: Map<Long, Long?>,
+        /** Whose they became. Null when they go back wherever they are by now. */
+        val became: Map<Long, Long?>? = null,
+    ) : FaceUndo {
+        /** What finding a new place for these faces changed. */
+        val placed = ArrayList<Change>()
+    }
 
     suspend fun join(from: Long, into: Long): FaceUndo? = edit {
         if (from == into) return@edit null
-        val first = said(dao.person(from) ?: return@edit null)
-        val second = said(dao.person(into) ?: return@edit null)
-        val faces = dao.faceIds(from)
-        merge(first.person, second.person)
-        JoinUndo(first, second, said(checkNotNull(dao.person(into))), faces)
+        val first = dao.person(from) ?: return@edit null
+        val second = dao.person(into) ?: return@edit null
+        val before = said()
+        val faces = dao.faceIds(from).associateWith { from }
+        merge(first, second)
+        Change(before, said(), faces)
     }
 
     suspend fun takeOut(person: Long, photos: Set<Long>): FaceUndo? = edit {
+        if (dao.person(person) == null) return@edit null
+        // Those of an earlier change belong to that one.
+        placeAll()
         val row = dao.person(person) ?: return@edit null
+        val before = said()
         val faces = photos.chunked(AT_ONCE).flatMap { dao.facesIn(it) }.filter { it.personId == person }.map { it.id }
-        val known = dao.notInPhoto(person).toSet()
-        val barred = photos.map { NotInPhoto(person, it) } - known
-        dao.addNotInPhoto(barred)
+        dao.addNotInPhoto(photos.map { NotInPhoto(person, it) })
         for (part in faces.chunked(AT_ONCE)) dao.give(part, null, placed = false)
         if (row.mainPhotoId in photos) dao.savePerson(row.copy(mainPhotoId = null))
-        TakeOutUndo(row, faces, barred)
+        grouping = null
+        Change(before, said(), faces.associateWith { person }).also { lastOut = it }
     }
 
     suspend fun undo(change: FaceUndo): Boolean = edit {
-        when (change) {
-            is JoinUndo -> split(change)
-            is TakeOutUndo -> putBack(change)
-            else -> return@edit null
-        }
-    } != null
-
-    private suspend fun split(change: JoinUndo) {
-        val from = change.from.person
-        val into = change.into.person
-        dao.savePerson(from)
-        dao.person(into.id)?.let { now ->
-            // Only what the joining itself changed. A name given since then stays.
-            val after = change.after.person
-            dao.savePerson(
-                now.copy(
-                    name = if (now.name == after.name) into.name else now.name,
-                    mainPhotoId = if (now.mainPhotoId == after.mainPhotoId) into.mainPhotoId else now.mainPhotoId,
-                ),
-            )
-            dao.removeNotInPhoto(change.after.notIn - change.into.notIn.toSet())
-            dao.addNotInPhoto(change.into.notIn)
-            dao.removeNotSame(change.after.notSame - change.into.notSame.toSet())
-            dao.removeLinks(into.id)
-        }
-        dao.addNotInPhoto(change.from.notIn)
-        dao.addNotSame(change.from.notSame + change.into.notSame)
-        dao.saveLinks((change.into.links + change.from.links).distinct())
-        for (part in change.faces.chunked(AT_ONCE)) dao.give(part, from.id, placed = true)
+        if (change !is Change) return@edit null
+        for (placed in change.placed.asReversed()) revert(placed)
+        revert(change)
         dao.tidyNotInPhoto()
         dao.tidyNotSame()
         dao.tidyLinks()
-    }
+    } != null
 
-    private suspend fun putBack(change: TakeOutUndo) {
-        val now = dao.person(change.person.id)
-        dao.savePerson(now?.copy(mainPhotoId = now.mainPhotoId ?: change.person.mainPhotoId) ?: change.person)
-        dao.removeNotInPhoto(change.barred)
-        val since = change.faces.chunked(AT_ONCE).flatMap { dao.ownersOf(it) }.toSet()
-        for (part in change.faces.chunked(AT_ONCE)) dao.give(part, change.person.id, placed = true)
+    private suspend fun revert(change: Change) {
+        val before = change.before
+        val after = change.after
+        val now = said()
+        for ((id, old) in before.people) {
+            val made = after.people[id]
+            val row = now.people[id]
+            when {
+                made == null -> if (row == null) dao.savePerson(old)
+                // A name given since then stays.
+                row != null -> dao.savePerson(
+                    row.copy(
+                        name = if (row.name == made.name) old.name else row.name,
+                        mainPhotoId = if (row.mainPhotoId == made.mainPhotoId) old.mainPhotoId else row.mainPhotoId,
+                    ),
+                )
+            }
+        }
+        dao.removeNotInPhoto((after.notIn - before.notIn).toList())
+        dao.addNotInPhoto((before.notIn - after.notIn).toList())
+        dao.removeNotSame((after.notSame - before.notSame).toList())
+        dao.addNotSame((before.notSame - after.notSame).toList())
+
+        val owners = owners(change.faces.keys)
+        val back = change.faces.filterKeys { it in owners && (change.became == null || owners[it] == change.became[it]) }
+        for ((person, faces) in back.entries.groupBy({ it.value }, { it.key })) {
+            // Somebody who has lost all their photos since then may be gone.
+            if (person != null && dao.person(person) == null) dao.savePerson(before.people[person] ?: FacePerson(person))
+            for (part in faces.chunked(AT_ONCE)) dao.give(part, person, placed = true)
+        }
         // A group that was only made of these faces.
-        for (id in since) if (dao.person(id)?.name == null && dao.faceIds(id).isEmpty()) dao.removePerson(id)
-        dao.tidyLinks()
+        for (id in back.keys.mapNotNullTo(HashSet()) { owners[it] }) {
+            if (id !in before.people && dao.person(id)?.name == null && dao.faceIds(id).isEmpty()) dao.removePerson(id)
+        }
+
+        // Said to be two people since then: no reason to ask again.
+        val apart = (dao.notSame() - before.notSame).mapTo(HashSet()) { PersonPair.of(it.low, it.high) }
+        for (pair in before.links.keys + after.links.keys) {
+            val old = before.links[pair]
+            val row = now.links[pair]
+            when {
+                old == null -> if (row != null && row == after.links[pair]) dao.removeLink(pair.low, pair.high)
+                pair !in apart && (row == null || row == after.links[pair]) -> dao.saveLinks(listOf(old))
+            }
+        }
     }
 
     suspend fun notSame(first: Long, second: Long): Boolean = edit {
