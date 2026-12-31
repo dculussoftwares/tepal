@@ -1,0 +1,69 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+import Shots from "../../components/Shots.astro";
+---
+
+<GuidePage
+  path="/guides/recover-deleted-photos-android"
+  title="How to recover deleted photos on Android (30-day bin)"
+  description="Deleted photos usually wait 30 days in a bin. Where to find it in Google Photos, Samsung Gallery and other apps, and what helps once it is empty."
+  heading="How to recover deleted photos on Android"
+  lede="Look in the bin first. Most deleted photos wait there for 30 days."
+  updated="2026-12-31"
+  sections={[
+    { id: "short-answer", label: "The short answer" },
+    { id: "google-photos", label: "Google Photos" },
+    { id: "samsung", label: "Samsung Gallery" },
+    { id: "tepal", label: "Tepal" },
+    { id: "empty", label: "If the bin is empty" },
+    { id: "recovery-apps", label: "Recovery apps" },
+    { id: "next-time", label: "Before next time" },
+  ]}
+>
+<h2 id="short-answer">The short answer</h2>
+  <p>Open the gallery app you deleted the photo with and look for <strong>Bin</strong>, <strong>Trash</strong> or <strong>Recycle bin</strong>. Photos usually stay there for <strong>30 days</strong>, and you can restore them with one tap. After that, or once the bin has been emptied, a backup is the only dependable way to get them back.</p>
+
+  <h2 id="google-photos">Google Photos</h2>
+  <ol>
+    <li>Open Google Photos and go to <strong>Collections</strong>, then <strong>Trash</strong> (called Bin in some countries).</li>
+    <li>Touch and hold the photos you want back.</li>
+    <li>Tap <strong>Restore</strong>. They return to your library and to the albums they were in.</li>
+  </ol>
+  <p>Google now <a href="https://support.google.com/photos/answer/6128858">keeps deleted photos for 30 days</a>, whether or not they were backed up. Many older articles still say 60 days for backed-up photos.</p>
+
+  <h2 id="samsung">Samsung Gallery</h2>
+  <ol>
+    <li>Open Gallery, tap the menu (three lines) and choose <strong>Recycle bin</strong> or <strong>Trash</strong>.</li>
+    <li>Tap <strong>Edit</strong> and select the photos.</li>
+    <li>Tap <strong>Restore</strong>.</li>
+  </ol>
+  <p>Samsung keeps them for 30 days. On some older phones the recycle bin has to be switched on in Gallery’s settings before it keeps anything.</p>
+
+  <h2 id="tepal">Tepal</h2>
+  <ol>
+    <li>Open <strong>Albums</strong> and tap <strong>Bin</strong>. Each photo shows how many days are left.</li>
+    <li>Tap the photos you want, or <strong>Restore all</strong>.</li>
+  </ol>
+  <Shots
+    shots={[
+      { file: "albums", alt: "Tepal's Albums screen with a Bin button near the top.", caption: "Albums, then Bin." },
+      { file: "bin", alt: "Tepal's Bin with one photo marked 30 days, and buttons for Restore all and Empty bin.", caption: "Every photo shows its days left." },
+    ]}
+  />
+  <p>Tepal uses the bin built into Android 11 and newer, so it can also show photos that another app put in that same bin. Some galleries keep a private bin of their own. Look for those photos in the app you deleted them with.</p>
+
+  <h2 id="empty">If the bin is empty</h2>
+  <ul>
+    <li><strong>Check your cloud.</strong> Sign in at photos.google.com or your phone maker’s cloud, and look in its bin too.</li>
+    <li><strong>Check where you sent it.</strong> A photo shared in a chat may still be in that chat, on your phone or the other person’s.</li>
+    <li><strong>Check the SD card</strong> and any computer you have copied photos to.</li>
+    <li><strong>Check that it was deleted.</strong> A photo can seem lost when it was moved to another folder, or when an app was only given access to some photos.</li>
+  </ul>
+
+  <h2 id="recovery-apps">Do recovery apps work?</h2>
+  <p>Rarely, for photos deleted from the phone’s own storage. Modern Android phones encrypt it and clear deleted space, so there is usually nothing left to find. Many of these apps only show small cached previews. An SD card is different: stop using it, put it in a computer and run a recovery program there.</p>
+  <p>Be careful with any app that asks for payment before it shows what it has found.</p>
+
+  <h2 id="next-time">Before next time</h2>
+  <p>A bin protects you from a mistaken tap. It does not help with a lost or broken phone. Keep a second copy of the photos that matter, on a computer, a drive or a cloud service you trust.</p>
+</GuidePage>

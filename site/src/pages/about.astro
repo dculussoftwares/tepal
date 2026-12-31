@@ -1,0 +1,71 @@
+---
+import Base from "../layouts/Base.astro";
+import PlayButton from "../components/PlayButton.astro";
+import { CONTACT_EMAIL, ISSUES, LUMEN, MAKER, MIN_ANDROID, SITE, SOURCE, VESPER } from "../lib/site";
+
+const jsonLd = [
+  {
+    "@type": "AboutPage",
+    "@id": `${SITE}/about#page`,
+    name: "About Tepal",
+    url: `${SITE}/about`,
+    inLanguage: "en",
+    about: { "@id": `${SITE}/#app` },
+    isPartOf: { "@id": `${SITE}/#website` },
+  },
+];
+---
+
+<Base
+  title="About Tepal: who makes it and how to reach us"
+  description="Tepal is a free, open-source photo gallery for Android made by Dculus. Why it exists, how it treats your photos and how to reach us."
+  jsonLd={jsonLd}
+>
+  <section class="wrap about" aria-labelledby="about-title">
+    <h1 id="about-title">About Tepal</h1>
+    <p class="lede">A photo gallery for Android, made by <a href={MAKER.url}>{MAKER.name}</a>.</p>
+
+    <h2>What it is</h2>
+    <p>Tepal shows the photos and videos already on your phone, by day, month and year and in albums. You can search, edit, tidy up and undo a delete for 30 days. It runs on {MIN_ANDROID} or newer.</p>
+
+    <h2>Why it stays on your phone</h2>
+    <p>Looking at your own photos shouldn’t need an account or a copy on someone else’s computer. Tepal has no server for photos. That also means it is not a backup, so keep one somewhere else.</p>
+
+    <h2>How it treats your photos</h2>
+    <p>Deleting always goes through Android’s bin. Editing always saves a copy. Moving means copying, checking the copy, and only then putting the original in the bin.</p>
+
+    <h2>The name</h2>
+    <p>A tepal is a part of a flower that is both petal and sepal, as in tulips and lilies. There are six in our icon.</p>
+
+    <h2>Free and open source</h2>
+    <p>Tepal has no ads and nothing to buy. The code is published under the Apache 2.0 licence, so anyone can <a href={SOURCE}>read it</a>. The <a href="/privacy">privacy policy</a> says what is sent if you turn statistics or crash reports on.</p>
+
+    <h2>Get in touch</h2>
+    <p>Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or <a href={ISSUES}>report a problem on GitHub</a>. We also make <a href={VESPER}>Vesper, an app blocker</a>, and <a href={LUMEN}>Lumen, a status saver</a>.</p>
+
+    <PlayButton position="about">Get Tepal on Google Play</PlayButton>
+  </section>
+</Base>
+
+<style>
+  .about {
+    padding-top: clamp(48px, 7vw, 120px);
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+
+  .about h1 {
+    font-size: var(--t-h2);
+  }
+
+  .about h2 {
+    margin-top: 24px;
+    font-size: var(--t-statement);
+    font-weight: 500;
+  }
+
+  .about p {
+    max-width: 60ch;
+  }
+</style>

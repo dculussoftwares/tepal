@@ -1,0 +1,56 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+---
+
+<GuidePage
+  path="/guides/delete-duplicate-photos-android"
+  title="How to delete duplicate photos on Android safely"
+  description="Find exact copies and look-alike photos on Android, choose which to keep and delete the rest safely, with a bin in case you change your mind."
+  heading="How to delete duplicate photos on Android safely"
+  lede="Clear exact copies first. Look at the look-alikes yourself."
+  updated="2026-12-31"
+  sections={[
+    { id: "short-answer", label: "The short answer" },
+    { id: "kinds", label: "Copies and look-alikes" },
+    { id: "by-hand", label: "By hand" },
+    { id: "files", label: "With Files by Google" },
+    { id: "tepal", label: "With Tepal" },
+    { id: "safety", label: "Before you delete" },
+  ]}
+>
+<h2 id="short-answer">The short answer</h2>
+  <p>Use an app that separates <strong>exact copies</strong> from <strong>look-alikes</strong>. Exact copies are the same file twice, so one can go. Look-alikes are different photos, so choose the best yourself. Delete into a bin, never for good, so that you have 30 days to notice a mistake.</p>
+
+  <h2 id="kinds">Copies and look-alikes are not the same</h2>
+  <table>
+    <thead><tr><th>Kind</th><th>Where they come from</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>Exact copy</td><td>Saved twice, copied to another album, downloaded again</td><td>Keep one</td></tr>
+      <tr><td>Look-alike</td><td>Several shots of the same moment</td><td>Compare, then keep the best</td></tr>
+      <tr><td>Smaller version</td><td>The same photo sent back through a chat app</td><td>Keep the larger one from your camera</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="by-hand">By hand</h2>
+  <p>Open your gallery’s album list and look at WhatsApp, Downloads and Screenshots first. That is where most repeats collect. Compare the file size in the photo’s details: the larger file is usually the original.</p>
+
+  <h2 id="files">With Files by Google</h2>
+  <p>Files by Google comes with many Android phones. Its <strong>Clean</strong> page lists duplicate files when it finds any. Check each group before you confirm.</p>
+
+  <h2 id="tepal">With Tepal</h2>
+  <ol>
+    <li>Open <strong>Albums</strong> and tap <strong>Clean up</strong>. Tepal looks through your photos on the phone. Nothing is uploaded.</li>
+    <li>Pick a group: exact copies, look-alikes, old screenshots or large videos.</li>
+    <li>Select photos yourself, or use <strong>Select all but the best</strong>. Nothing is selected in advance.</li>
+    <li>Delete them. They go to the bin for 30 days.</li>
+  </ol>
+  <p>Tepal calls two files exact copies only when every byte is the same. Look-alikes must look nearly the same and be taken within minutes of each other.</p>
+
+  <h2 id="safety">Before you delete</h2>
+  <ul>
+    <li><strong>Back up first</strong> if you are clearing hundreds of photos.</li>
+    <li><strong>Watch out for sync.</strong> If a cloud app syncs the folder, deleting on the phone can delete the cloud copy too.</li>
+    <li><strong>Space comes back later.</strong> Photos in the bin still take up room until the bin is emptied or 30 days pass.</li>
+  </ul>
+  <p>Deleted one too many? See <a href="/guides/recover-deleted-photos-android">how to recover deleted photos</a>.</p>
+</GuidePage>

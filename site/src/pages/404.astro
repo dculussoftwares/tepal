@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found · Tepal" description="That page does not exist." noindex>
+  <section class="wrap missing">
+    <h1>Nothing here. Not even in the bin.</h1>
+    <p class="lede">That page does not exist.</p>
+    <p class="actions"><a class="button" href="/">Go to Tepal</a><a href="/guides">Read the guides</a></p>
+  </section>
+</Base>
+
+<style>
+  .missing {
+    min-height: 60svh;
+    display: grid;
+    align-content: center;
+    gap: 28px;
+  }
+
+  .missing h1 {
+    font-size: var(--t-h2);
+    max-width: 16ch;
+  }
+</style>

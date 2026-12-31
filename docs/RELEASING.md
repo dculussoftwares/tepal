@@ -37,6 +37,19 @@ repository variables `GCP_WIF_PROVIDER` and `GCP_PLAY_SA` name them.
 4. Invite the account in `GCP_PLAY_SA` in Play Console, with permission to release to testing tracks.
 5. Set the repository variable `PLAY_UPLOAD` to `true`.
 
+**Website.** <https://tepal.dculus.com> is `site/`, an Astro site on Cloudflare Workers, set up like Lumen's and Vesper's.
+
+1. Merge the Tepal change in `dculus-infra`. It creates the Worker, the domain and the `/_e` route for statistics.
+2. Create the GitHub environment `prod`, limited to `main`, with the secret `CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit).
+3. Merge to `main`. The `web` workflow builds and deploys the site.
+4. Optional statistics: create the project `tepal` in OpenPanel and put its client ID in `site/src/lib/site.ts`. The
+   privacy policy changes with it.
+5. Turn off GitHub Pages in the repository settings, so that the old copy at `dculussoftwares.github.io/tepal` is gone.
+
+**On the day Tepal is on Google Play:** set `ON_PLAY` to `true` in `site/src/lib/site.ts`. That turns on every download
+button, the store links in the structured data, and the text in `llms.txt`. Then send the sitemap to Google Search
+Console and Bing Webmaster Tools.
+
 ## The first release with face groups
 
 - The bundle has a new on-demand asset pack, `facemodel`. It is delivered only through Play: an APK from a GitHub
@@ -44,5 +57,5 @@ repository variables `GCP_WIF_PROVIDER` and `GCP_PLAY_SA` name them.
 - New permissions: `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_DATA_SYNC`. The last two come
   from Google's asset delivery library, which unpacks the model, and need the foreground service declaration in Play
   Console. The draft is in `docs/play/FORMS.md`.
-- Publish the updated privacy policy (`site/privacy`) before submitting, and check the Data safety answers in
+- Publish the updated privacy policy (`site/src/pages/privacy.astro`) before submitting, and check the Data safety answers in
   `docs/play/FORMS.md`.

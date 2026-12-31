@@ -1,0 +1,24 @@
+---
+// Every link to the store. `position` ends up in Play Console's acquisition report.
+// Before the release (ON_PLAY in lib/site.ts) it is a plain label, so nobody lands on a store page that is not there.
+import { ON_PLAY, playLink } from "../lib/site";
+import PlayIcon from "./PlayIcon.astro";
+
+interface Props {
+  position: string;
+  class?: string;
+}
+
+const { position, class: className } = Astro.props;
+---
+
+{
+  ON_PLAY ? (
+    <a class:list={["button", className]} href={playLink(position)} data-track="play_cta_clicked" data-position={position}>
+      <PlayIcon />
+      <slot>Get it on Google Play</slot>
+    </a>
+  ) : (
+    <span class:list={["button", "soon", className]}><PlayIcon />Coming to Google Play</span>
+  )
+}

@@ -1,25 +1,36 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy policy · Tepal</title>
-<meta name="description" content="What Tepal reads on your phone, what is sent only if you agree, and how to turn it off. Your photos are never uploaded.">
-<meta name="theme-color" content="#EDEDEB" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E2415" media="(prefers-color-scheme: dark)">
-<link rel="canonical" href="https://dculussoftwares.github.io/tepal/privacy/">
-<link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../style.css">
-</head>
-<body>
-<header><a class="brand" href="../"><img src="../icon.svg" alt="" width="40" height="40">Tepal</a>
-<nav><a href="../privacy/">Privacy</a><a href="https://github.com/dculussoftwares/tepal">Source code</a></nav></header>
-<main>
-<article>
-<h1>Privacy policy</h1>
-<p><strong>Last updated: 31 December 2026.</strong> This policy covers the Android app <strong>Tepal</strong> (package <code>com.dculus.tepal</code>) and this website. Both are made by Dculus, who is responsible for this policy.</p>
+---
+// The privacy policy. The Play listing and the app link here: keep the address, and update the date when the text
+// changes. The part about this website follows the switches in lib/site.ts.
+import Base from "../layouts/Base.astro";
+import { ON_PLAY, OPENPANEL_CLIENT_ID } from "../lib/site";
+---
 
-<h2>The short version</h2>
+<Base
+  title="Privacy policy · Tepal"
+  description="What Tepal reads on your phone, what is sent only if you agree, and how to turn it off. Your photos are never uploaded."
+  current="privacy"
+>
+  <section class="wrap head">
+    <h1>Privacy policy</h1>
+    <p><strong>Last updated: 31 December 2026.</strong> This policy covers the Android app <strong>Tepal</strong> (package <code>com.dculus.tepal</code>) and this website. Both are made by Dculus, who is responsible for this policy.</p>
+  </section>
+  <div class="doc">
+    <nav class="doc-toc" aria-label="Sections">
+      <ol>
+        <li><a href="#the-short-version">The short version</a></li>
+        <li><a href="#what-stays-on-your-phone">What stays on your phone</a></li>
+        <li><a href="#face-groups">Face groups</a></li>
+        <li><a href="#what-is-sent-if-you-agree">What is sent if you agree</a></li>
+        <li><a href="#turning-it-off-and-deletion">Turning it off, and deletion</a></li>
+        <li><a href="#permissions">Permissions</a></li>
+        <li><a href="#this-website">This website</a></li>
+        <li><a href="#children">Children</a></li>
+        <li><a href="#changes">Changes</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ol>
+    </nav>
+    <article class="doc-body">
+<h2 id="the-short-version">The short version</h2>
 <ul>
 <li>Your photos and videos never leave your phone through Tepal. There is no account and there are no ads.</li>
 <li>Usage statistics and crash reports are off. They are only sent if you turn them on, and you can turn them off again at any time.</li>
@@ -27,11 +38,11 @@
 <li>Grouping photos by face is optional and off until you turn it on. It happens on your phone only.</li>
 </ul>
 
-<h2>What stays on your phone</h2>
+<h2 id="what-stays-on-your-phone">What stays on your phone</h2>
 <p>With your permission, Tepal reads the photos and videos on your phone to show them, together with details stored in them, such as the date, the camera and the place. All of that is handled on your phone only. Where your photos were taken is remembered inside the app, and turned into place names using a list that comes with the app, without going online. Your settings, new albums that are still empty, and a record of copies and moves in progress are stored inside the app, and are removed when you uninstall it.</p>
 <p>When you share a photo, print it, or open it in another app, Android passes it to the app you choose. That app's own policy then applies.</p>
 
-<h2>Face groups</h2>
+<h2 id="face-groups">Face groups</h2>
 <p>Tepal can group photos that show the same face, so that you can name people and find their photos. This is optional and off at first: until you turn it on, no photo is looked at for faces and nothing about faces is stored.</p>
 <ul>
 <li>Faces are found and compared on your phone, and the groups and the names you give are kept inside the app, on your phone only.</li>
@@ -40,19 +51,19 @@
 <li>The model file that does the work is downloaded by Google Play when you turn face groups on. Google Play sees that your phone asked for it, under <a href="https://policies.google.com/privacy">Google's privacy policy</a>. Tepal sends nothing about your photos.</li>
 </ul>
 
-<h2>What is sent if you agree</h2>
+<h2 id="what-is-sent-if-you-agree">What is sent if you agree</h2>
 <p>There are two separate choices, both off until you turn them on. Tepal uses Google Firebase for them.</p>
-<div class="table"><table>
+<table>
 <tr><th>Choice</th><th>Purpose</th><th>What is sent</th></tr>
 <tr><td>Usage statistics (Firebase Analytics)</td><td>To see which screens and features are used</td><td>Screens opened, features used, types of error, and counts in ranges (for example "100 to 999 photos"). Also a random ID for this installation, the phone model, the Android and app version, the language, the time zone offset, when and how long the app is used, first start, updates and removal of the app, and the country and region estimated from the IP address.</td></tr>
 <tr><td>Crash reports (Firebase Crashlytics)</td><td>To find and fix crashes</td><td>Where in the code the app stopped or froze, and what its other parts were doing, without the error's message because it could contain a file name. If usage statistics are on too, the last events before it. Also a random ID for this installation, the phone model, the Android and app version, and the state of the phone, such as free memory.</td></tr>
-</table></div>
+</table>
 <p>The data is encrypted on its way and processed by Google for us: <a href="https://firebase.google.com/support/privacy">privacy and security in Firebase</a>. Tepal does not use the advertising ID. The data is not sold and is not used for ads.</p>
 
-<h2>Turning it off, and deletion</h2>
+<h2 id="turning-it-off-and-deletion">Turning it off, and deletion</h2>
 <p>You can change both choices in Tepal under Settings. When you turn one off, Tepal stops collecting that data, deletes what it had not sent yet, and asks Google once more over the internet to delete this installation's ID. Statistics already handed to Google Play services may still be sent. Google keeps crash reports for 90 days, and usage data linked to an installation for at most 14 months. Totals that are not linked to an installation can be kept longer. To ask about data or have it deleted, write to the address below.</p>
 
-<h2>Permissions</h2>
+<h2 id="permissions">Permissions</h2>
 <ul>
 <li><strong>Photos and videos:</strong> to show and organise them. You can give access to all or only some.</li>
 <li><strong>Places in photos:</strong> to name the places where photos were taken, so that the place shows in a photo's details and is not lost when you copy or move a photo.</li>
@@ -61,17 +72,63 @@
 <li><strong>Running after a restart and in the foreground:</strong> only for face groups, so that checking photos can carry on later and the model file from Google Play can be unpacked.</li>
 </ul>
 
-<h2>Children</h2>
+<h2 id="this-website">This website</h2>
+{
+  OPENPANEL_CLIENT_ID ? (
+    <p>tepal.dculus.com counts page views, clicks on the Google Play buttons and outgoing links, the site you came from, your device and browser type, and your approximate location, estimated from your IP address. It uses <strong>OpenPanel</strong>, open-source software on our own server, and <strong>Cloudflare Web Analytics</strong>, from the company that hosts this site, which also measures loading speed. Neither sets cookies.</p>
+  ) : (
+    <p>tepal.dculus.com is hosted by Cloudflare, which sees the IP address of visitors. <strong>Cloudflare Web Analytics</strong> counts page views, the site you came from, your device and browser type and your country, and measures loading speed. It sets no cookies.</p>
+  )
+}
+<p>There is no advertising on this website, and we do not try to identify you.{ON_PLAY && " The Google Play buttons tell Google Play which button you used, so we can see which pages lead to installs."}</p>
+
+<h2 id="children">Children</h2>
 <p>Tepal is for a general audience and is not directed at children under 13.</p>
 
-<h2>Changes</h2>
-<p>When this policy changes, the date above changes too. Earlier versions can be read in the <a href="https://github.com/dculussoftwares/tepal/commits/main/site/privacy">public history of this page</a>.</p>
+<h2 id="changes">Changes</h2>
+<p>When this policy changes, the date above changes too. Earlier versions can be read in the <a href="https://github.com/dculussoftwares/tepal/commits/main/site">public history of this website</a>.</p>
 
-<h2>Contact</h2>
+<h2 id="contact">Contact</h2>
 <p>Dculus, <a href="mailto:support@dculus.com">support@dculus.com</a></p>
-</article>
-</main>
-<footer><p>Tepal is made by <a href="https://dculus.com">Dculus</a>. <a href="mailto:support@dculus.com">support@dculus.com</a></p>
-<p>This website sets no cookies and has no statistics. It is hosted by GitHub, which sees the IP address of visitors.</p></footer>
-</body>
-</html>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .head {
+    padding-top: clamp(48px, 7vw, 120px);
+    display: grid;
+    gap: 24px;
+  }
+
+  .head h1 {
+    font-size: var(--t-h2);
+  }
+
+  .head p {
+    max-width: 68ch;
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    width: 100%;
+    margin-block: 24px;
+    border-collapse: collapse;
+    font-size: var(--t-small);
+  }
+
+  th,
+  td {
+    padding: 12px 12px 12px 0;
+    border-bottom: 1px solid var(--step);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  @media (max-width: 700px) {
+    table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+</style>

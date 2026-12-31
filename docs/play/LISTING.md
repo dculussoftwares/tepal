@@ -9,8 +9,8 @@ Play may not promote an app whose title or short description talks about price o
 | Short description | 80 | Your photos by day, in albums and in a bin you can undo. All on your phone. |
 | Category | | Photography |
 | Contact | | support@dculus.com |
-| Website | | https://dculussoftwares.github.io/tepal/ |
-| Privacy policy | | https://dculussoftwares.github.io/tepal/privacy/ |
+| Website | | https://tepal.dculus.com/ |
+| Privacy policy | | https://tepal.dculus.com/privacy |
 
 ## Full description (4,000)
 

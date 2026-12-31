@@ -1,0 +1,55 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+---
+
+<GuidePage
+  path="/guides/move-photos-to-sd-card-android"
+  title="How to move photos to an SD card on Android"
+  description="Move photos from phone storage to an SD card without losing any: copy, check, then delete. Steps for a file manager and for a gallery app."
+  heading="How to move photos to an SD card on Android"
+  lede="Copy first, check the copies, and only then remove the originals."
+  updated="2026-12-31"
+  sections={[
+    { id: "short-answer", label: "The short answer" },
+    { id: "before", label: "Before you start" },
+    { id: "file-manager", label: "With a file manager" },
+    { id: "tepal", label: "With Tepal" },
+    { id: "camera", label: "Save new photos to the card" },
+    { id: "not-a-backup", label: "A card is not a backup" },
+  ]}
+>
+<h2 id="short-answer">The short answer</h2>
+  <p>Open a file manager, go to <strong>DCIM › Camera</strong>, select the photos, choose <strong>Copy to</strong> and pick a folder on the SD card. Open a few copies to check them, then delete the originals. Copying first is slower than moving, but a full card or a loose contact can’t cost you a photo.</p>
+
+  <h2 id="before">Before you start</h2>
+  <ul>
+    <li><strong>Check that your phone takes a card.</strong> Many newer phones have no slot.</li>
+    <li><strong>Check the free space</strong> on the card. Videos take up far more than photos.</li>
+    <li><strong>Charge the phone,</strong> and don’t take the card out while files are copying.</li>
+    <li><strong>Use a card from a known brand and shop.</strong> Fake cards report more space than they have and lose files.</li>
+  </ul>
+
+  <h2 id="file-manager">With a file manager</h2>
+  <ol>
+    <li>Open Files by Google, My Files on Samsung, or the file manager on your phone.</li>
+    <li>Go to <strong>Internal storage › DCIM › Camera</strong>.</li>
+    <li>Touch and hold one photo, then select the rest.</li>
+    <li>Choose <strong>Copy to</strong>, then <strong>SD card</strong>. Make a folder there, for example Pictures › 2026.</li>
+    <li>Open several photos and a video in the new folder. Compare the number of files.</li>
+    <li>Go back and delete the originals.</li>
+  </ol>
+
+  <h2 id="tepal">With Tepal</h2>
+  <p>Tepal can move photos into an album that is already on the card. Make the folder and put one photo in it with a file manager first, because Tepal creates new albums on the phone itself.</p>
+  <ol>
+    <li>In Photos or an album, touch and hold a photo, then tap or drag to select more.</li>
+    <li>Add them to an album, choose <strong>Move</strong>, and pick the album marked <strong>SD card</strong>.</li>
+  </ol>
+  <p>Tepal copies each photo, checks the copy, and only then puts the original in the bin. If the card fills up or comes out midway, the originals stay where they are. The space on the phone comes back when the bin is emptied, or after 30 days.</p>
+
+  <h2 id="camera">Save new photos to the card</h2>
+  <p>Some cameras can save straight to the card. Look for <strong>Storage location</strong> in the camera’s settings. If the option isn’t there, your phone doesn’t offer it.</p>
+
+  <h2 id="not-a-backup">A card is not a backup</h2>
+  <p>Memory cards wear out and get lost with the phone. If the only copy of a photo is on the card, make another one on a computer or a service you trust.</p>
+</GuidePage>

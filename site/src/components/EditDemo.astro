@@ -1,0 +1,142 @@
+---
+// The editor's promise, as a slider: the copy on the left, the original on the right.
+---
+
+<section class="edit" id="edit" aria-labelledby="edit-title">
+  <div class="edit-head">
+    <h2 id="edit-title" data-rise>Edit a copy. Keep the original.</h2>
+    <p data-rise style="--i:1">Crop, adjust, add a filter or some words. Trim a video, or make it smaller. Tepal saves the result as a new file and leaves the one you took exactly as it was.</p>
+  </div>
+  <div class="edit-frame" data-compare>
+    <img class="edit-photo" src="/photos/palms-900.webp" srcset="/photos/palms-900.webp 900w, /photos/palms-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 94vw" alt="Palm trees at sunset, shown as the original and as a brighter, warmer copy." width="1600" height="960" loading="lazy" decoding="async" />
+    <img class="edit-photo copy" src="/photos/palms-900.webp" srcset="/photos/palms-900.webp 900w, /photos/palms-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 94vw" alt="" width="1600" height="960" loading="lazy" decoding="async" />
+    <span class="edit-line" aria-hidden="true"></span>
+    <p class="edit-tag left" aria-hidden="true">Your copy</p>
+    <p class="edit-tag right" aria-hidden="true">The original</p>
+    <input type="range" min="0" max="100" value="55" aria-label="Compare the edited copy with the original" />
+  </div>
+</section>
+
+<script>
+  const frame = document.querySelector<HTMLElement>("[data-compare]");
+  const range = frame?.querySelector("input");
+  range?.addEventListener("input", () => {
+    frame!.style.setProperty("--at", `${range.value}%`);
+    range.setAttribute("aria-valuetext", `${range.value}% edited copy`);
+  });
+</script>
+
+<style>
+  .edit {
+    margin-top: var(--gap);
+    padding: clamp(72px, 9vw, 140px) var(--margin);
+    background: var(--media);
+    color: #fff;
+    display: grid;
+    gap: clamp(40px, 5vw, 72px);
+  }
+
+  .edit-head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+    align-items: end;
+  }
+
+  .edit-head h2 {
+    grid-column: 1 / span 6;
+  }
+
+  .edit-head p {
+    grid-column: 8 / span 5;
+  }
+
+  .edit-frame {
+    --at: 55%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 30px;
+  }
+
+  .edit-photo {
+    width: 100%;
+    max-height: 78svh;
+    object-fit: cover;
+  }
+
+  .copy {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    filter: brightness(1.16) contrast(1.06) saturate(1.3) sepia(0.22);
+    clip-path: inset(0 calc(100% - var(--at)) 0 0);
+  }
+
+  .edit-line {
+    position: absolute;
+    inset-block: 0;
+    left: var(--at);
+    width: 3px;
+    margin-left: -1.5px;
+    background: #fff;
+  }
+
+  .edit-line::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 48px;
+    height: 48px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: #fff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23163d22' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5m6-10 5 5-5 5'/%3E%3C/svg%3E")
+      center / 24px no-repeat;
+  }
+
+  .edit-tag {
+    position: absolute;
+    bottom: 20px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--media);
+    font-size: var(--t-small);
+    font-weight: 600;
+  }
+
+  .left {
+    left: 20px;
+  }
+
+  .right {
+    right: 20px;
+  }
+
+  .edit-frame input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  .edit-frame:has(input:focus-visible) {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .edit-head h2,
+    .edit-head p {
+      grid-column: 1 / -1;
+    }
+
+    .edit-photo {
+      aspect-ratio: 4 / 5;
+    }
+  }
+</style>

@@ -1,0 +1,373 @@
+---
+import Base from "../layouts/Base.astro";
+import Phone from "../components/Phone.astro";
+import BinDemo from "../components/BinDemo.astro";
+import EditDemo from "../components/EditDemo.astro";
+import ThemeDemo from "../components/ThemeDemo.astro";
+import FaqIndex from "../components/FaqIndex.astro";
+import GuideLinks from "../components/GuideLinks.astro";
+import PlayButton from "../components/PlayButton.astro";
+import { MIN_ANDROID, ON_PLAY, PLAY, SITE, SOURCE, type Faq } from "../lib/site";
+
+const without = ["An account", "A cloud copy", "Ads", "An advertising ID", "A subscription"];
+
+const more = [
+  ["Search in plain words", "Find photos by date, album, place name, file name or type. It works offline."],
+  ["Clean up", "See exact copies, look-alikes, old screenshots and large videos. Nothing is ever selected for you."],
+  ["People, if you want it", "Group photos by face, on your phone only. It is off until you turn it on, and turning it off deletes the face data."],
+  ["Remove a location", "Save a copy of a photo that no longer says where it was taken, before you share it."],
+];
+
+const faq: Faq[] = [
+  { q: "Is Tepal free?", a: "Yes. It has no ads, no account and no subscription. The code is open source under the Apache 2.0 licence, so anyone can read it." },
+  { q: "Does Tepal upload my photos?", a: "No. Tepal has no server and no cloud copy. It shows the photos and videos already on your phone, and they only leave it when you share them yourself." },
+  { q: "Does it work without the internet?", a: "Yes. Viewing, albums, search, place names and editing all work offline. The internet is used only for statistics and crash reports, if you turn them on. Google Play also downloads one file if you turn on face groups." },
+  { q: "Is Tepal a backup?", a: "No. Your photos are only on your phone or SD card, so keep a backup somewhere else, such as a computer or a cloud service you trust." },
+  { q: "Can I get a deleted photo back?", a: "Yes, for 30 days. Deleted photos go to Android’s own bin. Open Albums, then Bin, and restore them, unless the bin has been emptied." },
+  { q: "Can I use it next to Google Photos or my phone’s own gallery?", a: "Yes. They all show the same files on your phone. If you delete a photo in Tepal, it is deleted from the phone, so other galleries stop showing that file too." },
+  { q: "Can I share only some of my photos with Tepal?", a: "Yes, on Android 14 and newer. Choose some photos when Android asks, and Tepal works with just those. You can change it at any time." },
+  { q: "Which phones does it work on?", a: `Android phones with ${MIN_ANDROID} or newer. There is no iPhone version.` },
+];
+
+const jsonLd = [
+  {
+    "@type": "MobileApplication",
+    "@id": `${SITE}/#app`,
+    name: "Tepal: Private Photo Gallery",
+    alternateName: "Tepal",
+    description: "A free, open-source photo gallery for Android that keeps photos on the phone: no account, no ads and no uploads.",
+    operatingSystem: `${MIN_ANDROID}+`,
+    applicationCategory: "MultimediaApplication",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD", ...(ON_PLAY && { availability: "https://schema.org/InStock" }) },
+    featureList: [
+      "Photos and videos by day, month and year",
+      "Albums, with checked copy and move",
+      "Bin that keeps deleted photos for 30 days",
+      "Crop, adjust, filters and text, always saved as a copy",
+      "Video trim and make smaller",
+      "Offline search and place names",
+      "Clean up of copies, look-alikes and old screenshots",
+      "Optional face groups on the phone only",
+      "Day, Night and Tepal themes",
+    ],
+    ...(ON_PLAY && { installUrl: PLAY, downloadUrl: PLAY }),
+    license: "https://www.apache.org/licenses/LICENSE-2.0",
+    isAccessibleForFree: true,
+    inLanguage: "en",
+    image: `${SITE}/icon-512.png`,
+    screenshot: ["day", "albums", "viewer", "editor"].map((s) => `${SITE}/screens/${s}.webp`),
+    url: `${SITE}/`,
+    sameAs: [SOURCE, ...(ON_PLAY ? [PLAY] : [])],
+    author: { "@id": `${SITE}/#organization` },
+    publisher: { "@id": `${SITE}/#organization` },
+  },
+  {
+    "@type": "FAQPage",
+    "@id": `${SITE}/#faq`,
+    mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  },
+];
+---
+
+<Base
+  title="Tepal: private photo gallery for Android, no cloud"
+  description="A free, open-source photo gallery for Android. See your photos by day, keep albums and undo a delete for 30 days. No account, no ads, never uploaded."
+  current="home"
+  jsonLd={jsonLd}
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <h1 id="hero-title">Every photo you have. Only on your phone.</h1>
+      <p class="hero-lede">Tepal is a free, open-source photo gallery for Android. No account, no ads, and your photos are never uploaded.</p>
+      <div class="actions">
+        <PlayButton position="hero" class="white" />
+        <a class="on-green" href={ON_PLAY ? "#features" : SOURCE}>{ON_PLAY ? "See what it does" : "Follow it on GitHub"}</a>
+      </div>
+      <p class="hero-note">{MIN_ANDROID} or newer.</p>
+    </div>
+    <div class="hero-phones">
+      <figure>
+        <Phone name="day" eager alt="Tepal's Photos screen: nine photos from Wednesday 30 December in a grid, with tabs for Days, Months and Years." />
+        <figcaption>Your days, in order</figcaption>
+      </figure>
+      <figure class="lower">
+        <Phone name="viewer" eager alt="One photo open in Tepal, with buttons for Edit, Share, Delete and more." />
+        <figcaption>One photo, nothing in the way</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <BinDemo />
+
+  <section class="section features" id="features" aria-labelledby="features-title">
+    <div class="features-head">
+      <h2 id="features-title" data-rise>Find it. Keep it in order.</h2>
+    </div>
+    <div class="feature" data-rise>
+      <Phone name="months" alt="The Months view: December, November, October and September, each with its photos in a row." />
+      <h3>By day, month or year</h3>
+      <p>Your whole library in the order you lived it. Pinch to make the photos larger or smaller.</p>
+    </div>
+    <div class="feature lower" data-rise style="--i:1">
+      <Phone name="albums" alt="The Albums screen with a Clean up card, People, Bin and albums called Pets, Garden, City and Recipes." />
+      <h3>Albums that move safely</h3>
+      <p>Tepal checks every copy before the original goes to the bin. If anything goes wrong, the original stays.</p>
+    </div>
+    <dl class="more">
+      {more.map(([title, text], i) => <div data-rise style={`--i:${i}`}><dt>{title}</dt><dd>{text}</dd></div>)}
+    </dl>
+  </section>
+
+  <EditDemo />
+  <ThemeDemo />
+
+  <section class="without" aria-labelledby="without-title">
+    <h2 id="without-title">Tepal comes without</h2>
+    <ul>{without.map((item) => <li>{item}</li>)}</ul>
+    <p>Usage statistics and crash reports are off until you turn them on, and never include photos, file names, album names or places. <a href="/privacy">The privacy policy lists exactly what they contain</a>, and <a href={SOURCE}>the source code is public</a>.</p>
+  </section>
+
+  <section class="section" aria-label="Questions">
+    <FaqIndex id="faq" title="Questions" items={faq} />
+  </section>
+
+  <GuideLinks />
+
+  <section class="close home-close" aria-labelledby="close-title">
+    <div>
+      <h2 id="close-title">Your photos are already home.</h2>
+      <div class="actions"><PlayButton position="closing">Get Tepal on Google Play</PlayButton></div>
+      <p class="note">Free. {MIN_ANDROID} or newer. No account needed.</p>
+    </div>
+    <figure>
+      <img src="/photos/pressed-flowers.webp" width="1100" height="825" loading="lazy" decoding="async" alt="An old book lying open, with pressed flowers and leaves kept between its pages." />
+      <figcaption class="caption">A tepal is a part of a flower that is petal and sepal at once, as in a tulip.</figcaption>
+    </figure>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 48px 24px;
+    align-items: center;
+    min-height: min(calc(100svh - 80px), 980px);
+    padding: clamp(40px, 5vw, 80px) var(--margin);
+    background: var(--green-deep);
+    color: #fff;
+  }
+
+  .hero-copy {
+    grid-column: 1 / span 6;
+    display: grid;
+    gap: 28px;
+    justify-items: start;
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 5.6vw, 98px);
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+  }
+
+  .hero-lede {
+    font-size: clamp(18px, 1.4vw, 21px);
+    line-height: 1.45;
+    max-width: 38ch;
+  }
+
+  .hero-note {
+    font-size: var(--t-small);
+  }
+
+  .on-green {
+    color: #fff;
+    padding-block: 12px;
+  }
+
+  .hero :global(.soon) {
+    color: #fff;
+  }
+
+  .hero :global(:focus-visible) {
+    outline-color: #fff;
+  }
+
+  .hero-phones {
+    grid-column: 8 / span 5;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .hero-phones figure {
+    margin: 0;
+  }
+
+  .hero-phones .lower {
+    margin-top: 22%;
+  }
+
+  .hero-phones :global(.screen) {
+    border-color: #4c9158;
+  }
+
+  .hero-phones figcaption {
+    margin-top: 14px;
+    font-size: var(--t-small);
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 56px 24px;
+    align-items: start;
+  }
+
+  .features-head {
+    grid-column: 1 / -1;
+  }
+
+  .feature {
+    grid-column: span 3;
+    display: grid;
+    gap: 10px;
+  }
+
+  .feature.lower {
+    margin-top: 72px;
+  }
+
+  .feature h3 {
+    margin-top: 18px;
+  }
+
+  .more {
+    grid-column: 8 / span 5;
+    margin: 0;
+    display: grid;
+    gap: 36px;
+  }
+
+  .more dt {
+    font-size: var(--t-statement);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .more dd {
+    margin: 8px 0 0;
+    max-width: 46ch;
+  }
+
+  .without {
+    margin-top: var(--gap);
+    padding: clamp(64px, 8vw, 120px) var(--margin);
+    background: var(--lime);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px 24px;
+  }
+
+  .without h2 {
+    grid-column: 1 / span 5;
+    font-size: var(--t-statement);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .without ul {
+    grid-column: 6 / -1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: clamp(32px, 4.6vw, 72px);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+
+  .without p {
+    grid-column: 6 / -1;
+    max-width: 62ch;
+  }
+
+  .without a {
+    color: var(--ink);
+  }
+
+  .without :global(:focus-visible) {
+    outline-color: var(--ink);
+  }
+
+  .home-close {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 48px 24px;
+    align-items: center;
+  }
+
+  .home-close > div {
+    grid-column: 1 / span 6;
+  }
+
+  .home-close h2 {
+    font-size: clamp(36px, 5.6vw, 98px);
+  }
+
+  .home-close figure {
+    grid-column: 8 / span 5;
+    margin: 0;
+  }
+
+  .home-close img {
+    width: 100%;
+    border-radius: 30px;
+  }
+
+  @media (max-width: 900px) {
+    .home-close > div,
+    .home-close figure {
+      grid-column: 1 / -1;
+    }
+
+    .hero {
+      display: block;
+      min-height: 0;
+    }
+
+    .hero-phones {
+      margin-top: 48px;
+      gap: 14px;
+      max-width: 560px;
+    }
+
+    .feature {
+      grid-column: span 6;
+    }
+
+    .feature.lower {
+      margin-top: 0;
+    }
+
+    .more,
+    .without h2,
+    .without ul,
+    .without p {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .feature {
+      grid-column: 1 / -1;
+    }
+
+    .feature :global(.screen) {
+      max-width: 300px;
+    }
+  }
+</style>
