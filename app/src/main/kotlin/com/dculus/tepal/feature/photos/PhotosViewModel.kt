@@ -45,7 +45,13 @@ sealed interface PhotosUiState {
     data class Empty(val partial: Boolean, val shared: Int = 0) : PhotosUiState
 
     /** [shared] counts everything Tepal may see, including what Photos leaves out. */
-    data class Content(val timeline: Timeline, val partial: Boolean, val shared: Int = timeline.count) : PhotosUiState
+    data class Content(
+        val timeline: Timeline,
+        val partial: Boolean,
+        val shared: Int = timeline.count,
+        /** Enough photos, WhatsApp's included, for face groups to be worth telling about. */
+        val enoughForPeople: Boolean = false,
+    ) : PhotosUiState
 }
 
 /** What the card about face groups needs to know from outside Photos. */
@@ -109,7 +115,10 @@ class PhotosViewModel(
         when (library) {
             is MediaState.Ready -> {
                 val shown = if (showWhatsApp) library.items else library.items.withoutWhatsApp()
-                Loaded.Items(Timeline.of(shown, zone), library.items.size)
+                // Face groups check WhatsApp's photos too, even while Photos leaves them out.
+                val enough = library.items.asSequence().filterNot { it.isVideo }
+                    .take(PHOTOS_TO_OFFER).count() == PHOTOS_TO_OFFER
+                Loaded.Items(Timeline.of(shown, zone), library.items.size, enough)
             }
             MediaState.Loading -> Loaded.Not(PhotosUiState.Loading)
             MediaState.Failed -> Loaded.Not(PhotosUiState.Failed)
@@ -126,7 +135,7 @@ class PhotosViewModel(
                     if (timeline.count == 0) {
                         PhotosUiState.Empty(partial, total)
                     } else {
-                        PhotosUiState.Content(timeline, partial, total)
+                        PhotosUiState.Content(timeline, partial, total, enough)
                     }
                 }
             }
@@ -154,7 +163,7 @@ class PhotosViewModel(
                             offer.markSeen()
                         }
                         // With only some photos shared, the banner about that already asks for attention.
-                        returning && open && !shown.partial && shown.timeline.hasPhotos(PHOTOS_TO_OFFER)
+                        returning && open && !shown.partial && shown.enoughForPeople
                     },
                 )
             }
@@ -170,9 +179,6 @@ class PhotosViewModel(
         offer?.onClosed?.invoke()
     }
 
-    private fun Timeline.hasPhotos(count: Int) =
-        items.asSequence().filterNot { it.isVideo }.take(count).count() == count
-
     /** The person may have flown somewhere while the app was away. */
     fun onReturn() {
         zone.value = ZoneId.systemDefault()
@@ -183,7 +189,7 @@ class PhotosViewModel(
     fun retry() = repository.refresh()
 
     private sealed interface Loaded {
-        data class Items(val timeline: Timeline, val total: Int) : Loaded
+        data class Items(val timeline: Timeline, val total: Int, val enough: Boolean) : Loaded
 
         data class Not(val state: PhotosUiState) : Loaded
     }

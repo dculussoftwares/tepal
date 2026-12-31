@@ -282,7 +282,10 @@ private fun Library(
 
     // Only among the days: Months and Years are for finding a date.
     val offer: (@Composable () -> Unit)? = if (peopleCard) {
-        { PeopleOfferCard(actions.onSeePeople, actions.onClosePeopleCard) }
+        {
+            // Kept in place while selecting, so no tile moves under the finger, but it cannot be used.
+            PeopleOfferCard(actions.onSeePeople, actions.onClosePeopleCard, enabled = !selection.active)
+        }
     } else {
         null
     }

@@ -137,4 +137,19 @@ class PhotosViewModelTest {
             assertEquals(false, awaitItem())
         }
     }
+
+    @Test
+    fun `WhatsApp photos count towards the card even while Photos leaves them out`() = runTest(dispatcher) {
+        val whatsApp = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images/"
+        repository.library.value = MediaState.Ready(
+            listOf(item(1)) + enough.drop(1).map { item(it.id, path = whatsApp) },
+        )
+        val model = PhotosViewModel(
+            repository,
+            dispatcher,
+            showWhatsApp = MutableStateFlow(false),
+            offer = PeopleOffer({ true }, {}, open, {}, {}),
+        )
+        model.peopleCard.test { assertEquals(true, expectMostRecentItem()) }
+    }
 }

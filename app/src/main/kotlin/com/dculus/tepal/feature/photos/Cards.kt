@@ -79,7 +79,12 @@ internal fun LimitedBanner(
 
 /** Tells someone who has not met face groups that they are there. */
 @Composable
-internal fun PeopleOfferCard(onSee: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
+internal fun PeopleOfferCard(
+    onSee: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     Surface(
         shape = RoundedCornerShape(TepalRadii.Card),
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -122,8 +127,9 @@ internal fun PeopleOfferCard(onSee: () -> Unit, onClose: () -> Unit, modifier: M
                     stringResource(R.string.people_not_now),
                     onClose,
                     colors = PillButtonColors.of(MaterialTheme.colorScheme.onSurfaceVariant),
+                    enabled = enabled,
                 )
-                PillButton(stringResource(R.string.photos_people_see), onSee)
+                PillButton(stringResource(R.string.photos_people_see), onSee, enabled = enabled)
             }
         }
     }
