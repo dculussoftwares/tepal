@@ -47,5 +47,9 @@
     <string name="licences_workflows_note" translatable="false">MIT License</string>
     <string name="licences_geonames" translatable="false">GeoNames (place names)</string>
     <string name="licences_geonames_note" translatable="false">Data from geonames.org, CC BY 4.0, cut down to towns</string>
+    <string name="licences_auraface" translatable="false">AuraFace v1 by fal (face model)</string>
+    <string name="licences_auraface_note" translatable="false">Apache License 2.0, converted and stored in 8 bits</string>
+    <string name="licences_yunet" translatable="false">YuNet from OpenCV Zoo (face finder)</string>
+    <string name="licences_yunet_note" translatable="false">MIT License, converted</string>
     <string name="settings_sent">What Tepal may send</string>
 </resources>

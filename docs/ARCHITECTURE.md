@@ -78,6 +78,30 @@ on screen, and can be deleted at any time without losing anything. None of it le
   name. Near a border the nearest town can be on the other side of it.
 - "The person's own country" (state shown, not country) is the language setting's region or the SIM's country.
 
+## People (face groups)
+
+- Off until the person turns it on. Nothing is read, downloaded or stored before that. Photos only, not videos.
+- `core/faces` does everything. Like `core/places` it has no network, statistics or useful logs, and a test reads the
+  sources to keep it so. The one exception is `PlayFaceModels`, which asks Google Play for the model pack and sends
+  nothing about photos.
+- **Models:** `face_finder.tflite` (YuNet) and `face_print.tflite` (AuraFace) in the on-demand asset pack `:facemodel`,
+  run by LiteRT. Debug builds, and a release built with `-PbundleFaceModel=true`, carry them as ordinary assets. The app
+  looks for the asset first, then the pack. `tools/faces/convert.py` makes the files.
+- **Numbers, measured on 2,200 LFW pairs:** two faces above 0.30 cosine similarity were never different people; below
+  0.25 same-person pairs start to be rare. LFW is mostly adults, so for children the app must join carefully and ask.
+- **Facts and decisions are kept apart.** What the models found can be thrown away and read again. Names, joins, "not this
+  person", "not the same person", hidden people and main photos are the person's own and must survive a new scan, a
+  changed photo, an app update and a photo that is away for a while.
+- Rows are removed only when the item is gone from both library and bin, access is `All`, and its volume is mounted.
+  With partial access a missing photo means nothing.
+- A photo in the bin keeps its faces but is not shown.
+- **When it runs:** in WorkManager while charging (or any time with a healthy battery, if the person allows that), and
+  while the scanning page is open. Never two at once, never on the main thread, and it stops between two photos.
+- Turning it off deletes every row, the model pack and the pending work, after one confirmation. `secure_delete` is on.
+- Face pictures are cut from the photo when shown and held only in the memory cache.
+- Features use `FaceRepository` and nothing else from `core/faces`, except `FaceImage` in `core/ui` to draw a face.
+- Never logged, counted or sent: names, number of people, that somebody was found, or that the feature is on.
+
 ## Search
 
 - `core/search` is the engine: `SearchIndex` is one reading of the library and `PlaceRepository.index` made ready to

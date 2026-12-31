@@ -41,6 +41,12 @@ data class Settings(
     val whatsAppInPhotos: Boolean = false,
     /** Null follows the screen's default column count until the user pinches a gallery grid. */
     val gridColumns: Int? = null,
+    /** Group photos by face. Off until the person turns it on. */
+    val faceGroups: Boolean = false,
+    val facesOnlyWhileCharging: Boolean = true,
+    val facesPaused: Boolean = false,
+    /** The person closed the card about face groups on the Search page. */
+    val facesCardClosed: Boolean = false,
 )
 
 /**
@@ -86,6 +92,15 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
     fun setGridColumns(columns: Int) =
         change({ it.copy(gridColumns = columns) }) { this[GRID_COLUMNS] = columns }
 
+    fun setFaceGroups(on: Boolean) = change({ it.copy(faceGroups = on) }) { this[FACE_GROUPS] = on }
+
+    fun setFacesOnlyWhileCharging(only: Boolean) =
+        change({ it.copy(facesOnlyWhileCharging = only) }) { this[FACES_CHARGING] = only }
+
+    fun setFacesPaused(paused: Boolean) = change({ it.copy(facesPaused = paused) }) { this[FACES_PAUSED] = paused }
+
+    fun closeFacesCard() = change({ it.copy(facesCardClosed = true) }) { this[FACES_CARD_CLOSED] = true }
+
     private fun change(
         next: (Settings) -> Settings,
         write: androidx.datastore.preferences.core.MutablePreferences.() -> Unit,
@@ -110,6 +125,10 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
             theme = themeNamed(values[THEME.name]),
             whatsAppInPhotos = values[WHATSAPP.name] as? Boolean ?: false,
             gridColumns = (values[GRID_COLUMNS.name] as? Int)?.takeIf { it > 0 },
+            faceGroups = values[FACE_GROUPS.name] as? Boolean ?: false,
+            facesOnlyWhileCharging = values[FACES_CHARGING.name] as? Boolean ?: true,
+            facesPaused = values[FACES_PAUSED.name] as? Boolean ?: false,
+            facesCardClosed = values[FACES_CARD_CLOSED.name] as? Boolean ?: false,
         )
     }
 
@@ -117,5 +136,9 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
         val THEME = stringPreferencesKey("theme")
         val WHATSAPP = booleanPreferencesKey("whatsapp_in_photos")
         val GRID_COLUMNS = intPreferencesKey("grid_columns")
+        val FACE_GROUPS = booleanPreferencesKey("face_groups")
+        val FACES_CHARGING = booleanPreferencesKey("faces_only_while_charging")
+        val FACES_PAUSED = booleanPreferencesKey("faces_paused")
+        val FACES_CARD_CLOSED = booleanPreferencesKey("faces_card_closed")
     }
 }

@@ -34,6 +34,8 @@ In use:
 | Pull request checks | `dculussoftwares/lumen` | MIT | `.github/workflows/ci.yml` | Our own project |
 | Release workflow | `dculussoftwares/lumen` | MIT | `.github/workflows/release.yml` | Our own project |
 | Place names (data) | [GeoNames](https://download.geonames.org/export/dump/), downloaded 2026-12-30: `cities5000`, `cities1000`, `admin1CodesASCII`, `countryInfo` | CC BY 4.0 | `app/src/main/assets/places.bin` | Changed by `tools/places/generate.py`: towns of 5,000 people (1,000 in India), no city districts or vanished places; only name, state, country, position and rough size; Indian names without accent marks. Credit shown on the Places page and the licences screen |
+| Face model: AuraFace v1, `glintr100.onnx` only | [fal/AuraFace-v1](https://huggingface.co/fal/AuraFace-v1), commit `af6d057`, SHA-256 `a7933ea5…5c60` | Apache 2.0 | `facemodel/src/main/assets/faces/face_print.tflite` | Changed by `tools/faces/convert.py`: LiteRT format, weights in 8 bits. Its makers say it was trained on commercially and publicly available data; they do not name the data |
+| Face finder: YuNet `face_detection_yunet_2023mar.onnx` | [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), SHA-256 `8f2383e4…2fa4` | MIT | `facemodel/src/main/assets/faces/face_finder.tflite` | Changed by `tools/faces/convert.py`: LiteRT format, one output table |
 
 Looked at and not used:
 
@@ -48,12 +50,18 @@ Normal Gradle libraries are listed automatically by AboutLibraries.
 and they do nothing until the person turns on usage statistics. The licences screen names them. Firebase Crashlytics is
 Apache 2.0.
 
+**A second exception, agreed 2026-12-31:** Google's Play Asset Delivery library (Play Core Software Development Kit Terms
+of Service, not open source). It downloads the face models from Google Play when someone turns on face groups, so that
+everyone else's app stays small. It is an ordinary dependency and does nothing before that.
+
 ## Do not use
 
 | Project or model | Why |
 |---|---|
 | Fossify Gallery, Simple Gallery, LavenderPhotos, FairScan | GPL |
 | Apple MobileCLIP weights | [Research only](https://github.com/apple/ml-mobileclip/blob/main/LICENSE_MODELS). PicQuery is MIT code, but uses this model |
-| InsightFace | No licence detected by GitHub; check its model terms before considering it |
+| InsightFace models (buffalo, antelope) | Non-commercial research only |
+| OpenCV Zoo SFace | Labelled Apache 2.0, but nobody will say what it was trained on; the [question](https://github.com/opencv/opencv_zoo/issues/313) has had no answer from a maintainer |
+| InsightFace code | No licence detected by GitHub; check its model terms before considering it |
 | Ultralytics YOLO models, offered in ReFra | Believed to be AGPL; check before considering them |
 | LibRaw, used in Lumen Photos | LGPL; only needed for raw photos |

@@ -178,6 +178,16 @@ Decided 2026-12-31. Three themes, each with one fixed look:
 - **Done when:** every screen is readable in all three themes, and a test shows that saved Light and Dark choices keep
   their look
 
+### Phase 20: People
+Approved 2026-12-31, the first use of AI in Tepal. Photos of the same face are grouped, on the phone only.
+
+- Off until turned on. Google Play downloads the 58 MB face model at that moment, so the app itself stays small.
+- The screens: introduction, scanning, naming, all people, one person, "Same person?", hidden people, settings, turning
+  off. A card on Search tells people about it, and typing a name finds that person's photos.
+- Joining two different people is the worse mistake, so doubtful pairs are asked about, never joined.
+- **Done when:** names and corrections survive a new scan, turning it off leaves no face data, a library of 20,000
+  photos still scrolls smoothly, and groups have been checked by the owner on real family photos
+
 ## Biggest risks
 
 1. **Losing a photo.** Phase 3 comes before every screen that changes files.

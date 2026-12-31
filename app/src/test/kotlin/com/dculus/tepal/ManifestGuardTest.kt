@@ -20,6 +20,10 @@ class ManifestGuardTest {
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.WAKE_LOCK",
+        // Face groups: WorkManager carries on after a restart, and Play unpacks the downloaded face model.
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
         // AndroidX's own, held by this app alone.
         "com.dculus.tepal.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
     )
