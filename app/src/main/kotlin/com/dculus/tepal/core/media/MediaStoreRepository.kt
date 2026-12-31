@@ -85,8 +85,6 @@ internal class MediaStoreRepository(
                 .collect { found -> found.forEach { forgetEmptyAlbum(it) } }
         }
         scope.launch {
-            // Waiting this moment for the cache saves the grid from moving right after it appears.
-            datesLoaded.await()
             for (urgent in signals) {
                 if (!urgent) settle()
                 while (signals.tryReceive().isSuccess) {
@@ -136,11 +134,15 @@ internal class MediaStoreRepository(
 
     private suspend fun load() = withContext(io) {
         if (readAccess() == PhotoAccess.None) {
+            datesLoaded.await()
             publish(MediaState.Ready(emptyList()), MediaState.Ready(emptyList()))
             return@withContext
         }
         // StateFlow drops a value equal to the current one, so nothing is re-emitted for no change.
         val next = read(false)
+        // The read runs while the dates load, but waiting for them before showing anything saves the
+        // grid from moving right after it appears.
+        datesLoaded.await()
         // One failed read must not take away photos that are already on screen.
         if (next != MediaState.Failed || _asRead.value !is MediaState.Ready) show(next)
         _bin.keep(read(true))

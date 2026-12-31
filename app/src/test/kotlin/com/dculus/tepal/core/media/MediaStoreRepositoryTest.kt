@@ -1,8 +1,12 @@
 package com.dculus.tepal.core.media
 
 import app.cash.turbine.test
+import com.dculus.tepal.core.data.PhotoDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -23,7 +27,9 @@ class MediaStoreRepositoryTest {
     private var failing = false
     private var reads = 0
 
-    private fun TestScope.repository() = MediaStoreRepository(
+    private fun TestScope.repository(
+        photoDates: Flow<List<PhotoDate>> = flowOf(emptyList()),
+    ) = MediaStoreRepository(
         read = { bin ->
             if (!bin) reads++
             when {
@@ -37,6 +43,7 @@ class MediaStoreRepositoryTest {
         // Not backgroundScope: advanceUntilIdle would not wait for its delays.
         scope = CoroutineScope(StandardTestDispatcher(testScheduler)),
         io = StandardTestDispatcher(testScheduler),
+        photoDates = photoDates,
     )
 
     @Test
@@ -50,6 +57,41 @@ class MediaStoreRepositoryTest {
         assertEquals(MediaState.Ready(items), repository.library.value)
         assertEquals(MediaState.Ready(binned), repository.bin.value)
         assertEquals(1, reads)
+    }
+
+    @Test
+    fun `the library is read while the dates load, and shown only once they have`() = runTest {
+        binned = listOf(item(9))
+        val dates = MutableSharedFlow<List<PhotoDate>>()
+        val repository = repository(dates)
+        advanceUntilIdle()
+
+        assertEquals(1, reads)
+        assertEquals(MediaState.Loading, repository.library.value)
+        assertEquals(MediaState.Loading, repository.asRead.value)
+        assertEquals(MediaState.Loading, repository.bin.value)
+
+        dates.emit(emptyList())
+        advanceUntilIdle()
+
+        assertEquals(1, reads)
+        assertEquals(MediaState.Ready(items), repository.library.value)
+        assertEquals(MediaState.Ready(binned), repository.bin.value)
+    }
+
+    @Test
+    fun `access withdrawn while the dates load leaves nothing shown`() = runTest {
+        val dates = MutableSharedFlow<List<PhotoDate>>()
+        val repository = repository(dates)
+        advanceUntilIdle()
+
+        access = PhotoAccess.None
+        repository.onAccessMayHaveChanged()
+        dates.emit(emptyList())
+        advanceUntilIdle()
+
+        assertEquals(MediaState.Ready(emptyList()), repository.library.value)
+        assertEquals(MediaState.Ready(emptyList()), repository.bin.value)
     }
 
     @Test
