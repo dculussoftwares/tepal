@@ -193,7 +193,7 @@ private fun Library(
                     modifier = margin,
                 )
             } else {
-                CardRows(state.mine, open, rows = 1, modifier = margin)
+                CardRows(state.mine, open, rows = 2, modifier = margin)
             }
         }
         val apps = state.fromApps
