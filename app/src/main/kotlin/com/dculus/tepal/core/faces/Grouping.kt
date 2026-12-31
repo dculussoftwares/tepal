@@ -57,14 +57,14 @@ internal class Grouping(
 ) {
     data class Rules(
         /** A face joins a person when its best likeness reaches [join] and its best three average [agree]. */
-        val join: Float = 0.53f,
-        val agree: Float = 0.45f,
+        val join: Float = 0.55f,
+        val agree: Float = 0.50f,
         /** The same for a poor face, whose print says less. */
         val poorJoin: Float = 0.60f,
         /** Two faces that belong to nobody start a person. */
-        val start: Float = 0.55f,
+        val start: Float = 0.58f,
         /** Two groups become one by themselves. */
-        val merge: Float = 0.55f,
+        val merge: Float = 0.60f,
         /** From here up to [merge] a pair is worth asking about. */
         val ask: Float = 0.40f,
         /** When somebody else is this close behind, nobody gets the face. */

@@ -93,10 +93,29 @@ on screen, and can be deleted at any time without losing anything. None of it le
   person", "not the same person", hidden people and main photos are the person's own and must survive a new scan, a
   changed photo, an app update and a photo that is away for a while.
 - Rows are removed only when the item is gone from both library and bin, access is `All`, and its volume is mounted.
+  MediaStore is asked about those ids once more just before.
   With partial access a missing photo means nothing.
 - A photo in the bin keeps its faces but is not shown.
 - **When it runs:** in WorkManager while charging (or any time with a healthy battery, if the person allows that), and
   while the scanning page is open. Never two at once, never on the main thread, and it stops between two photos.
+- **Reading a photo** (`FaceReader`): the finder sees the whole photo at 640 pixels. If that shows small faces, it looks
+  again in four or more overlapping tiles; if it shows nothing, once more from further back, for a face that fills the
+  picture. Faces with few pixels are cut from the file again at a larger size. A file that will not open is remembered in
+  memory only.
+- **Good and poor faces:** the length of the raw print says best how well a face can be seen (0.60 correlation with how
+  alike photos of one person come out; sharpness and size said almost nothing). Poor faces never start a group.
+- **Grouping** (`Grouping`, plain Kotlin): a new face is compared with up to 32 faces of each person and with all faces
+  nobody has yet. It joins when the best likeness is 0.55 and the best three average 0.50, and nobody else is within 0.07.
+  Two loose faces start a group at 0.58; two groups become one at 0.60 on average, but never when both are named, when
+  one is hidden, when the person said no, or when a photo shows both. From 0.40 up they are asked about.
+- **Measured** with that code on all of LFW (13,233 photos, 5,749 names), in two random orders: precision 0.9988, recall
+  0.955. Of 712 to 715 groups shown, two held two names with several photos each: one man spelt two ways, and three photos
+  of a woman among 52 of her sister's. 22 of the 423 people with five or more photos got no group.
+- **Decisions survive** because a face row is replaced, not deleted: when a photo is read again, the new face takes over
+  the person of the old one in the same place, or in a changed photo of the one that looks the same. After new models
+  (`FaceStore.MODEL`) every photo is read again this way. A copy or a moved file is known by its print, and
+  "not this person" is handed on to it; so a photo that is gone keeps its rows while an unread one has the same size.
+- LiteRT 2.5.0 runs XNNPACK on one thread whatever it is told. The print model therefore runs without it.
 - Turning it off deletes every row, the model pack and the pending work, after one confirmation. `secure_delete` is on.
 - Face pictures are cut from the photo when shown and held only in the memory cache.
 - Features use `FaceRepository` and nothing else from `core/faces`, except `FaceImage` in `core/ui` to draw a face.
