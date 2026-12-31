@@ -10,4 +10,9 @@
         <item name="windowSplashScreenIconBackgroundColor">@color/ink</item>
         <item name="postSplashScreenTheme">@style/Theme.Tepal</item>
     </style>
+
+    <!-- For the Night theme. Android cannot pick it by itself: see ThemeChoiceExt.kt. -->
+    <style name="Theme.Tepal.Splash.Night">
+        <item name="windowSplashScreenBackground">@color/window_background_black</item>
+    </style>
 </resources>

@@ -26,7 +26,7 @@ fun TepalRoot(
     val showWelcome by viewModel.showWelcome.collectAsStateWithLifecycle()
     when (showWelcome) {
         true -> {
-            // Green from edge to edge in both themes.
+            // The hero colour from edge to edge.
             SystemBarIcons(darkStatus = false, darkNavigation = false)
             WelcomeScreen(onAnswer = viewModel::onWelcomeAnswered)
         }

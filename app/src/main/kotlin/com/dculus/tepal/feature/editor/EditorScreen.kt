@@ -42,10 +42,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.SystemBarIcons
-import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalEditorSizes
 import com.dculus.tepal.core.ui.TepalSizes
 
@@ -73,7 +73,7 @@ fun EditorScreen(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (andr
         if (state.hasChanges) viewModel.askToLeave(true) else onClose()
     }
 
-    Box(Modifier.fillMaxSize().background(TepalColors.MediaBackground)) {
+    Box(Modifier.fillMaxSize().background(LocalTepalPalette.current.media)) {
         val problem = state.problem
         when {
             problem != null -> ProblemContent(problem, onClose) { viewModel.retry(screenPixels) }
@@ -81,7 +81,7 @@ fun EditorScreen(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (andr
                 TopBar(canUndo = false, canSave = false, onBack = onClose, onUndo = {}, onSave = {})
                 val loading = stringResource(R.string.editor_loading)
                 CircularProgressIndicator(
-                    color = TepalColors.OnDark,
+                    color = LocalTepalPalette.current.onMedia,
                     modifier = Modifier.align(Alignment.Center).semantics { contentDescription = loading },
                 )
             }
@@ -112,11 +112,11 @@ fun EditorScreen(viewModel: EditorViewModel, onClose: () -> Unit, onSaved: (andr
     }
 }
 
-/** The screen is dark in both themes, but the navigation bar sits on the tools panel, which follows the theme. */
+/** The screen is dark in every theme, but the navigation bar sits on the tools panel, which follows the theme. */
 @Composable
 private fun DarkStatusBar(key: Any) = SystemBarIcons(
     darkStatus = false,
-    darkNavigation = MaterialTheme.colorScheme.surfaceContainer == TepalColors.Surface,
+    darkNavigation = !LocalTepalPalette.current.look.isDark,
     key = key,
 )
 
@@ -176,7 +176,7 @@ private fun TopBar(canUndo: Boolean, canSave: Boolean, onBack: () -> Unit, onUnd
         Text(
             text = stringResource(R.string.editor_title),
             style = MaterialTheme.typography.titleMedium,
-            color = TepalColors.OnDark,
+            color = LocalTepalPalette.current.onMedia,
             modifier = modifier.semantics { heading() },
         )
     }
@@ -193,10 +193,11 @@ private fun TopBar(canUndo: Boolean, canSave: Boolean, onBack: () -> Unit, onUnd
                 onClick = onSave,
                 enabled = canSave,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TepalColors.Background,
-                    contentColor = TepalColors.Ink,
-                    disabledContainerColor = TepalColors.Background.copy(alpha = TepalEditorSizes.DISABLED_ALPHA),
-                    disabledContentColor = TepalColors.Ink,
+                    containerColor = LocalTepalPalette.current.lightButton,
+                    contentColor = LocalTepalPalette.current.onLightButton,
+                    disabledContainerColor = LocalTepalPalette.current.lightButton
+                        .copy(alpha = TepalEditorSizes.DISABLED_ALPHA),
+                    disabledContentColor = LocalTepalPalette.current.onLightButton,
                 ),
             )
         }
@@ -210,7 +211,7 @@ private fun BarButton(icon: Int, description: Int, enabled: Boolean, onClick: ()
         Icon(
             painter = painterResource(icon),
             contentDescription = stringResource(description),
-            tint = TepalColors.OnDark.copy(alpha = if (enabled) 1f else TepalEditorSizes.DISABLED_ALPHA),
+            tint = LocalTepalPalette.current.onMedia.copy(alpha = if (enabled) 1f else TepalEditorSizes.DISABLED_ALPHA),
         )
     }
 }
@@ -236,7 +237,7 @@ private fun ProblemContent(problem: EditorProblem, onClose: () -> Unit, onRetry:
         Text(
             text = stringResource(message),
             style = MaterialTheme.typography.titleLarge,
-            color = TepalColors.OnDark,
+            color = LocalTepalPalette.current.onMedia,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
@@ -247,6 +248,7 @@ private fun ProblemContent(problem: EditorProblem, onClose: () -> Unit, onRetry:
     }
 }
 
-/** The light button used on the dark screen, in both themes. */
+/** The light button used on the dark screen, in every theme. */
 @Composable
-internal fun lightPill() = PillButtonColors.of(TepalColors.Ink, TepalColors.Background)
+internal fun lightPill() =
+    with(LocalTepalPalette.current) { PillButtonColors.of(onLightButton, lightButton) }

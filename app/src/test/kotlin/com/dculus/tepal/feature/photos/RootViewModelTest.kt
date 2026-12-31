@@ -1,7 +1,9 @@
 package com.dculus.tepal.feature.photos
 
 import androidx.test.core.app.ApplicationProvider
+import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.media.PhotoAccess
+import com.dculus.tepal.finish
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -22,12 +24,18 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class RootViewModelTest {
     private val store by lazy { WelcomeStore(ApplicationProvider.getApplicationContext()) }
+    private val models = mutableListOf<RootViewModel>()
 
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
     @After
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        models.finish()
+        Dispatchers.resetMain()
+    }
+
+    private fun root(repository: MediaRepository) = RootViewModel(repository, store).also(models::add)
 
     private fun RootViewModel.awaitShows(expected: Boolean) = runBlocking {
         withTimeout(5_000) { showWelcome.first { it == expected } }
@@ -37,20 +45,20 @@ class RootViewModelTest {
 
     @Test
     fun `welcome shows until it is answered, and is remembered`() {
-        val viewModel = RootViewModel(FakeRepository(PhotoAccess.None), store)
+        val viewModel = root(FakeRepository(PhotoAccess.None))
         viewModel.awaitShows(true)
 
         viewModel.onWelcomeAnswered()
 
         viewModel.awaitShows(false)
         awaitDone()
-        RootViewModel(FakeRepository(PhotoAccess.None), store).awaitShows(false)
+        root(FakeRepository(PhotoAccess.None)).awaitShows(false)
     }
 
     @Test
     fun `access that is already there skips the welcome, even if it is lost later`() {
         val repository = FakeRepository(PhotoAccess.All)
-        val viewModel = RootViewModel(repository, store)
+        val viewModel = root(repository)
         assertEquals(false, viewModel.showWelcome.value)
         awaitDone()
 

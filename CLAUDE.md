@@ -27,16 +27,23 @@ Stability comes before features: this app must never lose a photo.
 | Action green (links, active tab) | #1F7A33 |
 | Soft green (icon circles) | #E8F5EA |
 | Alert red | #C21F26 |
-| Media background (viewer, dark theme) | #0E2415 |
+| Media background (viewer, Tepal theme) | #0E2415 |
 | Divider | #D3D4D6 |
 | Muted text on dark | #A9C2B0 |
 
+- Three themes: Day (the table above), Tepal (deep green) and Night (near black, no green backgrounds). "Phone's setting"
+  is the default: Day, or Tepal when the phone is dark. Colours Material has no name for come from `LocalTepalPalette`.
 - Font: Plus Jakarta Sans, bundled. 200 for big numbers, 500 body, 700 titles and buttons.
-- Radius: cards 30, hero 36, photo tiles 14, large photo 30. Buttons 46 high, fully round. Bottom bar 76 high, 30 top corners.
-- Touch targets 48dp or more. Support font scaling, TalkBack and dark theme.
+- Radius: cards 30, hero 36, large photo 30. Photo grids have square corners and 2dp gaps, and pinch changes the columns. Buttons 46 high, fully round. Bottom bar 76 high, 30 top corners.
+- Touch targets 48dp or more. Support font scaling, TalkBack and all three themes.
 
 ## Version 1 scope
 In: photo access (all, some, refused), Photos by days, months and years, viewer, video player, albums, new album, copy and move, select, delete, undo, bin, details, favourites, crop, adjust, settings, dark theme.
+
+Built after version 1, without AI: Clean up, Places (offline names, no map), Search by words, editor filters and text,
+video trim, save frame and make smaller, and the three themes. `docs/PLAN.md` has the state of every phase. The lists
+below are about version 1; do not remove these later features because of them. Still on hold, ask first: Locked, Scan,
+Tepal Plus and anything with AI.
 
 The screens also show later features. Leave these out completely, with no dead buttons:
 - Bottom bar: only Photos and Albums. No For you or Search.

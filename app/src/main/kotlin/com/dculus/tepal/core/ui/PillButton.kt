@@ -64,17 +64,25 @@ object PillButtonColors {
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     )
 
-    fun onHero(): ButtonColors = ButtonColors(
-        containerColor = TepalColors.Surface,
-        contentColor = TepalColors.Ink,
-        disabledContainerColor = TepalColors.Surface,
-        disabledContentColor = TepalColors.MutedText,
-    )
+    /** The main button on the hero colour: the first screens and the Clean up card. */
+    @Composable
+    fun onHero(): ButtonColors = with(LocalTepalPalette.current) {
+        ButtonColors(
+            containerColor = heroButton,
+            contentColor = onHeroButton,
+            disabledContainerColor = heroButton,
+            disabledContentColor = mutedOnHeroCard,
+        )
+    }
 
-    fun textOnHero(): ButtonColors = ButtonColors(
-        containerColor = Color.Transparent,
-        contentColor = TepalColors.OnDark,
-        disabledContainerColor = Color.Transparent,
-        disabledContentColor = TepalColors.OnDark,
-    )
+    /** A button that is only words, on the hero colour. */
+    @Composable
+    fun textOnHero(): ButtonColors = with(LocalTepalPalette.current) {
+        ButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = onHero,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = onHero,
+        )
+    }
 }

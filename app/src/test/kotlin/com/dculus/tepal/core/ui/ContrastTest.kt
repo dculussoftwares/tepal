@@ -45,44 +45,51 @@ class ContrastTest {
         )
     }
 
-    /** Dark in both themes: the viewer, the notice bar, badges and the welcome screen. */
-    private val fixedText = listOf(
-        Pairing("viewer text", TepalColors.OnDark, TepalColors.MediaBackground),
-        Pairing("viewer muted", TepalColors.MutedTextOnDark, TepalColors.MediaBackground),
-        Pairing("notice and badges", TepalColors.OnDark, TepalColors.Ink),
-        Pairing("light pill", TepalColors.Ink, TepalColors.Background),
-        Pairing("welcome button", TepalColors.Ink, TepalColors.Surface),
-        Pairing("welcome text, dark", TepalColors.OnDark, TepalColors.ActionGreen),
-        Pairing("welcome points", TepalColors.MutedText, TepalColors.Surface),
-    )
+    /** What Material has no name for: the viewer, the bars, badges and the first screens. */
+    private fun text(palette: TepalPalette) = with(palette) {
+        listOfNotNull(
+            Pairing("bar and badges", onBar, bar),
+            Pairing("light button", onLightButton, lightButton),
+            Pairing("viewer text", onMedia, media),
+            Pairing("viewer muted", mutedOnMedia, media),
+            // Day's green is the approved one, and too light for small white text: see the large text below.
+            Pairing("hero text", onHero, hero).takeIf { look != TepalLook.Day },
+            Pairing("hero button", onHeroButton, heroButton),
+            Pairing("hero card", onHeroCard, heroCard),
+            Pairing("hero card muted", mutedOnHeroCard, heroCard),
+            Pairing("chosen segment", onSegment, segment),
+        )
+    }
 
-    private val fixedIcons = listOf(
-        Pairing("favourite", TepalViewerColors.FavouriteOn, TepalColors.MediaBackground),
-        Pairing("current frame ring", TepalColors.HeroGreen, TepalColors.MediaBackground),
-        Pairing("switch off, light", TepalColors.SwitchOff, TepalColors.Surface),
-        Pairing("switch off, dark", TepalColors.SwitchOff, TepalColors.Ink),
-        Pairing("switch knob off", TepalColors.Surface, TepalColors.SwitchOff),
-        Pairing("switch knob on", TepalColors.Surface, TepalColors.HeroGreen),
-        // White text this large (the welcome headline) needs what an icon needs.
-        Pairing("welcome headline, light", TepalColors.OnDark, TepalColors.HeroGreen),
-    )
+    private fun icons(palette: TepalPalette, card: Color) = with(palette) {
+        listOf(
+            Pairing("favourite", TepalViewerColors.FavouriteOn, media),
+            Pairing("current frame ring", TepalColors.HeroGreen, media),
+            Pairing("switch off", switchOff, card),
+            Pairing("switch knob off", TepalColors.Surface, switchOff),
+            Pairing("consent switch off", heroCardSwitchOff, heroCard),
+            Pairing("consent knob off", TepalColors.Surface, heroCardSwitchOff),
+            Pairing("switch knob on", TepalColors.Surface, TepalColors.HeroGreen),
+            Pairing("hero card icon", onHeroCardIcon, heroCardIcon),
+            // White text this large (the welcome headline) needs what an icon needs.
+            Pairing("welcome headline", onHero, hero),
+        )
+    }
 
     private fun tooLow(pairs: List<Pairing>, minimum: Float) = pairs
         .filter { ratio(it.front, it.back) < minimum }
         .map { "${it.name}: ${"%.2f".format(ratio(it.front, it.back))}" }
 
+    private val looks = listOf(DayColors to DayPalette, NightColors to NightPalette, GreenColors to GreenPalette)
+
     @Test
-    fun `text in both themes has at least 4_5 to 1`() {
-        assertEquals("light", emptyList<String>(), tooLow(text(LightColors), 4.5f))
-        assertEquals("dark", emptyList<String>(), tooLow(text(DarkColors), 4.5f))
-        assertEquals("always dark", emptyList<String>(), tooLow(fixedText, 4.5f))
+    fun `text in every theme has at least 4_5 to 1`() = looks.forEach { (scheme, palette) ->
+        assertEquals("${palette.look}", emptyList<String>(), tooLow(text(scheme) + text(palette), 4.5f))
     }
 
     @Test
-    fun `icons, controls and large text have at least 3 to 1`() {
-        assertEquals("light", emptyList<String>(), tooLow(icons(LightColors), 3f))
-        assertEquals("dark", emptyList<String>(), tooLow(icons(DarkColors), 3f))
-        assertEquals("always dark", emptyList<String>(), tooLow(fixedIcons, 3f))
+    fun `icons, controls and large text have at least 3 to 1`() = looks.forEach { (scheme, palette) ->
+        assertEquals("${palette.look}", emptyList<String>(), tooLow(icons(scheme) + icons(palette, scheme.surfaceContainer), 3f))
     }
 
     @Test

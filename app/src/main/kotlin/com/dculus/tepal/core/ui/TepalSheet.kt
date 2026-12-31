@@ -26,8 +26,8 @@ import androidx.compose.ui.graphics.luminance
 @Composable
 fun TepalSheet(
     onDismiss: () -> Unit,
-    scrim: Color = TepalViewerColors.Scrim,
-    /** True when what stays visible above the sheet is dark in both themes, so the status bar needs light icons. */
+    scrim: Color = LocalTepalPalette.current.scrim,
+    /** True when what stays visible above the sheet is dark in every theme, so the status bar needs light icons. */
     overMedia: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {

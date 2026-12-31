@@ -7,7 +7,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -18,10 +22,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.dculus.tepal.R
+import com.dculus.tepal.core.data.ThemeChoice
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.item
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalTheme
+import com.dculus.tepal.core.ui.TepalThemeListSizes
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -54,6 +60,7 @@ class PhotosScreensTest {
     private fun actions(camera: Boolean = true) = PhotosActions(
         onOpen = { opened += it },
         onAskAccess = { pressed += "ask" },
+        onTheme = { pressed += "theme $it" },
         onAllowAll = { pressed += "allowAll" },
         onOpenSettings = { pressed += "settings" },
         onRetry = { pressed += "retry" },
@@ -199,5 +206,54 @@ class PhotosScreensTest {
 
         compose.onNode(isHeading() and hasText("September 2020", substring = true)).assertExists()
         compose.onNode(isHeading() and hasText("June 2025", substring = true)).assertDoesNotExist()
+    }
+
+    private fun themeButton(look: Int) =
+        compose.onNode(hasContentDescription(compose.activity.getString(R.string.theme_button, text(look))))
+
+    private fun choice(id: Int) = compose.onNode(
+        hasText(text(id)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton),
+    )
+
+    @Test
+    fun `the theme button names the look each choice gives`() {
+        var theme by mutableStateOf(ThemeChoice.System)
+        show {
+            PhotosContent(PhotosUiState.Content(library, partial = false), false, true, actions(), theme = theme)
+        }
+
+        themeButton(R.string.theme_day).assertExists()
+        for ((chosen, look) in listOf(
+            ThemeChoice.Night to R.string.theme_night,
+            ThemeChoice.Tepal to R.string.theme_tepal,
+            ThemeChoice.Day to R.string.theme_day,
+        )) {
+            theme = chosen
+            themeButton(look).assertExists()
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun `with the phone dark, its setting shows as Tepal`() {
+        screen(PhotosUiState.Content(library, partial = false))
+
+        themeButton(R.string.theme_tepal).assertExists()
+    }
+
+    @Test
+    fun `the theme button opens four choices, and picking one saves it and closes the list`() {
+        screen(PhotosUiState.Content(library, partial = false))
+
+        themeButton(R.string.theme_day).assertHeightIsAtLeast(TepalSizes.MinTouchTarget).performClick()
+
+        choice(R.string.theme_system).assertIsSelected()
+        for (id in listOf(R.string.theme_system, R.string.theme_day, R.string.theme_night, R.string.theme_tepal)) {
+            choice(id).assertHeightIsAtLeast(TepalThemeListSizes.RowHeight)
+        }
+        choice(R.string.theme_night).performClick()
+
+        assertEquals(listOf("theme Night"), pressed)
+        choice(R.string.theme_night).assertDoesNotExist()
     }
 }

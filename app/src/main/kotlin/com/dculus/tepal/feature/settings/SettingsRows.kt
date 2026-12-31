@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSettingsSizes
@@ -44,7 +45,7 @@ internal fun SectionTitle(text: String) {
     )
 }
 
-/** One white card of rows with a line between them. */
+/** One card of rows with a line between them. */
 @Composable
 internal fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
     Surface(
@@ -92,6 +93,7 @@ internal fun SettingsRow(
 
 @Composable
 internal fun SwitchRow(title: String, hint: String, checked: Boolean, onToggle: (Boolean) -> Unit) {
+    val switchOff = LocalTepalPalette.current.switchOff
     RowFrame(Modifier.toggleable(checked, role = Role.Switch, onValueChange = onToggle)) {
         Labels(title, hint, Modifier.weight(1f))
         // The row is the control, so the switch takes no clicks or focus of its own.
@@ -103,8 +105,8 @@ internal fun SwitchRow(title: String, hint: String, checked: Boolean, onToggle: 
                 checkedTrackColor = TepalColors.HeroGreen,
                 checkedBorderColor = TepalColors.HeroGreen,
                 uncheckedThumbColor = TepalColors.Surface,
-                uncheckedTrackColor = TepalColors.SwitchOff,
-                uncheckedBorderColor = TepalColors.SwitchOff,
+                uncheckedTrackColor = switchOff,
+                uncheckedBorderColor = switchOff,
             ),
         )
     }

@@ -9,8 +9,10 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -42,6 +44,21 @@ object TepalColors {
     val LightGreen = Color(0xFF8FE09A)
     val LightRed = Color(0xFFFFB4AB)
     val OnDark = Color(0xFFFFFFFF)
+
+    // The Night theme: neutral, so that only marks and links are green.
+    val NightBackground = Color(0xFF0F0F10)
+    val NightSurface = Color(0xFF1D1D20)
+    val NightRaised = Color(0xFF2C2C30)
+    val NightInk = Color(0xFFF4F4F5)
+    val NightOnInk = Color(0xFF18181B)
+    val NightMutedText = Color(0xFFA9A9B0)
+    val NightMutedOnMedia = Color(0xFFB4B4BA)
+    val NightDivider = Color(0xFF36363B)
+    val NightSoftGreen = Color(0xFF2B3A2F)
+    val NightOnSoftGreen = Color(0xFFA6EBAF)
+    val NightHero = Color(0xFF1E2B22)
+    val NightSwitchOff = Color(0xFF77777F)
+    val NightOnRed = Color(0xFF3A0A08)
 }
 
 /** The colours words on a photo can have. They are saved into pictures, so they do not follow the theme. */
@@ -139,7 +156,7 @@ object TepalSizes {
     val ContentMaxWidth = 560.dp
 }
 
-internal val LightColors = lightColorScheme(
+internal val DayColors = lightColorScheme(
     primary = TepalColors.Ink,
     onPrimary = TepalColors.Surface,
     primaryContainer = TepalColors.SoftGreen,
@@ -167,7 +184,7 @@ internal val LightColors = lightColorScheme(
     outlineVariant = TepalColors.Divider,
 )
 
-internal val DarkColors = darkColorScheme(
+internal val GreenColors = darkColorScheme(
     primary = TepalColors.LightGreen,
     onPrimary = TepalColors.MediaBackground,
     primaryContainer = TepalColors.ActionGreen,
@@ -194,6 +211,141 @@ internal val DarkColors = darkColorScheme(
     outline = TepalColors.MutedTextOnDark,
     outlineVariant = TepalColors.DividerOnDark,
 )
+
+internal val NightColors = darkColorScheme(
+    primary = TepalColors.NightInk,
+    onPrimary = TepalColors.NightOnInk,
+    primaryContainer = TepalColors.NightSoftGreen,
+    onPrimaryContainer = TepalColors.NightOnSoftGreen,
+    secondary = TepalColors.LightGreen,
+    onSecondary = TepalColors.NightOnInk,
+    secondaryContainer = TepalColors.NightSoftGreen,
+    onSecondaryContainer = TepalColors.NightOnSoftGreen,
+    tertiary = TepalColors.HeroGreen,
+    onTertiary = TepalColors.OnDark,
+    background = TepalColors.NightBackground,
+    onBackground = TepalColors.NightInk,
+    surface = TepalColors.NightBackground,
+    onSurface = TepalColors.NightInk,
+    surfaceVariant = TepalColors.NightSurface,
+    onSurfaceVariant = TepalColors.NightMutedText,
+    surfaceContainerLowest = TepalColors.NightSurface,
+    surfaceContainerLow = TepalColors.NightSurface,
+    surfaceContainer = TepalColors.NightSurface,
+    surfaceContainerHigh = TepalColors.NightSurface,
+    surfaceContainerHighest = TepalColors.NightSurface,
+    error = TepalColors.LightRed,
+    onError = TepalColors.NightOnRed,
+    outline = TepalColors.NightMutedText,
+    outlineVariant = TepalColors.NightDivider,
+)
+
+/** The three looks. A [com.dculus.tepal.core.data.ThemeChoice] picks one of them. */
+enum class TepalLook {
+    Day, Night, Tepal;
+
+    val isDark: Boolean get() = this != Day
+}
+
+/**
+ * Colours Material has no name for. Day and Tepal share most of them, because the viewer, the bars and the first
+ * screens are green in both. Read them with `LocalTepalPalette.current`; `MaterialTheme.colorScheme` has the rest.
+ */
+@Immutable
+data class TepalPalette(
+    val look: TepalLook,
+    /** The notice bar, the selection bar, badges on photos, and controls that lie on a photo or video. */
+    val bar: Color,
+    val onBar: Color,
+    /** The light button on [bar] or [media]. */
+    val lightButton: Color,
+    val onLightButton: Color,
+    /** Behind a photo or video, in the viewer and the editor. */
+    val media: Color,
+    val onMedia: Color,
+    val mutedOnMedia: Color,
+    /** Dims what is behind a sheet, or outside a crop. */
+    val scrim: Color,
+    val switchOff: Color,
+    /** The Clean up card, and the whole of the first screens. */
+    val hero: Color,
+    val onHero: Color,
+    val heroButton: Color,
+    val onHeroButton: Color,
+    /** The card on the first screens. */
+    val heroCard: Color,
+    val onHeroCard: Color,
+    val mutedOnHeroCard: Color,
+    val heroCardDivider: Color,
+    val heroCardIcon: Color,
+    val onHeroCardIcon: Color,
+    val heroCardSwitchOff: Color,
+    /** The chosen one of Days, Months and Years. */
+    val segment: Color,
+    val onSegment: Color,
+)
+
+internal val DayPalette = TepalPalette(
+    look = TepalLook.Day,
+    bar = TepalColors.Ink,
+    onBar = TepalColors.OnDark,
+    lightButton = TepalColors.Background,
+    onLightButton = TepalColors.Ink,
+    media = TepalColors.MediaBackground,
+    onMedia = TepalColors.OnDark,
+    mutedOnMedia = TepalColors.MutedTextOnDark,
+    scrim = TepalColors.MediaBackground.copy(alpha = 0.62f),
+    switchOff = TepalColors.SwitchOff,
+    hero = TepalColors.HeroGreen,
+    onHero = TepalColors.OnDark,
+    heroButton = TepalColors.Surface,
+    onHeroButton = TepalColors.Ink,
+    heroCard = TepalColors.Surface,
+    onHeroCard = TepalColors.Ink,
+    mutedOnHeroCard = TepalColors.MutedText,
+    heroCardDivider = TepalColors.Divider,
+    heroCardIcon = TepalColors.SoftGreen,
+    onHeroCardIcon = TepalColors.ActionGreen,
+    heroCardSwitchOff = TepalColors.MutedText,
+    segment = TepalColors.Ink,
+    onSegment = TepalColors.Surface,
+)
+
+/** The darker hero green keeps small white text readable. */
+internal val GreenPalette = DayPalette.copy(
+    look = TepalLook.Tepal,
+    hero = TepalColors.ActionGreen,
+    segment = TepalColors.ActionGreen,
+    onSegment = TepalColors.OnDark,
+)
+
+internal val NightPalette = TepalPalette(
+    look = TepalLook.Night,
+    bar = TepalColors.NightRaised,
+    onBar = TepalColors.OnDark,
+    lightButton = TepalColors.NightInk,
+    onLightButton = TepalColors.NightOnInk,
+    media = TepalColors.NightBackground,
+    onMedia = TepalColors.OnDark,
+    mutedOnMedia = TepalColors.NightMutedOnMedia,
+    scrim = Color.Black.copy(alpha = 0.62f),
+    switchOff = TepalColors.NightSwitchOff,
+    hero = TepalColors.NightHero,
+    onHero = TepalColors.NightInk,
+    heroButton = TepalColors.NightInk,
+    onHeroButton = TepalColors.NightOnInk,
+    heroCard = TepalColors.NightBackground,
+    onHeroCard = TepalColors.NightInk,
+    mutedOnHeroCard = TepalColors.NightMutedText,
+    heroCardDivider = TepalColors.NightDivider,
+    heroCardIcon = TepalColors.NightSoftGreen,
+    onHeroCardIcon = TepalColors.NightOnSoftGreen,
+    heroCardSwitchOff = TepalColors.NightSwitchOff,
+    segment = TepalColors.NightInk,
+    onSegment = TepalColors.NightOnInk,
+)
+
+val LocalTepalPalette = staticCompositionLocalOf { DayPalette }
 
 private val PlusJakartaSans = FontFamily(
     Font(R.font.jakarta_extralight, FontWeight.ExtraLight),
@@ -240,36 +392,36 @@ private val TepalShapes = Shapes(
     extraLarge = RoundedCornerShape(TepalRadii.Hero),
 )
 
+/** What "Phone's setting" gives: Day, or Tepal when the phone is dark. */
 @Composable
-fun TepalTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = TepalTypography,
-        shapes = TepalShapes,
-        content = content,
-    )
-}
+fun systemLook(): TepalLook = if (isSystemInDarkTheme()) TepalLook.Tepal else TepalLook.Day
 
-/** The fill behind the chosen one of Days, Months and Years: ink when light, green when dark, as designed. */
 @Composable
-fun selectedSegmentColors(): Pair<Color, Color> {
-    val colors = MaterialTheme.colorScheme
-    return if (colors.background.luminance() > 0.5f) {
-        colors.primary to colors.onPrimary
-    } else {
-        colors.secondaryContainer to colors.onSecondaryContainer
+fun TepalTheme(look: TepalLook = systemLook(), content: @Composable () -> Unit) {
+    val (colors, palette) = when (look) {
+        TepalLook.Day -> DayColors to DayPalette
+        TepalLook.Night -> NightColors to NightPalette
+        TepalLook.Tepal -> GreenColors to GreenPalette
+    }
+    CompositionLocalProvider(LocalTepalPalette provides palette) {
+        MaterialTheme(colorScheme = colors, typography = TepalTypography, shapes = TepalShapes, content = content)
     }
 }
 
-/** The welcome screen is green in both themes; the darker green keeps its small white text readable in the dark. */
+/** For the viewer, which is dark in every theme: near black in Night, deep green in the others. */
 @Composable
-fun heroColor(): Color =
-    if (MaterialTheme.colorScheme.background.luminance() > 0.5f) TepalColors.HeroGreen else TepalColors.ActionGreen
+fun TepalMediaTheme(content: @Composable () -> Unit) {
+    val night = LocalTepalPalette.current.look == TepalLook.Night
+    TepalTheme(if (night) TepalLook.Night else TepalLook.Tepal, content)
+}
 
-/** The viewer is dark in both themes, as designed. */
+/** The fill behind the chosen one of Days, Months and Years, and what is written on it. */
+@Composable
+fun selectedSegmentColors(): Pair<Color, Color> = with(LocalTepalPalette.current) { segment to onSegment }
+
+/** The viewer is dark in every theme, as designed. */
 object TepalViewerColors {
     val FavouriteOn = Color(0xFF8FE09A)
-    val Scrim = TepalColors.MediaBackground.copy(alpha = 0.62f)
     val SliderTrack = TepalColors.OnDark
 }
 
@@ -472,4 +624,22 @@ object TepalVideoSizes {
     /** The player keeps at least this much height, also with large text. */
     val PlayerMinHeight = 200.dp
     const val DIM_ALPHA = 0.7f
+}
+
+/** The theme list and the small picture of each look in it. */
+object TepalThemeListSizes {
+    val RowHeight = 68.dp
+    val RowPadding = 8.dp
+    val Preview = 44.dp
+    val PreviewRadius = 12.dp
+    val PreviewEdge = 1.dp
+    val PreviewInset = 7.dp
+    val BarWidth = 18.dp
+    val BarHeight = 5.dp
+    val CardTop = 17.dp
+    val CardWidth = 30.dp
+    val CardHeight = 17.dp
+    val CardRadius = 4.dp
+    val Dot = 9.dp
+    val DotInset = 5.dp
 }

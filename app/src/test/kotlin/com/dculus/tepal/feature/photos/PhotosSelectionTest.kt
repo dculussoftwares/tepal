@@ -111,6 +111,17 @@ class PhotosSelectionTest {
     }
 
     @Test
+    fun `the theme button is away while selecting`() {
+        show()
+        val theme = hasContentDescription("Theme:", substring = true)
+        compose.onNode(theme).assertExists()
+
+        compose.onNode(hasContentDescription(text(R.string.select_photos))).performClick()
+
+        compose.onNode(theme).assertDoesNotExist()
+    }
+
+    @Test
     fun `a long press selects and does not also open or toggle back`() {
         show()
 

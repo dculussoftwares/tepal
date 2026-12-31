@@ -12,6 +12,9 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.height
 import androidx.lifecycle.SavedStateHandle
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.annotation.DelicateCoilApi
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +35,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, DelicateCoilApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h915dp-xxhdpi")
 class ViewerFilmStripAutoHideTest {
@@ -53,10 +56,15 @@ class ViewerFilmStripAutoHideTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
+        // Photos load on the test's own thread: Coil's threads would go back to Main, even after a test has ended.
+        SingletonImageLoader.setUnsafe(
+            ImageLoader.Builder(RuntimeEnvironment.getApplication()).coroutineContext(dispatcher).diskCache(null).build(),
+        )
     }
 
     @After
     fun tearDown() {
+        SingletonImageLoader.reset()
         Dispatchers.resetMain()
     }
 

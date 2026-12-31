@@ -1,7 +1,12 @@
 # Tepal: implementation plan
 
-Status: **version 1 is built** (phases 0 to 10), except for what needs a real phone or Play Console. Written 2026-12-30.
-Phases 11, 12, 14 and 17 are being built, without AI; the others wait.
+Status on 2026-12-31: **16 of 20 phases are built. The other 4 are on hold.** Written 2026-12-30.
+
+| | Phases | State |
+|---|---|---|
+| Version 1 | 0 to 10 | Built. Release still needs a real phone check and Play Console |
+| Later, built | 11 Clean up, 12 Places, 14 Search, 17 Filters, text and video tools, 19 Themes | Built without AI. Needs a real phone check |
+| On hold | 13 Locked, 15 AI features, 16 Scan, 18 Tepal Plus | Not started, waiting for a decision |
 
 - [RESEARCH.md](RESEARCH.md): what we looked at for each feature, and what we picked
 - [ARCHITECTURE.md](ARCHITECTURE.md): shared contracts between parts
@@ -109,10 +114,19 @@ released on its own from its tag.
 | 12 | Places: offline place names, no map | Built; check on a real phone |
 | 17 | Editor: filters and text. Video: trim, save a frame, make smaller | Built; needs a real phone, above all for HDR and HEVC video. No Erase (AI) |
 | 14 | Search by date, place, album, name and type, without AI | Built; check on a real phone |
+| 19 | Themes: Day, Night and Tepal, with a theme button in Photos | Built; check on a real phone |
 | 13 | Locked | Waiting: needs use on real phones and a security review first |
-| 14, 15 | Search by description, text in photos, people | Waiting: AI models |
+| 15 | AI features: search by description, text in photos, people | Waiting: AI models |
 | 16 | Scan | Waiting: ML Kit is not open source |
 | 18 | Tepal Plus (paid) | Waiting |
+
+### Changes after phase 14
+Made on 2026-12-31, on `main`:
+- Photo grids have square corners and thin gaps. Pinch to change the number of columns; the choice is kept
+- Viewer: no rounded corners, and the film strip hides after 2 seconds
+- Favourites use a heart, which changes at once when Android needs no confirmation
+- Albums: two rows in My albums, cards of equal height, short folder labels
+- Settings has a gear icon
 
 ### Phase 11: Clean up
 - The green card on Albums opens one page with four groups. Nothing runs until the page is opened.
@@ -143,6 +157,26 @@ released on its own from its tag.
 - A third tab. Words narrow each other and match the start of a word. Nothing typed is stored (beyond the screen's own
   saved state), logged or sent.
 - **Done when:** a search of 20,000 items answers without visible delay
+
+### Phase 19: themes
+Decided 2026-12-31. Three themes, each with one fixed look:
+
+| Theme | Look |
+|---|---|
+| Day | Today's light look, unchanged |
+| Tepal | Today's dark look, deep green, unchanged |
+| Night | New: near black, with no green background |
+
+- "Phone's setting" stays the default: Day, or Tepal when the phone is dark. Nobody's look changes after the update.
+- A saved choice of Light becomes Day, and Dark becomes Tepal.
+- A theme button in the Photos header, left of the select button, opens the theme list. Its icon shows the theme in use:
+  a sun, a moon or the Tepal flower. The same list stays in Settings.
+- The viewer and editor stay dark in every theme: deep green in Day and Tepal, near black in Night.
+- Night's colours are in the one theme file, like all the others. Colours Material has no name for are in `TepalPalette`.
+- The statistics choice screen uses the darker green in Tepal, as the welcome screen already did, so its small text can be read.
+- Android 11 cannot be told the theme before the app opens, so its start screen follows the phone.
+- **Done when:** every screen is readable in all three themes, and a test shows that saved Light and Dark choices keep
+  their look
 
 ## Biggest risks
 

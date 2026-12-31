@@ -70,6 +70,7 @@ fun PhotoTile(
         else -> select
     }
     val clipModifier = if (radius > 0.dp) Modifier.clip(RoundedCornerShape(radius)) else Modifier.clipToBounds()
+    val palette = LocalTepalPalette.current
     Box(
         modifier
             .selectionRing(selected, radius)
@@ -108,20 +109,20 @@ fun PhotoTile(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(TepalSizes.BadgeInset)
-                    .background(TepalColors.Ink, CircleShape)
+                    .background(palette.bar, CircleShape)
                     .heightIn(min = TepalSizes.BadgeHeight)
                     .padding(horizontal = TepalSizes.Space8),
             ) {
                 Icon(
                     painterResource(R.drawable.ic_play),
                     contentDescription = null,
-                    tint = TepalColors.OnDark,
+                    tint = palette.onBar,
                     modifier = Modifier.size(TepalSizes.BadgeIcon),
                 )
                 Text(
                     length,
                     style = MaterialTheme.typography.labelMedium,
-                    color = TepalColors.OnDark,
+                    color = palette.onBar,
                     maxLines = 1,
                     softWrap = false,
                 )

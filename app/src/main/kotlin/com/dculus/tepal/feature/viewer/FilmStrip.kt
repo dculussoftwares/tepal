@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import coil3.compose.AsyncImage
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalViewerSizes
@@ -117,7 +118,7 @@ private fun Thumbnail(item: MediaItem, index: Int, count: Int, selected: Boolean
                 .then(if (selected) Modifier.border(TepalViewerSizes.StripRing, TepalColors.HeroGreen, shape) else Modifier)
                 .clip(shape)
                 // Visible as a tile even when there is no picture to show.
-                .background(TepalColors.Ink),
+                .background(LocalTepalPalette.current.bar),
         )
     }
 }

@@ -4,4 +4,15 @@
     <string name="tab_photos">Photos</string>
     <string name="tab_albums">Albums</string>
     <string name="back">Back</string>
+
+    <string name="theme_title">Theme</string>
+    <string name="theme_system">Phone\'s setting</string>
+    <string name="theme_system_hint">Day, or Tepal when the phone is dark</string>
+    <string name="theme_day">Day</string>
+    <string name="theme_day_hint">Light and clear</string>
+    <string name="theme_night">Night</string>
+    <string name="theme_night_hint">Near black</string>
+    <string name="theme_tepal">Tepal</string>
+    <string name="theme_tepal_hint">Deep green</string>
+    <string name="theme_button">Theme: %1$s</string>
 </resources>

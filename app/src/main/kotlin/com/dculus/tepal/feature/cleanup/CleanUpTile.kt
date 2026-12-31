@@ -39,7 +39,7 @@ import com.dculus.tepal.core.ui.TepalCleanUpSizes
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalSelectionSizes
 import com.dculus.tepal.core.ui.TepalSizes
-import com.dculus.tepal.core.ui.TepalViewerColors
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.selection.SelectedCheck
 import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.core.ui.selection.selectionRing
@@ -91,7 +91,7 @@ internal fun CleanUpTile(
                         .align(Alignment.BottomEnd)
                         .padding(TepalSizes.BadgeInset)
                         .size(TepalCleanUpSizes.Badge)
-                        .background(TepalColors.Ink, CircleShape),
+                        .background(LocalTepalPalette.current.bar, CircleShape),
                 ) {
                     Icon(
                         painterResource(R.drawable.ic_viewer_heart_filled),
@@ -118,7 +118,7 @@ internal fun CleanUpTile(
                         .padding(TepalSelectionSizes.CheckInset)
                         .size(TepalSelectionSizes.Check)
                         // Dark under light, so the ring shows on any photo.
-                        .background(TepalViewerColors.Scrim, CircleShape)
+                        .background(LocalTepalPalette.current.scrim, CircleShape)
                         .border(TepalSelectionSizes.Ring, TepalColors.OnDark, CircleShape),
                 )
             }
@@ -128,13 +128,14 @@ internal fun CleanUpTile(
 
 @Composable
 private fun Badge(text: String) {
+    val palette = LocalTepalPalette.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .background(TepalColors.Ink, CircleShape)
+            .background(palette.bar, CircleShape)
             .heightIn(min = TepalSizes.BadgeHeight)
             .padding(horizontal = TepalSizes.Space8),
     ) {
-        Text(text, style = MaterialTheme.typography.labelMedium, color = TepalColors.OnDark)
+        Text(text, style = MaterialTheme.typography.labelMedium, color = palette.onBar)
     }
 }
