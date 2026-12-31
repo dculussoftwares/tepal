@@ -3,6 +3,7 @@ package com.dculus.tepal.feature.photos
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dculus.tepal.core.data.SettingsStore
+import com.dculus.tepal.core.data.ThemeChoice
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.PhotoAccess
@@ -46,13 +47,22 @@ class PhotosViewModel(
     dispatcher: CoroutineDispatcher,
     showWhatsApp: Flow<Boolean> = flowOf(true),
     places: PlaceRepository? = null,
+    theme: Flow<ThemeChoice> = flowOf(ThemeChoice.System),
+    private val saveTheme: (ThemeChoice) -> Unit = {},
 ) : ViewModel() {
     @Inject constructor(repository: MediaRepository, settings: SettingsStore, places: PlaceRepository) : this(
         repository,
         Dispatchers.Default,
         settings.settings.filterNotNull().map { it.whatsAppInPhotos }.distinctUntilChanged(),
         places,
+        settings.settings.filterNotNull().map { it.theme }.distinctUntilChanged(),
+        settings::setTheme,
     )
+
+    /** For the theme button and its list. */
+    val theme: StateFlow<ThemeChoice> = theme.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeChoice.System)
+
+    fun setTheme(theme: ThemeChoice) = saveTheme(theme)
 
     /** For the day headers. Apart from [state], so that names arriving do not rebuild the timeline. */
     val placeNames: StateFlow<Map<Long, PlaceName>> =

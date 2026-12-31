@@ -36,6 +36,8 @@ import com.dculus.tepal.core.stats.PRIVACY_POLICY_URL
 import com.dculus.tepal.core.ui.SubPageHeader
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.openAppSettings
+import com.dculus.tepal.core.ui.ThemeSheet
+import com.dculus.tepal.core.ui.label
 import com.dculus.tepal.core.ui.rememberAccessRequest
 
 private const val SOURCE_URL = "https://github.com/dculussoftwares/tepal"
@@ -148,7 +150,7 @@ internal fun SettingsContent(
             SectionTitle(stringResource(R.string.settings_app))
             SettingsCard {
                 SettingsRow(
-                    stringResource(R.string.settings_theme),
+                    stringResource(R.string.theme_title),
                     stringResource(ui.settings.theme.label),
                     stringResource(R.string.settings_change),
                 ) { choosingTheme = true }

@@ -622,3 +622,21 @@ object TepalVideoSizes {
     val PlayerMinHeight = 200.dp
     const val DIM_ALPHA = 0.7f
 }
+
+/** The theme list and the small picture of each look in it. */
+object TepalThemeListSizes {
+    val RowHeight = 68.dp
+    val RowPadding = 8.dp
+    val Preview = 44.dp
+    val PreviewRadius = 12.dp
+    val PreviewEdge = 1.dp
+    val PreviewInset = 7.dp
+    val BarWidth = 18.dp
+    val BarHeight = 5.dp
+    val CardTop = 17.dp
+    val CardWidth = 30.dp
+    val CardHeight = 17.dp
+    val CardRadius = 4.dp
+    val Dot = 9.dp
+    val DotInset = 5.dp
+}
