@@ -67,7 +67,7 @@ Not in this app now: payments, ads, accounts, photo uploads. The only AI is face
 3. Editing always saves a copy. The original is never changed.
 4. Write with IS_PENDING so half-written files never appear.
 5. Handle a full disk, a removed SD card, a file changed by another app, and the app being killed midway.
-6. Do not request MANAGE_EXTERNAL_STORAGE. INTERNET is only for Firebase Analytics and Crashlytics, added in phase 9. Google Play itself fetches the face model, only after the person turns on face groups. Nothing is sent before the person agrees. Never send photos, file names, album names, paths or locations.
+6. Do not request MANAGE_EXTERNAL_STORAGE. INTERNET is only for usage statistics and crash reports: Firebase Analytics and Crashlytics, added in phase 9, and our own OpenPanel for usage statistics, added 2026-12-31. Google Play itself fetches the face model, only after the person turns on face groups. Nothing is sent before the person agrees. Never send photos, file names, album names, paths or locations.
 7. Access can be all, partial or refused, and can change while the app is open.
 
 ## Performance

@@ -15,7 +15,7 @@
         android:name="android.permission.MANAGE_MEDIA"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- Only for Firebase Analytics and Crashlytics, and only after the person agrees (core/stats). Tepal streams
+    <!-- Only for Firebase Analytics, Crashlytics and our own OpenPanel, and only after the person agrees (core/stats). Tepal streams
          nothing and plays nothing with the screen off, so Media3 has no use for them. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

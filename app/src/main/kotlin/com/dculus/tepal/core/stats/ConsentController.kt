@@ -2,6 +2,7 @@ package com.dculus.tepal.core.stats
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.os.Build
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -9,7 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** The only door to Firebase: nothing of it starts unless this says so. Used on the main thread. */
+/** The only door to Firebase and OpenPanel: nothing is sent unless this says so. Used on the main thread. */
 @Singleton
 class ConsentController internal constructor(
     private val store: ConsentStore,
@@ -20,7 +21,7 @@ class ConsentController internal constructor(
     @Inject
     constructor(@ApplicationContext context: Context) : this(
         ConsentStore(context),
-        FirebaseBackend(context),
+        statsBackend(context),
         canSend = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0,
     )
 
@@ -97,4 +98,10 @@ class ConsentController internal constructor(
     private fun log(event: StatsEvent) {
         if (running && record.choices.usageStatistics) backend.log(event)
     }
+}
+
+private fun statsBackend(context: Context): StatsBackend {
+    val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+    val userAgent = "Tepal/$version (Linux; Android ${Build.VERSION.RELEASE})"
+    return WithOpenPanel(FirebaseBackend(context), OpenPanel(version, send = { postToOpenPanel(it, userAgent) }))
 }

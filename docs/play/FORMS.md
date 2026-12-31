@@ -17,13 +17,13 @@ choices, both off at first.
 
 | Question | Answer |
 |---|---|
-| Does the app collect or share user data? | Collects, shares none (Google processes it for us) |
+| Does the app collect or share user data? | Collects, shares none (Google processes it for us; OpenPanel is our own server) |
 | Is it encrypted in transit? | Yes |
 | Can people ask for deletion? | Yes, by writing to support@dculus.com. Turning a choice off also resets the app's ID |
 | App interactions | Collected, optional, for analytics |
 | Crash logs, diagnostics | Collected, optional, for analytics |
 | Device or other IDs (Firebase installation ID, app instance ID) | Collected, optional, for analytics |
-| Approximate location (country, from the IP address) | Collected, optional, for analytics |
+| Approximate location (country and city, from the IP address) | Collected, optional, for analytics |
 | Photos and videos, files, precise location | Not collected: they never leave the phone |
 | Face data and people's names (face groups) | Not collected: worked out and kept only on the phone, never uploaded or backed up, deleted when face groups are turned off. Data processed only on the device does not count as collected |
 

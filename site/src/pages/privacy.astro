@@ -33,7 +33,7 @@ import { ON_PLAY } from "../lib/site";
 <h2 id="the-short-version">The short version</h2>
 <ul>
 <li>Your photos and videos never leave your phone through Tepal. There is no account and there are no ads.</li>
-<li>Usage statistics and crash reports are off. They are only sent if you turn them on, and you can turn them off again at any time.</li>
+<li>Usage statistics and crash reports are only sent if you agree. Tepal asks once, with both switches on: turn off what you do not want, or choose Not now. You can change your answer at any time.</li>
 <li>Even then, Tepal never sends photos, file names, album names, folders or places.</li>
 <li>Grouping photos by face is optional and off until you turn it on. It happens on your phone only.</li>
 </ul>
@@ -52,16 +52,16 @@ import { ON_PLAY } from "../lib/site";
 </ul>
 
 <h2 id="what-is-sent-if-you-agree">What is sent if you agree</h2>
-<p>There are two separate choices, both off until you turn them on. Tepal uses Google Firebase for them.</p>
+<p>There are two separate choices, and nothing is sent until you have answered. Tepal uses Google Firebase for them, and for usage statistics also <strong>OpenPanel</strong>, open-source software on our own server.</p>
 <table>
 <tr><th>Choice</th><th>Purpose</th><th>What is sent</th></tr>
 <tr><td>Usage statistics (Firebase Analytics)</td><td>To see which screens and features are used</td><td>Screens opened, features used, types of error, and counts in ranges (for example "100 to 999 photos"). Also a random ID for this installation, the phone model, the Android and app version, the language, the time zone offset, when and how long the app is used, first start, updates and removal of the app, and the country and region estimated from the IP address.</td></tr>
 <tr><td>Crash reports (Firebase Crashlytics)</td><td>To find and fix crashes</td><td>Where in the code the app stopped or froze, and what its other parts were doing, without the error's message because it could contain a file name. If usage statistics are on too, the last events before it. Also a random ID for this installation, the phone model, the Android and app version, and the state of the phone, such as free memory.</td></tr>
 </table>
-<p>The data is encrypted on its way and processed by Google for us: <a href="https://firebase.google.com/support/privacy">privacy and security in Firebase</a>. Tepal does not use the advertising ID. The data is not sold and is not used for ads.</p>
+<p>OpenPanel gets the screens opened, features used, types of error, the ranges, the app and Android version and the time, with no ID for you or your installation. It estimates your country, region and city from your IP address and, to count visits for one day, makes a code from that address and your Android version that changes daily. We keep this for 25 months. The data is encrypted on its way. Firebase data is processed by Google for us: <a href="https://firebase.google.com/support/privacy">privacy and security in Firebase</a>. Tepal does not use the advertising ID. The data is not sold and is not used for ads.</p>
 
 <h2 id="turning-it-off-and-deletion">Turning it off, and deletion</h2>
-<p>You can change both choices in Tepal under Settings. When you turn one off, Tepal stops collecting that data, deletes what it had not sent yet, and asks Google once more over the internet to delete this installation's ID. Statistics already handed to Google Play services may still be sent. Google keeps crash reports for 90 days, and usage data linked to an installation for at most 14 months. Totals that are not linked to an installation can be kept longer. To ask about data or have it deleted, write to the address below.</p>
+<p>You can change both choices in Tepal under Settings. When you turn one off, Tepal stops collecting that data, deletes what it had not sent yet, and asks Google once more over the internet to delete this installation's ID. Statistics already handed to Google Play services may still be sent. Google keeps crash reports for 90 days, and usage data linked to an installation for at most 14 months. Totals that are not linked to an installation can be kept longer. OpenPanel data carries no ID, so we cannot find one person's records in it; it is deleted after 25 months. To ask about data or have it deleted, write to the address below.</p>
 
 <h2 id="permissions">Permissions</h2>
 <ul>

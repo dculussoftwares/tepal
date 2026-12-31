@@ -6,7 +6,7 @@
     <string name="consent_statistics_detail">Which screens and features are used, and what goes wrong</string>
     <string name="consent_crashes">Crash reports</string>
     <string name="consent_crashes_detail">Where the app stopped, and your phone\'s model and Android version</string>
-    <string name="consent_never">Sent to Google Firebase. Never your photos, file names, album names or locations.</string>
+    <string name="consent_never">Sent to Google Firebase. Usage statistics also go to Dculus\'s own server. Never your photos, file names, album names or locations.</string>
     <string name="consent_policy">Privacy policy</string>
     <string name="consent_not_now">Not now</string>
     <string name="consent_save">Save choices</string>

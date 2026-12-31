@@ -4,7 +4,7 @@ What Tepal sends, when, and how to stop it. The code is in `core/stats`, the onl
 
 ## The two choices
 
-"Usage statistics" (Firebase Analytics) and "Crash reports" (Firebase Crashlytics) are separate. Both switches start on on the
+"Usage statistics" (Firebase Analytics and our own OpenPanel) and "Crash reports" (Firebase Crashlytics) are separate. Both switches start on in the
 question, which is asked once, after the welcome screen. Nothing is sent until the person taps "Save choices", and
 "Not now" refuses both.
 
@@ -22,6 +22,15 @@ Every parameter is a Kotlin enum (`StatsEvent.kt`), so free text cannot be passe
 | `feature_used` | `count` | `1`, `2-9`, `10-99`, `100-999`, `1000+` |
 | `error_seen` | `error` | `no_space`, `no_memory`, `storage_removed`, `source_missing`, `source_changed`, `unreadable`, `could_not_write`, `not_verified`, `location_hidden`, `could_not_bin`, `folder_not_allowed`, `already_there`, `interrupted`, `name_taken`, `other` |
 | `error_seen` | `count` | as above |
+
+## OpenPanel
+
+With usage statistics on, the events above also go to our self-hosted OpenPanel (`OpenPanel.kt`), project `tepal`,
+through `https://tepal.dculus.com/_e/track` (a Worker in `dculus-infra` forwards to `analytics.dculus.com`). It uses the
+website's client ID. Each event adds only `platform`, the app version and the time; the user agent gives the app and
+Android version. No ID is made or sent. OpenPanel works out country, region and city from the IP address, and a daily
+device code from the IP address and user agent. Nothing is queued on the phone: offline events are lost, and switching
+off drops what is waiting. Kept 25 months (`retention.sh` in `dculus-infra`).
 
 ## What the SDKs collect by themselves
 
@@ -102,12 +111,12 @@ The R8 mapping file is uploaded only by the release workflow (`-PuploadCrashlyti
 ## Play Data safety form
 
 "Does your app collect or share any of the required user data types?" Yes. All of it is optional (the person chooses),
-encrypted in transit, and can be deleted on request (support@dculus.com). Google processes it for us as a service
+encrypted in transit, and can be deleted on request (support@dculus.com), except OpenPanel events, which carry no ID. Google processes it for us as a service
 provider, so none of it counts as shared.
 
 | Data type | Collected | Shared | Optional | Purposes | From |
 |---|---|---|---|---|---|
-| Location: approximate location | Yes | No | Yes | Analytics | Country from the IP address |
+| Location: approximate location | Yes | No | Yes | Analytics | Country and city from the IP address |
 | App activity: app interactions | Yes | No | Yes | Analytics | Events, sessions |
 | App info and performance: crash logs | Yes | No | Yes | Analytics | Crashlytics |
 | App info and performance: diagnostics | Yes | No | Yes | Analytics | ANRs, device state |
