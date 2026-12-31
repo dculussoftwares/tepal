@@ -36,3 +36,13 @@ repository variables `GCP_WIF_PROVIDER` and `GCP_PLAY_SA` name them.
 3. Complete the forms with `docs/play/FORMS.md` and the listing with `docs/play/LISTING.md`.
 4. Invite the account in `GCP_PLAY_SA` in Play Console, with permission to release to testing tracks.
 5. Set the repository variable `PLAY_UPLOAD` to `true`.
+
+## The first release with face groups
+
+- The bundle has a new on-demand asset pack, `facemodel`. It is delivered only through Play: an APK from a GitHub
+  Release has no pack unless it was built with `-PbundleFaceModel=true`. Test the download from the internal track.
+- New permissions: `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_DATA_SYNC`. The last two come
+  from Google's asset delivery library, which unpacks the model, and need the foreground service declaration in Play
+  Console. The draft is in `docs/play/FORMS.md`.
+- Publish the updated privacy policy (`site/privacy`) before submitting, and check the Data safety answers in
+  `docs/play/FORMS.md`.

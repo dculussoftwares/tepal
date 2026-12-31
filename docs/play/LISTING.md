@@ -21,6 +21,10 @@ See your photos
 • Zoom into full detail, play videos, and see when a photo was taken and with which camera
 • Light and dark theme
 
+Find people (only if you turn it on)
+• Tepal can group photos of the same face, and you can name people and search for them
+• It all happens on your phone: faces and names are never uploaded
+
 Keep them in order
 • Albums for the folders on your phone, and new albums of your own
 • Copy or move photos between albums. Each copy is checked before the original goes to the bin
@@ -42,6 +46,7 @@ Permissions, and why Tepal asks
 • Places in photos: so that a photo keeps its place when you copy or move it, and shows it in the details
 • Media management (optional): so that Android does not ask again for every delete or restore
 • Internet: only for the statistics and crash reports you agreed to, and to delete their ID when you turn them off
+• Running after a restart and in the foreground: only for face groups, to carry on checking photos and to unpack the model Google Play downloads
 
 ## Graphics
 
