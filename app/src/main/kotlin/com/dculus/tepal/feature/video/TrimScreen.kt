@@ -43,6 +43,7 @@ import androidx.media3.ui.compose.modifiers.resizeWithContentScale
 import androidx.media3.ui.compose.state.rememberPresentationState
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.SubPageHeader
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalVideoSizes
@@ -62,7 +63,9 @@ internal fun TrimScreen(model: VideoViewModel, onClose: () -> Unit) {
         val info = state.info
         if (state.problem != null) {
             Announced(stringResource(state.problem!!.message), isError = true)
-        } else if (item != null && info != null) {
+        } else if (item == null || info == null) {
+            LoadingPage(text = stringResource(R.string.loading))
+        } else {
             Player(item, state.range, playable = state.progress == null)
             TrimBar(
                 frames = state.frames,

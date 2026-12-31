@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.DateLabels
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
 import com.dculus.tepal.core.ui.PillButton
@@ -104,7 +105,7 @@ internal fun CleanUpContent(
             SubPageHeader(stringResource(R.string.cleanup_title), onBack)
         }
         when (state) {
-            CleanUpState.Loading -> Unit
+            CleanUpState.Loading -> LoadingPage()
             CleanUpState.NoAccess -> MessagePage {
                 MessageCard(
                     R.drawable.ic_lock,

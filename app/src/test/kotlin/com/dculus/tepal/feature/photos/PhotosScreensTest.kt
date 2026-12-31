@@ -7,9 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -25,6 +28,7 @@ import com.dculus.tepal.R
 import com.dculus.tepal.core.data.ThemeChoice
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.item
+import com.dculus.tepal.core.ui.LOADING_DELAY_MILLIS
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalTheme
 import com.dculus.tepal.core.ui.TepalThemeListSizes
@@ -255,5 +259,52 @@ class PhotosScreensTest {
 
         assertEquals(listOf("theme Night"), pressed)
         choice(R.string.theme_night).assertDoesNotExist()
+    }
+
+    private val loadingText
+        get() = compose.onNode(hasText(text(R.string.loading_photos)))
+
+    private val spinners
+        get() = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+
+    @Test
+    fun `loading shows nothing at first, then says it is loading`() {
+        compose.mainClock.autoAdvance = false
+        screen(PhotosUiState.Loading)
+
+        compose.mainClock.advanceTimeBy(LOADING_DELAY_MILLIS - 100)
+        loadingText.assertDoesNotExist()
+
+        compose.mainClock.advanceTimeBy(1_000)
+        // One item for TalkBack, read out politely, and the spinner is not another stop.
+        loadingText.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        spinners.assertCountEquals(0)
+    }
+
+    @Test
+    fun `loading goes away when the photos arrive`() {
+        compose.mainClock.autoAdvance = false
+        var state: PhotosUiState by mutableStateOf(PhotosUiState.Loading)
+        show { PhotosContent(state, false, true, actions()) }
+        compose.mainClock.advanceTimeBy(1_000)
+        loadingText.assertExists()
+
+        state = PhotosUiState.Content(library, partial = false)
+        compose.mainClock.advanceTimeBy(1_000)
+
+        loadingText.assertDoesNotExist()
+    }
+
+    @Test
+    fun `a quick load never shows the loading text`() {
+        compose.mainClock.autoAdvance = false
+        var state: PhotosUiState by mutableStateOf(PhotosUiState.Loading)
+        show { PhotosContent(state, false, true, actions()) }
+        compose.mainClock.advanceTimeBy(LOADING_DELAY_MILLIS - 100)
+
+        state = PhotosUiState.Content(library, partial = false)
+        compose.mainClock.advanceTimeBy(1_000)
+
+        loadingText.assertDoesNotExist()
     }
 }

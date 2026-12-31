@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.dculus.tepal.R
 import com.dculus.tepal.core.places.PlaceGroup
 import com.dculus.tepal.core.places.PlaceIndex
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.MediaThumbnail
 import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
@@ -46,7 +47,7 @@ internal fun PlacesScreen(index: PlaceIndex, onBack: () -> Unit, onOpen: (PlaceG
             onBack = onBack,
         )
         when {
-            !index.ready -> Unit
+            !index.ready -> LoadingPage()
             index.places.isEmpty() -> MessagePage {
                 MessageCard(
                     R.drawable.ic_viewer_location,

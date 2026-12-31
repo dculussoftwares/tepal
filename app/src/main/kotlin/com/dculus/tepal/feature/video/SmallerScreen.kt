@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.rememberMediaRequestLauncher
 import com.dculus.tepal.core.ui.ConfirmSheet
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalSizes
@@ -50,7 +51,9 @@ internal fun SmallerScreen(model: VideoViewModel, onClose: () -> Unit, onOrigina
         val info = state.info
         if (state.problem != null) {
             Announced(stringResource(state.problem!!.message), isError = true)
-        } else if (item != null && info != null) {
+        } else if (item == null || info == null) {
+            LoadingPage(text = stringResource(R.string.loading))
+        } else {
             Text(
                 stringResource(R.string.video_now, info.shortSide, size(item.sizeBytes)),
                 style = MaterialTheme.typography.titleMedium,

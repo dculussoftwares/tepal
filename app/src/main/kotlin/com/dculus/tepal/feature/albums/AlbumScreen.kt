@@ -28,6 +28,7 @@ import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.DateLabels
 import com.dculus.tepal.core.ui.FastScroller
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
 import com.dculus.tepal.core.ui.PhotoTile
@@ -111,7 +112,7 @@ internal fun AlbumContent(
                     stringResource(R.string.photos_failed_body),
                 )
             }
-            content == null -> Unit
+            content == null -> LoadingPage()
             content.items.isEmpty() -> MessagePage {
                 MessageCard(
                     R.drawable.ic_albums,

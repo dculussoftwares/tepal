@@ -45,6 +45,7 @@ import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.changes.isAllowedFolder
 import com.dculus.tepal.core.ui.DateLabels
 import com.dculus.tepal.core.ui.FastScroller
+import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.MediaThumbnail
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.SubPageHeader
@@ -121,7 +122,7 @@ fun AddPhotosScreen(
         Box(Modifier.weight(1f)) {
             val library = items
             when {
-                library == null -> Unit
+                library == null -> LoadingPage()
                 library.isEmpty() -> Text(
                     stringResource(R.string.add_nothing),
                     style = MaterialTheme.typography.bodyLarge,
