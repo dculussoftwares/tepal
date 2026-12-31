@@ -42,6 +42,13 @@ internal fun AlbumEntry.countText(): String = pluralStringResource(R.plurals.pho
 internal fun AlbumEntry.placeText(): String? =
     place?.let { if (it.onCard) stringResource(R.string.albums_place_card, it.path) else it.path }
 
+@Composable
+internal fun AlbumEntry.shortPlaceText(): String? =
+    place?.let {
+        val parent = shortPlace(it.path)
+        if (it.onCard) stringResource(R.string.albums_place_card, parent) else parent
+    }
+
 /** Large text needs room for the names, so the grids drop to two columns. */
 @Composable
 internal fun isLargeText() = LocalConfiguration.current.fontScale > 1.3f
@@ -66,12 +73,19 @@ internal fun Cover(item: MediaItem?, radius: Dp, modifier: Modifier = Modifier) 
 }
 
 @Composable
-internal fun AlbumCard(album: AlbumEntry, onOpen: (AlbumEntry) -> Unit, modifier: Modifier = Modifier) {
+internal fun AlbumCard(
+    album: AlbumEntry,
+    onOpen: (AlbumEntry) -> Unit,
+    modifier: Modifier = Modifier,
+    showPlaceRow: Boolean = album.place != null,
+) {
     val title = album.title()
     val count = album.countText()
     val place = album.placeText()
+    val shortPlace = album.shortPlaceText()
     val description = listOfNotNull(title, count, place).joinToString()
     val open = stringResource(R.string.albums_open)
+    val large = isLargeText()
     Surface(
         shape = RoundedCornerShape(TepalAlbumSizes.CardRadius),
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -98,17 +112,34 @@ internal fun AlbumCard(album: AlbumEntry, onOpen: (AlbumEntry) -> Unit, modifier
         ) {
             Cover(album.cover, TepalAlbumSizes.CardCoverRadius, Modifier.fillMaxWidth().aspectRatio(1f))
             val inset = Modifier.padding(horizontal = TepalAlbumSizes.CardTextInset)
+            val titleLines = if (large) 2 else 1
             Text(
                 title,
                 style = MaterialTheme.typography.titleSmall,
-                maxLines = if (isLargeText()) 2 else 1,
+                minLines = titleLines,
+                maxLines = titleLines,
                 overflow = TextOverflow.Ellipsis,
                 modifier = inset.padding(top = TepalSizes.Space8),
             )
             val muted = MaterialTheme.colorScheme.onSurfaceVariant
-            Text(count, style = MaterialTheme.typography.bodySmall, color = muted, modifier = inset)
-            if (place != null) {
-                Text(place, style = MaterialTheme.typography.labelSmall, color = muted, modifier = inset)
+            Text(
+                count,
+                style = MaterialTheme.typography.bodySmall,
+                color = muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = inset,
+            )
+            if (showPlaceRow) {
+                Text(
+                    shortPlace.orEmpty(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = muted,
+                    minLines = 1,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = inset,
+                )
             }
         }
     }
@@ -120,10 +151,12 @@ internal fun CardRows(albums: List<AlbumEntry>, onOpen: (AlbumEntry) -> Unit, ro
     val large = isLargeText()
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val columns = cardColumns(maxWidth, large)
+        val shown = albums.take(columns * rows)
+        val showPlaceRow = shown.any { it.place != null }
         Column(verticalArrangement = Arrangement.spacedBy(TepalAlbumSizes.CardGap)) {
-            albums.take(columns * rows).chunked(columns).forEach { row ->
+            shown.chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(TepalAlbumSizes.CardGap)) {
-                    row.forEach { AlbumCard(it, onOpen, Modifier.weight(1f)) }
+                    row.forEach { AlbumCard(it, onOpen, Modifier.weight(1f), showPlaceRow = showPlaceRow) }
                     repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                 }
             }

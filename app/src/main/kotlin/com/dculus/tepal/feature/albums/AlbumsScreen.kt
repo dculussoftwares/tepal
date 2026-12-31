@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
@@ -301,7 +302,15 @@ private fun AppRow(album: AlbumEntry, onOpen: (AlbumEntry) -> Unit) {
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
             )
             Text(album.countText(), style = MaterialTheme.typography.bodySmall, color = muted)
-            album.placeText()?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = muted) }
+            album.placeText()?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.MiddleEllipsis,
+                )
+            }
             // Beside the name there is no room for it at large text.
             if (isLargeText()) Text(newest, style = MaterialTheme.typography.bodySmall, color = muted)
         }

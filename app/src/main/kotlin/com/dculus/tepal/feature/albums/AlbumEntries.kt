@@ -44,6 +44,17 @@ internal fun placeOf(key: AlbumKey) = AlbumPlace(
     onCard = key.volume != MediaStore.VOLUME_EXTERNAL_PRIMARY && key.volume != MediaStore.VOLUME_EXTERNAL,
 )
 
+/** Parent folder name (prefixed with an ellipsis when nested deeper) for tight album cards. */
+internal fun shortPlace(path: String): String {
+    val parts = path.trimEnd('/').split('/').filter(String::isNotBlank)
+    return when (parts.size) {
+        0 -> ""
+        1 -> parts[0]
+        2 -> parts[0]
+        else -> "…/${parts[parts.size - 2]}"
+    }
+}
+
 /** Null when there are no favourites. [items] are newest first. */
 fun favouritesEntry(items: List<MediaItem>): AlbumEntry? {
     val favourites = items.filter { it.isFavourite }

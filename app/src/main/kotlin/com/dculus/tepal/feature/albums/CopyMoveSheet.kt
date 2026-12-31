@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
@@ -289,7 +290,15 @@ private fun DestinationRow(destination: Destination, selected: Boolean, onSelect
                 null -> album.countText()
             }
             Text(note, style = MaterialTheme.typography.bodySmall, color = muted)
-            album.placeText()?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = muted) }
+            album.placeText()?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.MiddleEllipsis,
+                )
+            }
         }
         if (enabled) {
             val green = MaterialTheme.colorScheme.tertiary

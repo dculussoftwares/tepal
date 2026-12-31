@@ -59,6 +59,15 @@ class AlbumRulesTest {
         assertNull(entries[2].place)
     }
 
+    @Test
+    fun `short place keeps only the parent folder for tight cards`() {
+        assertEquals("Pictures", shortPlace("Pictures/Trip"))
+        assertEquals("Pictures", shortPlace("Pictures/Trip/"))
+        assertEquals("…/src", shortPlace("MemoryZone/Backup/Videos/frontend/todo/src/environments"))
+        assertEquals("Trip", shortPlace("Trip"))
+        assertEquals("", shortPlace(""))
+    }
+
     private fun blocked(vararg items: com.dculus.tepal.core.media.MediaItem, isMove: Boolean = false) =
         destinationsFor(all, SelectionFacts.of(items.toList()), isMove, null)
             .associate { it.album.name!! to it.blocked }

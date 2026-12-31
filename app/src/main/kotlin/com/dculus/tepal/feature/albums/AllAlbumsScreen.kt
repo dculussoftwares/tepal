@@ -88,6 +88,7 @@ fun AllAlbumsScreen(
         }
         val grid = rememberLazyGridState()
         val large = isLargeText()
+        val showPlaceRow = albums.any { it.place != null }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(cardColumns(maxWidth - TepalSizes.ScreenPadding * 2, large)),
@@ -102,7 +103,7 @@ fun AllAlbumsScreen(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 items(albums, key = { it.key?.let { key -> key.volume + "/" + key.relativePath } ?: "" }) { album ->
-                    AlbumCard(album, { onOpenAlbum(it.key) })
+                    AlbumCard(album, { onOpenAlbum(it.key) }, showPlaceRow = showPlaceRow)
                 }
             }
         }
