@@ -23,6 +23,7 @@ import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.places.PlaceIndex
 import com.dculus.tepal.core.ui.DateLabels
 import com.dculus.tepal.core.ui.FastScroller
+import com.dculus.tepal.core.ui.LibraryFailedPage
 import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
@@ -72,6 +73,7 @@ internal fun PlaceScreen(
             second = { SelectionTopBar(items, selection) },
         )
         when {
+            index.failed -> LibraryFailedPage()
             !index.ready -> LoadingPage()
             group == null -> MessagePage {
                 MessageCard(

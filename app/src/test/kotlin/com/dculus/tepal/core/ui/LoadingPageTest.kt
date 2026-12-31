@@ -14,6 +14,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.AlbumKey
+import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.places.PlaceIndex
 import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.feature.albums.AddPhotosScreen
@@ -67,6 +68,12 @@ class LoadingPageTest {
         node.assertExists()
     }
 
+    private fun assertSaysFailed(content: @Composable () -> Unit) {
+        compose.setContent { TepalTheme { content() } }
+        compose.onNode(hasText(compose.activity.getString(R.string.photos_failed_title))).assertExists()
+        compose.onNode(hasText(compose.activity.getString(R.string.loading_photos))).assertDoesNotExist()
+    }
+
     @Test
     fun albums() = assertSaysLoading {
         AlbumsContent(AlbumsUiState.Loading, {}, {}, {}, {}, {}, {})
@@ -101,6 +108,23 @@ class LoadingPageTest {
 
     @Test
     fun `one place`() = assertSaysLoading { PlaceScreen(PlaceIndex(), 1, SelectionState(), {}, {}) }
+
+    @Test
+    fun `places that cannot be read do not load for ever`() = assertSaysFailed {
+        PlacesScreen(PlaceIndex(failed = true), {}, {})
+    }
+
+    @Test
+    fun `a place that cannot be read does not load for ever`() = assertSaysFailed {
+        PlaceScreen(PlaceIndex(failed = true), 1, SelectionState(), {}, {})
+    }
+
+    @Test
+    fun `adding photos when they cannot be read does not load for ever`() {
+        val repository = FakeRepository().apply { library.value = MediaState.Failed }
+        val model = AddPhotosViewModel(AlbumKey("external_primary", "Pictures/A/"), repository, SavedStateHandle())
+        assertSaysFailed { AddPhotosScreen(model, {}, {}) }
+    }
 
     @Test
     fun `fits inside a page that scrolls`() = assertSaysLoading(R.string.loading) {

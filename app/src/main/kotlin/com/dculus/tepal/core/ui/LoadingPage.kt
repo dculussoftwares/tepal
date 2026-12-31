@@ -65,3 +65,15 @@ fun LoadingPage(
         }
     }
 }
+
+/** For a screen that cannot show anything because the library could not be read. */
+@Composable
+fun LibraryFailedPage() {
+    MessagePage {
+        MessageCard(
+            R.drawable.ic_broken,
+            stringResource(R.string.photos_failed_title),
+            stringResource(R.string.photos_failed_body),
+        )
+    }
+}
