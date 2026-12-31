@@ -26,8 +26,8 @@ androidxTestRunner = "1.7.0"
 androidxTestJunit = "1.3.0"
 # Not 35.x yet: from Crashlytics 21.1, a setting in the Firebase console alone can make Android 17 phones upload heap
 # dumps, which hold pictures, file names and paths. No app setting turns that off. See docs/ANALYTICS.md.
-firebaseBom = "34.19.0"
-errorprone = "2.30.0"
+firebaseBom = "35.3.0"
+errorprone = "2.54.0"
 googleServices = "4.6.0"
 crashlyticsPlugin = "3.0.8"
 benchmark = "1.5.0"
