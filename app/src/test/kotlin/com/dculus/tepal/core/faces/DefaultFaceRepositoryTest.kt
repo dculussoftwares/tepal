@@ -282,7 +282,7 @@ class DefaultFaceRepositoryTest {
         media.access.value = PhotoAccess.Partial
         val all = media.items
         media.library.value = MediaState.Ready(all.take(1))
-        assertEquals(1, repository.index.first { it.people.single().items.size == 1 }.people.size)
+        assertEquals(1, repository.index.first { it.people.singleOrNull()?.items?.size == 1 }.people.size)
         wait()
         assertEquals((1L..6L).toSet(), photosKnown())
 
@@ -317,12 +317,12 @@ class DefaultFaceRepositoryTest {
     fun `a photo in the bin keeps its faces but is not shown, and one gone for good is forgotten`() = check {
         val person = scanned()
         media.toBin(listOf(1))
-        repository.index.first { it.people.single().items.size == 4 }
+        repository.index.first { it.people.singleOrNull()?.items?.size == 4 }
         wait()
         assertEquals((1L..6L).toSet(), photosKnown())
 
         media.fromBin(listOf(1))
-        repository.index.first { it.people.single().items.size == 5 }
+        repository.index.first { it.people.singleOrNull()?.items?.size == 5 }
         assertEquals(6, read.size)
 
         media.gone(1)
