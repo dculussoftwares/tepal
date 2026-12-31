@@ -29,10 +29,23 @@ data class Thumbnail(val uri: Uri, val modifiedAtSeconds: Long)
 fun thumbnailRequest(context: Context, item: MediaItem, sizePx: Int): ImageRequest =
     ImageRequest.Builder(context).data(Thumbnail(item.uri, item.modifiedAtSeconds)).size(sizePx).build()
 
+/** Rounds thumbnail requests up to shared pixel buckets so nearby column counts reuse cached bitmaps. */
+internal fun thumbnailBucket(px: Int): Int = when {
+    px <= 192 -> 192
+    px <= 256 -> 256
+    px <= 384 -> 384
+    px <= 512 -> 512
+    px <= 768 -> 768
+    else -> px
+}
+
 /** The size is part of the key: a small tile's bitmap must not be stretched over a large one. */
 class ThumbnailKeyer : Keyer<Thumbnail> {
-    override fun key(data: Thumbnail, options: Options): String =
-        "thumbnail:${data.uri}:${data.modifiedAtSeconds}:${options.size}"
+    override fun key(data: Thumbnail, options: Options): String {
+        val width = options.size.width.pxOrElse { ThumbnailFetcher.FALLBACK_PX }
+        val height = options.size.height.pxOrElse { ThumbnailFetcher.FALLBACK_PX }
+        return "thumbnail:${data.uri}:${data.modifiedAtSeconds}:${thumbnailBucket(width)}x${thumbnailBucket(height)}"
+    }
 }
 
 class ThumbnailFetcher(
@@ -42,8 +55,8 @@ class ThumbnailFetcher(
 ) : Fetcher {
     override suspend fun fetch(): FetchResult {
         val size = Size(
-            options.size.width.pxOrElse { FALLBACK_PX },
-            options.size.height.pxOrElse { FALLBACK_PX },
+            thumbnailBucket(options.size.width.pxOrElse { FALLBACK_PX }),
+            thumbnailBucket(options.size.height.pxOrElse { FALLBACK_PX }),
         )
         val signal = CancellationSignal()
         val bitmap = suspendCancellableCoroutine { continuation ->
@@ -66,7 +79,7 @@ class ThumbnailFetcher(
             ThumbnailFetcher(data, options, resolver)
     }
 
-    private companion object {
+    internal companion object {
         const val FALLBACK_PX = 320
 
         /** Few at a time: a fling must not leave dozens of decodes running behind it. */

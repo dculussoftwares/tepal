@@ -69,10 +69,11 @@ class SettingsStoreTest {
             it.loaded()
             it.setTheme(ThemeChoice.Dark)
             it.setWhatsAppInPhotos(true)
-            assertEquals(Settings(ThemeChoice.Dark, true), it.settings.value)
+            it.setGridColumns(5)
+            assertEquals(Settings(ThemeChoice.Dark, true, 5), it.settings.value)
         }
 
-        assertEquals(Settings(ThemeChoice.Dark, true), run { it.loaded() })
+        assertEquals(Settings(ThemeChoice.Dark, true, 5), run { it.loaded() })
     }
 
     @Test

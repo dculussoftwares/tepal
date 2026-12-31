@@ -36,6 +36,9 @@ import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.SubPageHeader
 import com.dculus.tepal.core.ui.Swap
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.pinchToResizeGrid
+import com.dculus.tepal.core.ui.rememberGridColumns
+import com.dculus.tepal.core.ui.rememberPinchGridState
 import com.dculus.tepal.core.ui.selection.SelectButton
 import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.core.ui.selection.SelectionTopBar
@@ -159,30 +162,37 @@ private fun Grid(
     fun date(item: MediaItem) = item.takenAtMillis.takeIf { it > 0 }
         ?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
     val leading = if (onAddPhotos != null) 1 else 0
+    val pinch = rememberPinchGridState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val room = maxWidth - TepalSizes.ScreenPadding * 2 + TepalSizes.TileGap
-        val columns = (room / (TepalSizes.TileTarget + TepalSizes.TileGap)).toInt().coerceAtLeast(3)
+        val columns = rememberGridColumns(maxWidth)
         Box(Modifier.fillMaxSize()) {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(columns),
+                columns = GridCells.Fixed(columns.count),
                 state = state,
                 contentPadding = PaddingValues(
-                    start = TepalSizes.ScreenPadding,
-                    end = TepalSizes.ScreenPadding,
+                    start = TepalSizes.PhotoGridPadding,
+                    end = TepalSizes.PhotoGridPadding,
                     bottom = TepalSizes.Space12,
                 ),
                 horizontalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
                 verticalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
                 modifier = Modifier
                     .fillMaxSize()
-                    .dragSelect(state, selection, items, TepalSizes.ScreenPadding),
+                    .dragSelect(state, selection, items, TepalSizes.PhotoGridPadding)
+                    .pinchToResizeGrid(pinch, columns),
             ) {
                 if (onAddPhotos != null) {
                     item(key = "add", span = { GridItemSpan(maxLineSpan) }) {
                         PillButton(
                             stringResource(R.string.album_add_photos),
                             onAddPhotos,
-                            Modifier.fillMaxWidth().padding(bottom = TepalSizes.Space4),
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    start = TepalSizes.PhotoGridHeaderInset,
+                                    end = TepalSizes.PhotoGridHeaderInset,
+                                    bottom = TepalSizes.Space8,
+                                ),
                             icon = R.drawable.ic_add,
                             colors = PillButtonColors.of(
                                 MaterialTheme.colorScheme.onSurface,

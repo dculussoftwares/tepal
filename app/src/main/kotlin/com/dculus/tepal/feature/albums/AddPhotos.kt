@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,7 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -50,8 +49,10 @@ import com.dculus.tepal.core.ui.MediaThumbnail
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.SubPageHeader
 import com.dculus.tepal.core.ui.TepalAlbumSizes
-import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.pinchToResizeGrid
+import com.dculus.tepal.core.ui.rememberGridColumns
+import com.dculus.tepal.core.ui.rememberPinchGridState
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -151,16 +152,18 @@ private fun ChooseGrid(items: List<MediaItem>, chosen: Set<Long>, onToggle: (Lon
     val labels = remember(locale) { DateLabels(locale) }
     val zone = remember { ZoneId.systemDefault() }
     val noDate = stringResource(R.string.photos_no_date)
+    val pinch = rememberPinchGridState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val room = maxWidth - TepalSizes.ScreenPadding * 2 + TepalSizes.TileGap
-        val columns = (room / (TepalSizes.TileTarget + TepalSizes.TileGap)).toInt().coerceAtLeast(3)
+        val columns = rememberGridColumns(maxWidth)
         LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
+            columns = GridCells.Fixed(columns.count),
             state = state,
-            contentPadding = PaddingValues(horizontal = TepalSizes.ScreenPadding),
+            contentPadding = PaddingValues(horizontal = TepalSizes.PhotoGridPadding),
             horizontalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
             verticalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .pinchToResizeGrid(pinch, columns),
         ) {
             items(items, key = { it.id }, contentType = { "tile" }) { item ->
                 val date = item.takenAtMillis.takeIf { it > 0 }
@@ -182,7 +185,7 @@ private fun ChooseTile(item: MediaItem, date: String, labels: DateLabels, chosen
     Box(
         Modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(TepalRadii.PhotoTile))
+            .clipToBounds()
             .toggleable(chosen, role = Role.Checkbox) { onToggle() }
             .semantics { contentDescription = description },
     ) {

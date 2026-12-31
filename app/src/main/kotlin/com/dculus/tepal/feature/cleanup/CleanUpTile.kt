@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,7 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,9 +34,9 @@ import androidx.compose.ui.semantics.semantics
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.MediaThumbnail
+import androidx.compose.ui.unit.dp
 import com.dculus.tepal.core.ui.TepalCleanUpSizes
 import com.dculus.tepal.core.ui.TepalColors
-import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSelectionSizes
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalViewerColors
@@ -67,11 +66,11 @@ internal fun CleanUpTile(
     if (item.isFavourite) description = stringResource(R.string.cleanup_description_favourite, description)
     val select = stringResource(R.string.cleanup_select_item, description)
     val selected by remember(item.id, selection) { derivedStateOf { item.id in selection.ids } }
-    Box(Modifier.aspectRatio(1f).selectionRing(selected, TepalRadii.PhotoTile)) {
+    Box(Modifier.aspectRatio(1f).selectionRing(selected, 0.dp)) {
         Box(
             Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(TepalRadii.PhotoTile))
+                .clipToBounds()
                 .combinedClickable(
                     onClickLabel = stringResource(R.string.cleanup_view),
                     onClick = onView,

@@ -101,7 +101,10 @@ object TepalSizes {
     /** The side margin of screen content. */
     val ScreenPadding = 20.dp
 
-    val TileGap = 8.dp
+    /** Tight spacing for sharp-cornered photo grids. */
+    val TileGap = 2.dp
+    val PhotoGridPadding = 2.dp
+    val PhotoGridHeaderInset = ScreenPadding - PhotoGridPadding
     val TileTarget = 110.dp
     val BadgeHeight = 20.dp
     val BadgeInset = 6.dp

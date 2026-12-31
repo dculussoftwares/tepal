@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -30,6 +31,8 @@ data class Settings(
     val theme: ThemeChoice = ThemeChoice.System,
     /** Off keeps WhatsApp's photos in their albums only. */
     val whatsAppInPhotos: Boolean = false,
+    /** Null follows the screen's default column count until the user pinches a gallery grid. */
+    val gridColumns: Int? = null,
 )
 
 /**
@@ -72,6 +75,9 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
     fun setWhatsAppInPhotos(shown: Boolean) =
         change({ it.copy(whatsAppInPhotos = shown) }) { this[WHATSAPP] = shown }
 
+    fun setGridColumns(columns: Int) =
+        change({ it.copy(gridColumns = columns) }) { this[GRID_COLUMNS] = columns }
+
     private fun change(
         next: (Settings) -> Settings,
         write: androidx.datastore.preferences.core.MutablePreferences.() -> Unit,
@@ -95,11 +101,13 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
         return Settings(
             theme = ThemeChoice.entries.firstOrNull { it.name == values[THEME.name] } ?: ThemeChoice.System,
             whatsAppInPhotos = values[WHATSAPP.name] as? Boolean ?: false,
+            gridColumns = (values[GRID_COLUMNS.name] as? Int)?.takeIf { it > 0 },
         )
     }
 
     internal companion object {
         val THEME = stringPreferencesKey("theme")
         val WHATSAPP = booleanPreferencesKey("whatsapp_in_photos")
+        val GRID_COLUMNS = intPreferencesKey("grid_columns")
     }
 }

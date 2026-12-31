@@ -42,7 +42,6 @@ import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.DateLabels
 import com.dculus.tepal.core.ui.FastScroller
 import com.dculus.tepal.core.ui.PhotoTile
-import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.selection.LARGE_TEXT
 import com.dculus.tepal.core.ui.selection.SelectionState
@@ -61,6 +60,7 @@ internal fun DaysGrid(
     selection: SelectionState,
     onOpen: (MediaItem) -> Unit,
     modifier: Modifier = Modifier,
+    gridModifier: Modifier = Modifier,
     placeNames: () -> Map<Long, PlaceName> = { emptyMap() },
 ) {
     val noDate = stringResource(R.string.photos_no_date)
@@ -79,18 +79,23 @@ internal fun DaysGrid(
             columns = GridCells.Fixed(columns),
             state = state,
             contentPadding = PaddingValues(
-                start = TepalSizes.ScreenPadding,
-                end = TepalSizes.ScreenPadding,
+                start = TepalSizes.PhotoGridPadding,
+                end = TepalSizes.PhotoGridPadding,
                 bottom = TepalSizes.Space12,
             ),
             horizontalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
             verticalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
             modifier = Modifier
                 .fillMaxSize()
-                .dragSelect(state, selection, timeline.items, TepalSizes.ScreenPadding, mosaicIdAt),
+                .dragSelect(state, selection, timeline.items, TepalSizes.PhotoGridPadding, mosaicIdAt)
+                .then(gridModifier),
         ) {
             if (banner != null) {
-                item(key = "banner", span = { GridItemSpan(maxLineSpan) }, contentType = "banner") { banner() }
+                item(key = "banner", span = { GridItemSpan(maxLineSpan) }, contentType = "banner") {
+                    Box(Modifier.padding(horizontal = TepalSizes.PhotoGridHeaderInset, vertical = TepalSizes.Space4)) {
+                        banner()
+                    }
+                }
             }
             days.forEachIndexed { number, day ->
                 // Worded only for what is on screen: a large library has thousands of days.
@@ -104,14 +109,13 @@ internal fun DaysGrid(
                     tiles = tiles.subList(MOSAIC_ITEMS, tiles.size)
                     item(key = MOSAIC_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = "mosaic") {
                         Mosaic {
-                            large.forEachIndexed { i, item ->
+                            large.forEach { item ->
                                 PhotoTile(
                                     item,
                                     date(),
                                     labels.length(item.durationMillis),
                                     selection,
                                     onOpen,
-                                    radius = if (i == 0) TepalRadii.LargeTile else TepalRadii.PhotoTile,
                                 )
                             }
                         }
@@ -149,8 +153,12 @@ private fun DayHeader(
         horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space12),
         modifier = Modifier
             .fillMaxWidth()
-            // With the grid's own gap above, the design's 14 dp.
-            .padding(top = TepalSizes.Space8)
+            .padding(
+                start = TepalSizes.PhotoGridHeaderInset,
+                end = TepalSizes.PhotoGridHeaderInset,
+                top = TepalSizes.Space12,
+                bottom = TepalSizes.Space4,
+            )
             .heightIn(min = TepalSizes.MinTouchTarget),
     ) {
         Row(

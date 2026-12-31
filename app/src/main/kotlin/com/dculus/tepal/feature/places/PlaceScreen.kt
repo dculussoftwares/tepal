@@ -29,6 +29,9 @@ import com.dculus.tepal.core.ui.PhotoTile
 import com.dculus.tepal.core.ui.SubPageHeader
 import com.dculus.tepal.core.ui.Swap
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.pinchToResizeGrid
+import com.dculus.tepal.core.ui.rememberGridColumns
+import com.dculus.tepal.core.ui.rememberPinchGridState
 import com.dculus.tepal.core.ui.selection.SelectButton
 import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.core.ui.selection.SelectionTopBar
@@ -90,23 +93,24 @@ private fun Grid(items: List<MediaItem>, selection: SelectionState, onOpen: (Med
     val noDate = stringResource(R.string.photos_no_date)
     fun date(item: MediaItem) = item.takenAtMillis.takeIf { it > 0 }
         ?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
+    val pinch = rememberPinchGridState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val room = maxWidth - TepalSizes.ScreenPadding * 2 + TepalSizes.TileGap
-        val columns = (room / (TepalSizes.TileTarget + TepalSizes.TileGap)).toInt().coerceAtLeast(3)
+        val columns = rememberGridColumns(maxWidth)
         Box(Modifier.fillMaxSize()) {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(columns),
+                columns = GridCells.Fixed(columns.count),
                 state = state,
                 contentPadding = PaddingValues(
-                    start = TepalSizes.ScreenPadding,
-                    end = TepalSizes.ScreenPadding,
+                    start = TepalSizes.PhotoGridPadding,
+                    end = TepalSizes.PhotoGridPadding,
                     bottom = TepalSizes.Space12,
                 ),
                 horizontalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
                 verticalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
                 modifier = Modifier
                     .fillMaxSize()
-                    .dragSelect(state, selection, items, TepalSizes.ScreenPadding),
+                    .dragSelect(state, selection, items, TepalSizes.PhotoGridPadding)
+                    .pinchToResizeGrid(pinch, columns),
             ) {
                 items(items, key = { it.id }, contentType = { "tile" }) { item ->
                     PhotoTile(

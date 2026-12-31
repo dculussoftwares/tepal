@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalSelectionSizes
@@ -46,14 +47,25 @@ fun Modifier.selectionRing(selected: Boolean, radius: Dp): Modifier =
         drawWithContent {
             drawContent()
             val width = TepalSelectionSizes.Ring.toPx()
-            val corner = radius.toPx() + width / 2
-            drawRoundRect(
-                TepalColors.HeroGreen,
-                topLeft = Offset(-width / 2, -width / 2),
-                size = Size(size.width + width, size.height + width),
-                cornerRadius = CornerRadius(corner, corner),
-                style = Stroke(width),
-            )
+            if (radius <= 0.dp) {
+                // Draw inside the tile so thin photo grid gaps never overlap or clip at screen edges.
+                val half = width / 2
+                drawRect(
+                    TepalColors.HeroGreen,
+                    topLeft = Offset(half, half),
+                    size = Size(size.width - width, size.height - width),
+                    style = Stroke(width),
+                )
+            } else {
+                val corner = radius.toPx() + width / 2
+                drawRoundRect(
+                    TepalColors.HeroGreen,
+                    topLeft = Offset(-width / 2, -width / 2),
+                    size = Size(size.width + width, size.height + width),
+                    cornerRadius = CornerRadius(corner, corner),
+                    style = Stroke(width),
+                )
+            }
         }
     }
 

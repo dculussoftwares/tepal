@@ -83,6 +83,9 @@ import com.dculus.tepal.core.ui.SettingsButton
 import com.dculus.tepal.core.ui.Swap
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.pinchToResizeGrid
+import com.dculus.tepal.core.ui.rememberGridColumns
+import com.dculus.tepal.core.ui.rememberPinchGridState
 import com.dculus.tepal.core.ui.openAppSettings
 import com.dculus.tepal.core.ui.selection.SelectButton
 import com.dculus.tepal.core.ui.selection.SelectionState
@@ -343,26 +346,31 @@ private fun Results(
     val noDate = stringResource(R.string.photos_no_date)
     fun date(item: MediaItem) = item.takenAtMillis.takeIf { it > 0 }
         ?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
+    val pinch = rememberPinchGridState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val room = maxWidth - TepalSizes.ScreenPadding * 2 + TepalSizes.TileGap
-        val columns = (room / (TepalSizes.TileTarget + TepalSizes.TileGap)).toInt().coerceAtLeast(3)
+        val columns = rememberGridColumns(maxWidth)
         Box(Modifier.fillMaxSize()) {
             LazyVerticalGrid(
-                columns = GridCells.Fixed(columns),
+                columns = GridCells.Fixed(columns.count),
                 state = state,
                 contentPadding = PaddingValues(
-                    start = TepalSizes.ScreenPadding,
-                    end = TepalSizes.ScreenPadding,
+                    start = TepalSizes.PhotoGridPadding,
+                    end = TepalSizes.PhotoGridPadding,
                     bottom = TepalSizes.Space12,
                 ),
                 horizontalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
                 verticalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
                 modifier = Modifier
                     .fillMaxSize()
-                    .dragSelect(state, selection, items, TepalSizes.ScreenPadding),
+                    .dragSelect(state, selection, items, TepalSizes.PhotoGridPadding)
+                    .pinchToResizeGrid(pinch, columns),
             ) {
                 val wide: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
-                if (partial) item(key = "partial", span = wide) { PartialNote() }
+                if (partial) {
+                    item(key = "partial", span = wide) {
+                        Box(Modifier.padding(horizontal = TepalSizes.PhotoGridHeaderInset)) { PartialNote() }
+                    }
+                }
                 if (result.places.isNotEmpty()) {
                     item(key = "places", span = wide) { Places(result.places, actions.onOpenPlace) }
                 }
@@ -370,7 +378,15 @@ private fun Results(
                     item(key = "albums", span = wide) { Albums(result.albums, actions.onOpenAlbum) }
                 }
                 item(key = "count", span = wide) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(
+                            start = TepalSizes.PhotoGridHeaderInset,
+                            end = TepalSizes.PhotoGridHeaderInset,
+                            top = TepalSizes.Space4,
+                            bottom = TepalSizes.Space4,
+                        ),
+                    ) {
                         Text(
                             pluralStringResource(R.plurals.search_found, items.size, items.size),
                             style = MaterialTheme.typography.titleMedium,
@@ -407,8 +423,13 @@ private fun Results(
 @Composable
 private fun Places(places: List<PlaceGroup>, onOpen: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(TepalSizes.Space8)) {
-        Heading(stringResource(R.string.search_places))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8)) {
+        Box(Modifier.padding(horizontal = TepalSizes.PhotoGridHeaderInset)) {
+            Heading(stringResource(R.string.search_places))
+        }
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = TepalSizes.PhotoGridHeaderInset),
+            horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8),
+        ) {
             items(places, key = { it.name.place.id }) { group ->
                 Match(group.items.first(), group.name.label, group.items.size) { onOpen(group.name.place.id) }
             }
@@ -420,8 +441,13 @@ private fun Places(places: List<PlaceGroup>, onOpen: (Int) -> Unit) {
 private fun Albums(albums: List<Album>, onOpen: (AlbumKey) -> Unit) {
     val names = remember(albums) { albums.groupingBy { it.name.lowercase() }.eachCount() }
     Column(verticalArrangement = Arrangement.spacedBy(TepalSizes.Space8)) {
-        Heading(stringResource(R.string.search_albums))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8)) {
+        Box(Modifier.padding(horizontal = TepalSizes.PhotoGridHeaderInset)) {
+            Heading(stringResource(R.string.search_albums))
+        }
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = TepalSizes.PhotoGridHeaderInset),
+            horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8),
+        ) {
             items(albums, key = { "${it.key.volume}/${it.key.relativePath}" }) { album ->
                 // The folder tells apart albums of one name.
                 val name = if (names.getValue(album.name.lowercase()) > 1) {

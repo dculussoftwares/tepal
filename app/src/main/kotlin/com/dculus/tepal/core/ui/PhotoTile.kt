@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.selection.SelectedCheck
@@ -48,7 +50,7 @@ fun PhotoTile(
     selection: SelectionState,
     onOpen: (MediaItem) -> Unit,
     modifier: Modifier = Modifier,
-    radius: Dp = TepalRadii.PhotoTile,
+    radius: Dp = 0.dp,
 ) {
     val description = if (item.isVideo) {
         stringResource(R.string.photos_video_description, date, length)
@@ -67,10 +69,11 @@ fun PhotoTile(
         selected -> remove
         else -> select
     }
+    val clipModifier = if (radius > 0.dp) Modifier.clip(RoundedCornerShape(radius)) else Modifier.clipToBounds()
     Box(
         modifier
             .selectionRing(selected, radius)
-            .clip(RoundedCornerShape(radius))
+            .then(clipModifier)
             .clickable(onClickLabel = pressLabel) { press() }
             .clearAndSetSemantics {
                 contentDescription = description
@@ -115,7 +118,13 @@ fun PhotoTile(
                     tint = TepalColors.OnDark,
                     modifier = Modifier.size(TepalSizes.BadgeIcon),
                 )
-                Text(length, style = MaterialTheme.typography.labelMedium, color = TepalColors.OnDark)
+                Text(
+                    length,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = TepalColors.OnDark,
+                    maxLines = 1,
+                    softWrap = false,
+                )
             }
         }
         if (selected) SelectedCheck(Modifier.align(Alignment.TopEnd))

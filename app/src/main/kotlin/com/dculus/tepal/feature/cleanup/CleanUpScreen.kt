@@ -43,7 +43,11 @@ import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.SubPageHeader
+import androidx.compose.ui.unit.dp
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.pinchToResizeGrid
+import com.dculus.tepal.core.ui.rememberGridColumns
+import com.dculus.tepal.core.ui.rememberPinchGridState
 import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.core.ui.selection.SelectionTextButton
 import com.dculus.tepal.core.ui.selection.SelectionTopBar
@@ -189,10 +193,10 @@ private fun Results(
     }
     val locale = LocalConfiguration.current.locales[0]
     val labels = remember(locale) { DateLabels(locale) }
+    val pinch = rememberPinchGridState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val room = maxWidth - TepalSizes.ScreenPadding * 2 + TepalSizes.TileGap
         // Never smaller than the target size: the circle in the corner would cover the middle of the picture.
-        val columns = (room / (TepalSizes.TileTarget + TepalSizes.TileGap)).toInt().coerceAtLeast(2)
+        val columns = rememberGridColumns(maxWidth, defaultMin = 2, minTileSize = 72.dp, maxCap = 6)
         val list = Listing(content, selection, labels, onView)
         val scroll = rememberLazyGridState()
         // Groups found later go above what is shown: whoever has not scrolled stays at the top and sees them.
@@ -203,15 +207,17 @@ private fun Results(
         }
         LazyVerticalGrid(
             state = scroll,
-            columns = GridCells.Fixed(columns),
+            columns = GridCells.Fixed(columns.count),
             contentPadding = PaddingValues(
-                start = TepalSizes.ScreenPadding,
-                end = TepalSizes.ScreenPadding,
+                start = TepalSizes.PhotoGridPadding,
+                end = TepalSizes.PhotoGridPadding,
                 bottom = TepalSizes.Space12,
             ),
             horizontalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
             verticalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .pinchToResizeGrid(pinch, columns),
         ) {
             val exact = Words(R.string.cleanup_exact, R.string.cleanup_exact_body, R.plurals.cleanup_copies)
             val alike = Words(R.string.cleanup_alike, R.string.cleanup_alike_body, R.plurals.cleanup_similar)
@@ -237,7 +243,14 @@ private val full: LazyGridItemSpanScope.() -> GridItemSpan =
 
 private fun LazyGridScope.title(key: String, title: Int, body: Int) {
     item(key = "$key-title", span = full, contentType = "title") {
-        Column(Modifier.padding(top = TepalSizes.Space12)) {
+        Column(
+            Modifier.padding(
+                start = TepalSizes.PhotoGridHeaderInset,
+                end = TepalSizes.PhotoGridHeaderInset,
+                top = TepalSizes.Space12,
+                bottom = TepalSizes.Space4,
+            ),
+        ) {
             Text(
                 stringResource(title),
                 style = MaterialTheme.typography.titleLarge,
@@ -286,7 +299,16 @@ private fun GroupHeader(group: List<Shot>, count: Int, list: Listing) {
     val name = pluralStringResource(count, group.size, group.size)
     val date = dateOf(list.content.items[group.first().id], list.labels)
     val action = stringResource(R.string.cleanup_all_but_best_of, name, date)
-    Column(Modifier.fillMaxWidth()) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(
+                start = TepalSizes.PhotoGridHeaderInset,
+                end = TepalSizes.PhotoGridHeaderInset,
+                top = TepalSizes.Space4,
+                bottom = TepalSizes.Space4,
+            ),
+    ) {
         Text(
             stringResource(R.string.cleanup_group, name, size),
             style = MaterialTheme.typography.titleSmall,

@@ -26,7 +26,7 @@ import com.dculus.tepal.core.media.MediaItem
  */
 @Composable
 fun MediaThumbnail(item: MediaItem, modifier: Modifier = Modifier) {
-    val model = Thumbnail(item.uri, item.modifiedAtSeconds)
+    val model = remember(item.uri, item.modifiedAtSeconds) { Thumbnail(item.uri, item.modifiedAtSeconds) }
     var broken by remember(model) { mutableStateOf(false) }
     Box(modifier.background(MaterialTheme.colorScheme.outlineVariant), Alignment.Center) {
         AsyncImage(

@@ -7,8 +7,10 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.core.data.SettingsStore
@@ -16,6 +18,8 @@ import com.dculus.tepal.core.media.AppVisibility
 import com.dculus.tepal.core.media.LocationPermission
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaRepository
+import com.dculus.tepal.core.ui.GridColumnPreference
+import com.dculus.tepal.core.ui.LocalGridColumns
 import com.dculus.tepal.core.ui.TepalTheme
 import com.dculus.tepal.core.ui.applyNightMode
 import com.dculus.tepal.core.ui.isDark
@@ -60,8 +64,13 @@ class MainActivity : ComponentActivity() {
                 window.isNavigationBarContrastEnforced = false
                 window.setThemeBarIcons(dark = !dark)
             }
+            val gridColumns = remember(saved?.gridColumns, settings) {
+                GridColumnPreference(saved?.gridColumns, settings::setGridColumns)
+            }
             TepalTheme(darkTheme = dark) {
-                TepalRoot(root, repository, changes, settings)
+                CompositionLocalProvider(LocalGridColumns provides gridColumns) {
+                    TepalRoot(root, repository, changes, settings)
+                }
             }
         }
     }

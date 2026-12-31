@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -47,10 +46,13 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
+import androidx.compose.ui.unit.dp
 import com.dculus.tepal.core.ui.MediaThumbnail
 import com.dculus.tepal.core.ui.TepalColors
-import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.pinchToResizeGrid
+import com.dculus.tepal.core.ui.rememberGridColumns
+import com.dculus.tepal.core.ui.rememberPinchGridState
 import com.dculus.tepal.core.ui.selection.SelectedCheck
 import com.dculus.tepal.core.ui.selection.SelectionState
 import com.dculus.tepal.core.ui.selection.dragSelect
@@ -124,27 +126,32 @@ private fun Grid(items: List<MediaItem>, state: BinState, selection: SelectionSt
         zone = ZoneId.systemDefault()
         onPauseOrDispose {}
     }
+    val pinch = rememberPinchGridState()
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val room = maxWidth - TepalSizes.ScreenPadding * 2 + TepalSizes.TileGap
-        val columns = (room / (TepalSizes.TileTarget + TepalSizes.TileGap)).toInt().coerceAtLeast(3)
+        val columns = rememberGridColumns(maxWidth)
         LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
+            columns = GridCells.Fixed(columns.count),
             state = grid,
             contentPadding = PaddingValues(
-                start = TepalSizes.ScreenPadding,
-                end = TepalSizes.ScreenPadding,
+                start = TepalSizes.PhotoGridPadding,
+                end = TepalSizes.PhotoGridPadding,
                 bottom = TepalSizes.Space12,
             ),
             horizontalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
             verticalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
             modifier = Modifier
                 .fillMaxSize()
-                .dragSelect(grid, selection, items, TepalSizes.ScreenPadding),
+                .dragSelect(grid, selection, items, TepalSizes.PhotoGridPadding)
+                .pinchToResizeGrid(pinch, columns),
         ) {
             item(key = "card", span = { GridItemSpan(maxLineSpan) }, contentType = "card") {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(TepalSizes.Space8),
-                    modifier = Modifier.padding(bottom = TepalSizes.Space4),
+                    modifier = Modifier.padding(
+                        start = TepalSizes.PhotoGridHeaderInset,
+                        end = TepalSizes.PhotoGridHeaderInset,
+                        bottom = TepalSizes.Space8,
+                    ),
                 ) {
                     BinCard(items.size, state.totalBytes, selection)
                     if (state.partial) PartialLine()
@@ -174,8 +181,8 @@ private fun BinTile(item: MediaItem, days: Int?, selection: SelectionState) {
     Box(
         Modifier
             .aspectRatio(1f)
-            .selectionRing(selected, TepalRadii.PhotoTile)
-            .clip(RoundedCornerShape(TepalRadii.PhotoTile))
+            .selectionRing(selected, 0.dp)
+            .clipToBounds()
             .clickable { selection.toggle(item.id) }
             .clearAndSetSemantics {
                 contentDescription = description

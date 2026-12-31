@@ -48,6 +48,9 @@ import com.dculus.tepal.core.ui.ScreenTitle
 import com.dculus.tepal.core.ui.SettingsButton
 import com.dculus.tepal.core.ui.Swap
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.pinchToResizeGrid
+import com.dculus.tepal.core.ui.rememberGridColumns
+import com.dculus.tepal.core.ui.rememberPinchGridState
 import com.dculus.tepal.core.ui.selection.SelectionState
 
 /** What the person can do from this screen, apart from browsing what is on it. */
@@ -253,14 +256,15 @@ private fun Library(
         first = { ViewSwitch(shown, { view = it }, Modifier.padding(horizontal = TepalSizes.ScreenPadding)) },
         second = { SelectionHint() },
     )
+    val pinch = rememberPinchGridState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val room = maxWidth - TepalSizes.ScreenPadding * 2 + TepalSizes.TileGap
-        val columns = (room / (TepalSizes.TileTarget + TepalSizes.TileGap)).toInt().coerceAtLeast(3)
-        val index = remember(timeline, columns, leading) { DaysIndex(timeline.days, columns, leading) }
+        val columns = rememberGridColumns(maxWidth)
+        val index = remember(timeline, columns.count, leading) { DaysIndex(timeline.days, columns.count, leading) }
         when (shown) {
             PhotosView.Days ->
                 DaysGrid(
-                    timeline, index, columns, daysState, labels, banner, selection, actions.onOpen,
+                    timeline, index, columns.count, daysState, labels, banner, selection, actions.onOpen,
+                    gridModifier = Modifier.pinchToResizeGrid(pinch, columns),
                     placeNames = placeNames,
                 )
             PhotosView.Months -> MonthsList(timeline.months, monthsState, labels, banner, onMonth = { i ->
