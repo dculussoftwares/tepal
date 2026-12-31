@@ -184,6 +184,8 @@ Approved 2026-12-31, the first use of AI in Tepal. Photos of the same face are g
 - Off until turned on. Google Play downloads the 58 MB face model at that moment, so the app itself stays small.
 - The screens: introduction, scanning, naming, all people, one person, "Same person?", hidden people, settings, turning
   off. A card on Search tells people about it, and typing a name finds that person's photos.
+- A card on Photos also tells them, from the second visit, once there are 50 photos and all of them are shared. It
+  asks once: "Not now" closes it and the Search card, "See how" opens the introduction.
 - Joining two different people is the worse mistake, so doubtful pairs are asked about, never joined.
 - **State:** built, and tried on an emulator with public test photos, including the download through Google's local test
   mode. Not yet tried: a real phone's speed, a real download from Play, and children's faces.

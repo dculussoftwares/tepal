@@ -11,6 +11,7 @@ fun NavGraphBuilder.photosDestination(
     selection: SelectionState,
     onOpen: (MediaItem) -> Unit,
     onSettings: () -> Unit,
+    onOpenPeople: () -> Unit,
 ) {
-    composable<PhotosRoute> { PhotosScreen(onOpen, selection, onSettings) }
+    composable<PhotosRoute> { PhotosScreen(onOpen, selection, onSettings, onOpenPeople) }
 }

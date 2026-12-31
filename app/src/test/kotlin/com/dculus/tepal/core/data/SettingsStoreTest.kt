@@ -75,7 +75,7 @@ class SettingsStoreTest {
             it.loaded()
             it.setFacesCleared()
         }
-        assertEquals(Settings(), run { it.loaded() })
+        assertEquals(Settings(faceGroupsChosen = true), run { it.loaded() })
     }
 
     @Test

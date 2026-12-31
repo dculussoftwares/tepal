@@ -68,6 +68,8 @@ data class PhotosActions(
     val onTheme: (ThemeChoice) -> Unit = {},
     /** Null when the device has no camera app. */
     val onOpenCamera: (() -> Unit)? = null,
+    val onSeePeople: () -> Unit = {},
+    val onClosePeopleCard: () -> Unit = {},
 )
 
 @Composable
@@ -75,11 +77,13 @@ fun PhotosScreen(
     onOpen: (MediaItem) -> Unit,
     selection: SelectionState,
     onSettings: () -> Unit,
+    onOpenPeople: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PhotosViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val theme by viewModel.theme.collectAsStateWithLifecycle()
+    val peopleCard by viewModel.peopleCard.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val placeNames = viewModel.placeNames.collectAsStateWithLifecycle()
     // So Android's "fully drawn" time means the photos are there, not just an empty screen.
@@ -109,11 +113,17 @@ fun PhotosScreen(
             onSettings = onSettings,
             onTheme = viewModel::setTheme,
             onOpenCamera = if (hasCamera) context::openCamera else null,
+            onSeePeople = {
+                viewModel.onPeopleCardOpened()
+                onOpenPeople()
+            },
+            onClosePeopleCard = viewModel::closePeopleCard,
         ),
         selection = selection,
         modifier = modifier,
         placeNames = { placeNames.value },
         theme = theme,
+        peopleCard = peopleCard,
     )
 }
 
@@ -127,6 +137,7 @@ internal fun PhotosContent(
     selection: SelectionState = remember { SelectionState() },
     placeNames: () -> Map<Long, PlaceName> = { emptyMap() },
     theme: ThemeChoice = ThemeChoice.System,
+    peopleCard: Boolean = false,
 ) {
     var choosingTheme by rememberSaveable { mutableStateOf(false) }
     // There is nothing to select on these screens, and no way to leave selection from them.
@@ -153,7 +164,7 @@ internal fun PhotosContent(
                 }
             }
             is PhotosUiState.Empty -> Empty(state, canChooseSome, actions)
-            is PhotosUiState.Content -> Library(state, selection, canChooseSome, actions, placeNames)
+            is PhotosUiState.Content -> Library(state, selection, canChooseSome, actions, placeNames, peopleCard)
         }
     }
     if (choosingTheme) {
@@ -238,6 +249,7 @@ private fun Library(
     canChooseSome: Boolean,
     actions: PhotosActions,
     placeNames: () -> Map<Long, PlaceName>,
+    peopleCard: Boolean,
 ) {
     val timeline = state.timeline
     var view by rememberSaveable { mutableStateOf(PhotosView.Days) }
@@ -249,7 +261,7 @@ private fun Library(
     val leading = if (state.partial) 1 else 0
 
     // A lazy list holds on to what was first on screen. At the top, new photos must show instead.
-    remember(timeline) {
+    remember(timeline, peopleCard) {
         Snapshot.withoutReadObservation {
             if (daysState.isAtTop()) daysState.requestScrollToItem(0)
             if (monthsState.firstVisibleItemIndex == 0 && monthsState.firstVisibleItemScrollOffset == 0) {
@@ -268,6 +280,16 @@ private fun Library(
         null
     }
 
+    // Only among the days: Months and Years are for finding a date.
+    val offer: (@Composable () -> Unit)? = if (peopleCard) {
+        {
+            // Kept in place while selecting, so no tile moves under the finger, but it cannot be used.
+            PeopleOfferCard(actions.onSeePeople, actions.onClosePeopleCard, enabled = !selection.active)
+        }
+    } else {
+        null
+    }
+
     // Selecting happens among the photos themselves; the view chosen before comes back afterwards.
     val shown = if (selection.active) PhotosView.Days else view
     Swap(
@@ -278,13 +300,15 @@ private fun Library(
     val pinch = rememberPinchGridState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val columns = rememberGridColumns(maxWidth)
-        val index = remember(timeline, columns.count, leading) { DaysIndex(timeline.days, columns.count, leading) }
+        val above = leading + if (offer != null) 1 else 0
+        val index = remember(timeline, columns.count, above) { DaysIndex(timeline.days, columns.count, above) }
         when (shown) {
             PhotosView.Days ->
                 DaysGrid(
                     timeline, index, columns.count, daysState, labels, banner, selection, actions.onOpen,
                     gridModifier = Modifier.pinchToResizeGrid(pinch, columns),
                     placeNames = placeNames,
+                    offer = offer,
                 )
             PhotosView.Months -> MonthsList(timeline.months, monthsState, labels, banner, onMonth = { i ->
                 val month = timeline.months[i].month
