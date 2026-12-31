@@ -256,14 +256,4 @@ class PhotosScreensTest {
         assertEquals(listOf("theme Night"), pressed)
         choice(R.string.theme_night).assertDoesNotExist()
     }
-
-    @Test
-    fun `the theme can be changed before there is anything to show`() {
-        screen(PhotosUiState.Empty(partial = false))
-
-        themeButton(R.string.theme_day).performClick()
-        choice(R.string.theme_tepal).performClick()
-
-        assertEquals(listOf("theme Tepal"), pressed)
-    }
 }

@@ -53,7 +53,7 @@ internal fun PhotosHeader(
 
 /** Its icon is the look in use, also when the phone decides it. */
 @Composable
-internal fun ThemeButton(theme: ThemeChoice, onClick: () -> Unit) {
+private fun ThemeButton(theme: ThemeChoice, onClick: () -> Unit) {
     val (icon, name) = when (theme.look()) {
         TepalLook.Day -> R.drawable.ic_theme_day to ThemeChoice.Day
         TepalLook.Night -> R.drawable.ic_theme_night to ThemeChoice.Night

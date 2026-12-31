@@ -25,7 +25,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -100,8 +99,8 @@ private fun ThemePreview(theme: ThemeChoice) {
     ) {
         when (theme) {
             ThemeChoice.System -> {
-                clipRect(right = size.width / 2) { drawLook(DayColors) }
-                clipRect(left = size.width / 2) { drawLook(GreenColors) }
+                drawRect(DayColors.background)
+                drawRect(GreenColors.background, Offset(size.width / 2, 0f))
             }
             ThemeChoice.Day -> drawLook(DayColors)
             ThemeChoice.Night -> drawLook(NightColors)

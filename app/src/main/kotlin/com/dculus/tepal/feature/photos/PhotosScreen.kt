@@ -137,10 +137,7 @@ internal fun PhotosContent(
         if (state is PhotosUiState.Content) {
             PhotosHeader(state.timeline, selection, theme, { choosingTheme = true }, actions.onSettings)
         } else {
-            ScreenTitle(stringResource(R.string.tab_photos)) {
-                ThemeButton(theme) { choosingTheme = true }
-                SettingsButton(actions.onSettings)
-            }
+            ScreenTitle(stringResource(R.string.tab_photos)) { SettingsButton(actions.onSettings) }
         }
         when (state) {
             PhotosUiState.Loading -> Unit
