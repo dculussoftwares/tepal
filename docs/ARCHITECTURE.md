@@ -12,6 +12,14 @@ Shared decisions, so separate parts can be built at the same time. Change this f
 
 Each feature has its own strings file, `strings_<feature>.xml`, and exposes one `NavGraphBuilder` function.
 
+## Themes
+
+- `ThemeChoice` is what the person picked and is saved by name. `TepalLook` (Day, Night, Tepal) is what is drawn.
+- Colours come from `MaterialTheme.colorScheme` or `LocalTepalPalette`. Use `TepalColors` directly in a screen only for
+  a colour that is the same in every look.
+- The viewer is wrapped in `TepalMediaTheme`, which is dark in every look. Its sheets follow the chosen theme.
+- A new colour pair goes into `ContrastTest`, which checks every look.
+
 ## Reading
 
 - `MediaItem` is a small immutable value: id, URI, name, type, folder, storage volume, dates, size, dimensions, length,

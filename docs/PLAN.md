@@ -1,12 +1,11 @@
 # Tepal: implementation plan
 
-Status on 2026-12-31: **15 of 20 phases are built, 5 are left.** Written 2026-12-30.
+Status on 2026-12-31: **16 of 20 phases are built. The other 4 are on hold.** Written 2026-12-30.
 
 | | Phases | State |
 |---|---|---|
 | Version 1 | 0 to 10 | Built. Release still needs a real phone check and Play Console |
-| Later, built | 11 Clean up, 12 Places, 14 Search, 17 Filters, text and video tools | Built without AI. Needs a real phone check |
-| Next | 19 Themes | Designed, not built |
+| Later, built | 11 Clean up, 12 Places, 14 Search, 17 Filters, text and video tools, 19 Themes | Built without AI. Needs a real phone check |
 | On hold | 13 Locked, 15 AI features, 16 Scan, 18 Tepal Plus | Not started, waiting for a decision |
 
 - [RESEARCH.md](RESEARCH.md): what we looked at for each feature, and what we picked
@@ -115,7 +114,7 @@ released on its own from its tag.
 | 12 | Places: offline place names, no map | Built; check on a real phone |
 | 17 | Editor: filters and text. Video: trim, save a frame, make smaller | Built; needs a real phone, above all for HDR and HEVC video. No Erase (AI) |
 | 14 | Search by date, place, album, name and type, without AI | Built; check on a real phone |
-| 19 | Themes: Day, Night and Tepal, with a theme button in Photos | Designed; not built |
+| 19 | Themes: Day, Night and Tepal, with a theme button in Photos | Built; check on a real phone |
 | 13 | Locked | Waiting: needs use on real phones and a security review first |
 | 15 | AI features: search by description, text in photos, people | Waiting: AI models |
 | 16 | Scan | Waiting: ML Kit is not open source |
@@ -173,7 +172,9 @@ Decided 2026-12-31. Three themes, each with one fixed look:
 - A theme button in the Photos header, left of the select button, opens the theme list. Its icon shows the theme in use:
   a sun, a moon or the Tepal flower. The same list stays in Settings.
 - The viewer and editor stay dark in every theme: deep green in Day and Tepal, near black in Night.
-- Night's colours go in the one theme file, like all the others.
+- Night's colours are in the one theme file, like all the others. Colours Material has no name for are in `TepalPalette`.
+- The statistics choice screen uses the darker green in Tepal, as the welcome screen already did, so its small text can be read.
+- Android 11 cannot be told the theme before the app opens, so its start screen follows the phone.
 - **Done when:** every screen is readable in all three themes, and a test shows that saved Light and Dark choices keep
   their look
 
