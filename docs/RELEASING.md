@@ -1,10 +1,11 @@
 # Releasing Tepal
 
 1. Update `whatsnew/whatsnew-en-US` (500 characters at most) and merge it to `main`.
-2. Tag a commit on `main`: `git tag v1.0.0-rc1 && git push origin v1.0.0-rc1`.
+2. Tag a commit on `main`: `git tag v1.0.0-rc2 && git push origin v1.0.0-rc2`.
 3. The `release` workflow tests, builds and signs the app, and puts the bundle on a GitHub Release.
 4. When Play upload is on, it also creates a draft on Play's internal track. Everything after that is done by a person in
-   Play Console.
+   Play Console. If Play refuses because other changes there wait for review, the workflow uploads again without
+   sending anything for review; send it from Publishing overview.
 
 `v1.2.3-rc4` becomes version code 1020304, and `v1.2.3` becomes 1020399 (`ci/version.sh`).
 

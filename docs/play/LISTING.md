@@ -19,7 +19,11 @@ Tepal is a calm gallery for the photos and videos already on your phone. It has 
 See your photos
 • By day, month or year, with fast scrolling through large libraries
 • Zoom into full detail, play videos, and see when a photo was taken and with which camera
-• Light and dark theme
+• Three themes: Day, Night and the deep green Tepal
+
+Find what you need
+• Search by date, place, album, file name or type
+• See where photos were taken: place names are worked out on your phone, without a map or the internet
 
 Find people (only if you turn it on)
 • Tepal can group photos of the same face, and you can name people and search for them
@@ -28,11 +32,12 @@ Find people (only if you turn it on)
 Keep them in order
 • Albums for the folders on your phone, and new albums of your own
 • Copy or move photos between albums. Each copy is checked before the original goes to the bin
+• Clean up look-alikes, exact copies, old screenshots and large videos. Nothing is selected for you
 • Mark favourites, share, or select many photos at once by dragging
 
 Change your mind
 • Deleted photos go to your phone's bin for 30 days. Undo right away, or restore them later
-• Crop, rotate and adjust. Tepal saves a copy, and the original is never changed
+• Crop, rotate, adjust, and add filters or text. Trim a video, save a frame or make it smaller. Tepal saves a copy, and the original is never changed
 
 Private by design
 • No ads, no account, no advertising ID
@@ -43,17 +48,17 @@ Free and open source under the Apache 2.0 licence. Read the code or report a pro
 
 Permissions, and why Tepal asks
 • Photos and videos: to show and organise them
-• Places in photos: so that a photo keeps its place when you copy or move it, and shows it in the details
+• Places in photos: so that a photo keeps its place when you copy or move it, and so that Tepal can show and search its place
 • Media management (optional): so that Android does not ask again for every delete or restore
 • Internet: only for the statistics and crash reports you agreed to, and to delete their ID when you turn them off
 • Running after a restart and in the foreground: only for face groups, to carry on checking photos and to unpack the model Google Play downloads
 
 ## Graphics
 
-In `docs/play/graphics/`, made from a release build with pictures drawn for this purpose. Never use the private design files.
+In `docs/play/graphics/`, made from the app with CC0 sample photos from StockSnap. Never use the private design files.
 
 | Asset | Size |
 |---|---|
 | `icon-512.png` | 512 × 512 |
 | `feature-1024x500.png` | 1024 × 500, no transparency |
-| `1-photos.png` to `6-dark.png` | 1080 × 1920. Play takes 2 to 8 |
+| `1-photos.png` to `8-night.png` | 1080 × 1920. Play takes 2 to 8 |

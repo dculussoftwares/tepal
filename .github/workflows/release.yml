@@ -156,7 +156,10 @@ jobs:
         with:
           name: release
           path: dist
-      - uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+      - name: Upload to the internal track
+        id: upload
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJson: ${{ steps.google.outputs.credentials_file_path }}
           packageName: com.dculus.tepal
@@ -165,3 +168,17 @@ jobs:
           whatsNewDirectory: whatsnew/
           track: internal
           status: draft
+      # Play refuses an upload that would send changes for review by itself while others wait in the console. Nothing was
+      # committed then, so upload again and leave the changes to be sent from Publishing overview.
+      - name: Upload again without sending changes for review
+        if: steps.upload.outcome == 'failure'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJson: ${{ steps.google.outputs.credentials_file_path }}
+          packageName: com.dculus.tepal
+          releaseFiles: dist/tepal.aab
+          mappingFile: dist/tepal-mapping.txt
+          whatsNewDirectory: whatsnew/
+          track: internal
+          status: draft
+          changesNotSentForReview: true
