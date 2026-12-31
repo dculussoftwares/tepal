@@ -11,6 +11,7 @@ import com.dculus.tepal.core.media.PhotoAccess
 import com.dculus.tepal.core.media.TransferCenter
 import com.dculus.tepal.core.media.changes.FakeGateway
 import com.dculus.tepal.core.media.changes.Harness
+import com.dculus.tepal.finish
 import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +57,7 @@ class AlbumViewModelsTest {
     private val changes by lazy { harness.changes() }
     private val center by lazy { TransferCenter(changes, CoroutineScope(SupervisorJob() + thread)) }
     private val handoff = CopyMoveHandoff()
+    private val pickers = mutableListOf<CopyMoveViewModel>()
 
     @Before
     fun setUp() {
@@ -65,13 +67,15 @@ class AlbumViewModelsTest {
 
     @After
     fun tearDown() {
+        pickers.finish()
         Dispatchers.resetMain()
         thread.close()
     }
 
     private fun <T> onThread(block: suspend () -> T): T = runBlocking { withContext(thread) { block() } }
 
-    private fun picker() = onThread { CopyMoveViewModel(handoff, repository, changes, center, SavedStateHandle()) }
+    private fun picker() =
+        onThread { CopyMoveViewModel(handoff, repository, changes, center, SavedStateHandle()) }.also(pickers::add)
 
     private fun CopyMoveViewModel.await(what: (CopyMoveState) -> Boolean): CopyMoveState =
         runBlocking { withTimeout(10_000) { state.first(what) } }
