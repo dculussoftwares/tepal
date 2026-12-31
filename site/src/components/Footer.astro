@@ -1,0 +1,18 @@
+---
+import { CONTACT_EMAIL, LUMEN, MAKER, SOURCE, VESPER } from "../lib/site";
+---
+
+<footer class="site-footer">
+  <p>Tepal, a private photo gallery for Android, made by <a href={MAKER.url}>{MAKER.name}</a></p>
+  <ul>
+    <li><a href="/">Tepal</a></li>
+    <li><a href="/guides">Guides</a></li>
+    <li><a href="/about">About</a></li>
+    <li><a href={`mailto:${CONTACT_EMAIL}`}>Contact</a></li>
+    <li><a href={SOURCE}>Source code</a></li>
+    <li><a href={VESPER}>Vesper, our app blocker</a></li>
+    <li><a href={LUMEN}>Lumen, our status saver</a></li>
+  </ul>
+  <p class="end">Apache 2.0 · {new Date().getFullYear()} · <a href="/privacy">Privacy</a></p>
+  <p class="credit">Sample photos: CC0, from <a href="https://stocksnap.io">StockSnap</a>. Google Play and Android are trademarks of Google LLC.</p>
+</footer>

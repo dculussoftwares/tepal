@@ -1,0 +1,91 @@
+name: web
+
+# The website (site/: Astro) at https://tepal.dculus.com, on Cloudflare Workers static assets.
+# PR: type-check, build and check the Worker bundle with a dry run. Merge to main: build and `wrangler deploy` a new
+# version of the Worker.
+# The Worker and its custom domain are created by Terraform in dculus-infra (stacks/global-cloudflare/tepal-site.tf);
+# this workflow never creates or deletes Cloudflare resources. Third-party actions are pinned to commit SHAs.
+#
+# Adapted from .github/workflows/web.yml in dculussoftwares/lumen (MIT, Copyright (c) 2026 Dculus Softwares).
+
+on:
+  pull_request:
+    paths:
+      - "site/**"
+      - ".github/workflows/web.yml"
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: web-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: site
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - name: Check required files
+        run: |
+          for f in index.html privacy.html 404.html llms.txt og.png robots.txt sitemap-index.xml; do test -s "dist/$f" || { echo "::error::dist/$f is missing"; exit 1; }; done
+      - run: npx wrangler deploy --dry-run
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The Cloudflare edit token is a secret of this environment, which only accepts the main branch.
+    environment:
+      name: prod
+      url: https://tepal.dculus.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      # Terraform (dculus-infra) creates the Worker. Never let wrangler create it: that would leave Terraform
+      # unable to create its own copy.
+      - name: Check that Terraform created the Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          account="$(jq -r .account_id < <(sed 's|^ *//.*||' wrangler.jsonc))"
+          worker="$(jq -r .name < <(sed 's|^ *//.*||' wrangler.jsonc))"
+          if ! curl -fsS -o /dev/null -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$account/workers/workers/$worker"; then
+            echo "::error::Worker $worker is missing or the token can't read it. Merge the Tepal change in dculus-infra first."
+            exit 1
+          fi
+      - name: Deploy to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy

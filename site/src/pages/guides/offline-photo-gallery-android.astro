@@ -1,0 +1,54 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+---
+
+<GuidePage
+  path="/guides/offline-photo-gallery-android"
+  title="Offline photo gallery for Android: how to choose one"
+  description="What makes a photo gallery offline, how it differs from Google Photos, and five checks that show whether your photos stay on your phone."
+  heading="How to choose an offline photo gallery for Android"
+  lede="An offline gallery shows the photos on your phone and does not send them anywhere."
+  updated="2026-12-31"
+  sections={[
+    { id: "short-answer", label: "The short answer" },
+    { id: "difference", label: "Offline or cloud" },
+    { id: "checks", label: "Five checks" },
+    { id: "permissions", label: "Photo access" },
+    { id: "backup", label: "You still need a backup" },
+    { id: "tepal", label: "Where Tepal fits" },
+  ]}
+>
+<h2 id="short-answer">The short answer</h2>
+  <p>An offline gallery reads the photos stored on your phone and works in flight mode. It needs no account. Before you trust one, read its <strong>Data safety</strong> section on Google Play, check what it uses the internet for, and see whether its code is public.</p>
+
+  <h2 id="difference">Offline or cloud: what is the difference?</h2>
+  <table>
+    <thead><tr><th></th><th>Offline gallery</th><th>Cloud gallery</th></tr></thead>
+    <tbody>
+      <tr><td>Where photos are</td><td>On your phone or SD card</td><td>On your phone and on a company’s servers</td></tr>
+      <tr><td>Account</td><td>Not needed</td><td>Needed for backup</td></tr>
+      <tr><td>If you lose the phone</td><td>Photos are gone unless you backed them up</td><td>Backed-up photos are safe</td></tr>
+      <tr><td>On your other devices</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Storage cost</td><td>None</td><td>Often paid above a limit</td></tr>
+    </tbody>
+  </table>
+  <p>Neither is wrong. You can also use both: a cloud service for backup and an offline gallery for looking at photos. They show the same files on the phone.</p>
+
+  <h2 id="checks">Five checks before you install one</h2>
+  <ol>
+    <li><strong>Try flight mode.</strong> Photos, albums and search should all still work.</li>
+    <li><strong>Read Data safety on Google Play.</strong> Look for “Photos and videos” under data collected or shared.</li>
+    <li><strong>Ask why it uses the internet.</strong> Many apps need it for ads. An app that says it is offline should name every use.</li>
+    <li><strong>Look at how it deletes.</strong> A good gallery uses a bin, so that one wrong tap is not final.</li>
+    <li><strong>See if the code is public.</strong> With open source, others can check what the app claims.</li>
+  </ol>
+
+  <h2 id="permissions">What access should a gallery ask for?</h2>
+  <p>A gallery needs access to photos and videos. On Android 14 and newer you can give it only some of them. Location access in photos is reasonable if the app shows where a photo was taken. Contacts, microphone and your phone’s own location have no place in a simple gallery.</p>
+
+  <h2 id="backup">You still need a backup</h2>
+  <p>With an offline gallery, nobody else holds a copy. Every month or so, connect the phone to a computer and copy the <strong>DCIM</strong> and <strong>Pictures</strong> folders, or use a backup service you trust.</p>
+
+  <h2 id="tepal">Where Tepal fits</h2>
+  <p>We make Tepal, so weigh this accordingly. It is an offline gallery with no account and no ads, and its <a href="https://github.com/dculussoftwares/tepal">code is public</a>. It has internet permission for two things you can turn on: usage statistics and crash reports. Both are off at first and never include photos, file names or places. Google Play downloads one extra file if you turn on face groups. The <a href="/privacy">privacy policy</a> has the full list.</p>
+</GuidePage>

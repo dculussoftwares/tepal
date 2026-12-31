@@ -1,0 +1,22 @@
+---
+// A real screenshot of the app in a phone frame. Taken from the app on an Android 14 emulator, with CC0 sample photos.
+interface Props {
+  name: string;
+  alt: string;
+  eager?: boolean;
+}
+
+const { name, alt, eager = false } = Astro.props;
+---
+
+<div class="screen">
+  <img
+    src={`/screens/${name}.webp`}
+    alt={alt}
+    width="600"
+    height="1300"
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : undefined}
+    decoding="async"
+  />
+</div>

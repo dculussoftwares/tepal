@@ -2,7 +2,7 @@ package com.dculus.tepal.core.stats
 
 import kotlinx.coroutines.flow.StateFlow
 
-const val PRIVACY_POLICY_URL = "https://dculussoftwares.github.io/tepal/privacy/"
+const val PRIVACY_POLICY_URL = "https://tepal.dculus.com/privacy"
 
 /** The two separate choices. Both are off until the person turns them on. */
 data class ConsentChoices(val usageStatistics: Boolean = false, val crashReports: Boolean = false) {

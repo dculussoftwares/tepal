@@ -1,0 +1,25 @@
+---
+// Website statistics with our own OpenPanel: page views, outgoing links and clicks on [data-track] (the Play buttons).
+// It sets no cookies. Nothing loads without a client id, or on any host but the real one.
+// Adapted from dculussoftwares/lumen (MIT, Copyright (c) 2026 Dculus Softwares); no Google Analytics here.
+import { ANALYTICS_HOST, OPENPANEL_API_URL, OPENPANEL_CLIENT_ID } from "../lib/site";
+---
+
+{
+  OPENPANEL_CLIENT_ID && (
+    <script
+      is:inline
+      define:vars={{ host: ANALYTICS_HOST, apiUrl: OPENPANEL_API_URL, clientId: OPENPANEL_CLIENT_ID }}
+    >
+      if (location.hostname === host) {
+        // OpenPanel's queue: calls made before op1.js arrives are kept and replayed.
+        window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}},has:function(t,r){return"q"===r}})}();
+        window.op("init", { apiUrl, clientId, trackScreenViews: true, trackOutgoingLinks: true, trackAttributes: true });
+        const script = document.createElement("script");
+        script.src = `${apiUrl}/op1.js`;
+        script.async = true;
+        document.head.append(script);
+      }
+    </script>
+  )
+}

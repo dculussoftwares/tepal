@@ -1,0 +1,46 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+---
+
+<GuidePage
+  path="/guides/remove-location-from-photos-android"
+  title="How to remove location from photos on Android"
+  description="Photos can store the exact place they were taken. How to check a photo, remove its location before sharing, and stop your camera saving it."
+  heading="How to remove the location from a photo on Android"
+  lede="A photo can carry the exact spot where it was taken. Here is how to see it and take it out."
+  updated="2026-12-31"
+  sections={[
+    { id: "short-answer", label: "The short answer" },
+    { id: "check", label: "Check a photo" },
+    { id: "gallery", label: "In your phone’s gallery" },
+    { id: "google-photos", label: "In Google Photos" },
+    { id: "tepal", label: "In Tepal" },
+    { id: "camera", label: "Stop the camera saving it" },
+    { id: "limits", label: "What it doesn’t hide" },
+  ]}
+>
+<h2 id="short-answer">The short answer</h2>
+  <p>Open the photo’s details in your phone’s own gallery app and remove the location there, or use Tepal to save a copy without it. Google Photos <strong>can’t</strong> remove a location your camera saved. To stop it for new photos, turn off location in your camera’s settings.</p>
+
+  <h2 id="check">Check whether a photo has a location</h2>
+  <p>Open the photo and swipe up, or tap the <strong>i</strong> button. If you see a map, a place name or two numbers such as 10.0889, 77.0595, the photo carries a location. Screenshots normally don’t.</p>
+
+  <h2 id="gallery">In your phone’s gallery</h2>
+  <p>On many phones, including Samsung’s, open the photo’s details, tap <strong>Edit</strong>, remove the location and save. The wording depends on the phone. This usually changes the photo itself, so the place is lost for you as well.</p>
+
+  <h2 id="google-photos">In Google Photos</h2>
+  <p>Google Photos only lets you <a href="https://support.google.com/photos/answer/6153599">remove a location that you added or that Google estimated</a>. If the camera added it, the app can’t take it out. When you share by link, look for the sharing setting that leaves out the location.</p>
+
+  <h2 id="tepal">In Tepal</h2>
+  <ol>
+    <li>Open the photo and tap the <strong>i</strong> button for its details.</li>
+    <li>Tap <strong>Remove location</strong>.</li>
+    <li>Tepal saves a copy without the location. Share that copy. Your original keeps the place, so you can still find it by location later.</li>
+  </ol>
+
+  <h2 id="camera">Stop the camera saving it</h2>
+  <p>Open the camera’s settings and turn off <strong>Location tags</strong>, <strong>Save location</strong> or a similar option. You can also take the location permission away from the camera in Android’s settings, under Apps. This only affects new photos.</p>
+
+  <h2 id="limits">What it doesn’t hide</h2>
+  <p>Removing the location takes out the coordinates. A street sign, a school badge or a view from your window can still show where you are, so look at the picture too. Many chat apps strip locations from photos they compress, but often keep them when you send a photo <strong>as a file or document</strong>.</p>
+</GuidePage>

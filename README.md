@@ -3,6 +3,8 @@
 Tepal is a free, private photo gallery for Android. It shows the photos and videos on your phone by day, month and year
 and in albums, and it has a viewer, a video player, crop and adjust, and a bin that keeps deleted photos for 30 days.
 
+Website: <https://tepal.dculus.com>
+
 <p>
 <img src="docs/play/graphics/1-photos.png" width="180" alt="Photos by day">
 <img src="docs/play/graphics/2-viewer.png" width="180" alt="One photo, with edit, share and delete">

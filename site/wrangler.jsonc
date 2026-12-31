@@ -1,0 +1,16 @@
+// The website on Cloudflare Workers static assets (no Worker code). The Worker itself and its custom domain
+// (tepal.dculus.com) are created by Terraform in dculus-infra (stacks/global-cloudflare/tepal-site.tf);
+// `wrangler deploy` (.github/workflows/web.yml) only uploads new versions. Keep `name` equal to the Worker name
+// there, and add no routes here.
+{
+  "name": "tepal-web",
+  "account_id": "e1498f66f9581a21c633ca4c9a59cfcc",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
