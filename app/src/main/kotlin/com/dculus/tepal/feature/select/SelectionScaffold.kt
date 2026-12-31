@@ -36,6 +36,7 @@ import com.dculus.tepal.core.ui.ConfirmSheet
 import com.dculus.tepal.core.ui.NoticeBar
 import com.dculus.tepal.core.ui.TepalSelectionSizes
 import com.dculus.tepal.core.ui.TepalSizes
+import com.dculus.tepal.core.ui.selection.ExtraAction
 
 /**
  * The frame around a screen whose items can be selected: while selecting, [bottomBar] gives way to the actions on the
@@ -44,7 +45,8 @@ import com.dculus.tepal.core.ui.TepalSizes
  * [aboveBar] stays above either of them.
  *
  * The screen itself shows what is selected, through [SelectionViewModel.selection]. A null [onAddToAlbum] leaves that
- * action out. [beforeDelete] can hold items back just before they go to the bin.
+ * action out. [beforeDelete] can hold items back just before they go to the bin. An [extraAction] is shown first in
+ * the bar, and selecting stops after it.
  */
 @Composable
 fun SelectionScaffold(
@@ -53,6 +55,7 @@ fun SelectionScaffold(
     bottomBar: @Composable () -> Unit = {},
     onAddToAlbum: ((List<MediaItem>) -> Unit)? = null,
     beforeDelete: (suspend (List<MediaItem>) -> List<MediaItem>)? = null,
+    extraAction: ExtraAction? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
@@ -96,7 +99,7 @@ fun SelectionScaffold(
                         if (empty) {
                             notice?.invoke()
                         } else {
-                            Actions(model, onAddToAlbum, beforeDelete)
+                            Actions(model, onAddToAlbum, beforeDelete, extraAction)
                         }
                     }
                 }
@@ -121,6 +124,7 @@ private fun Actions(
     model: SelectionViewModel,
     onAddToAlbum: ((List<MediaItem>) -> Unit)?,
     beforeDelete: (suspend (List<MediaItem>) -> List<MediaItem>)?,
+    extra: ExtraAction?,
 ) {
     val library by model.library.collectAsStateWithLifecycle()
     val favourite by remember(model, library) {
@@ -136,6 +140,12 @@ private fun Actions(
         onFavourite = model::toggleFavourite,
         onAlbum = onAddToAlbum?.let { add -> { add(model.selectedItems()) } },
         onDelete = { model.delete(beforeDelete) },
+        extra = extra,
+        onExtra = {
+            val items = model.selectedItems()
+            model.selection.stop()
+            extra?.onClick?.invoke(items)
+        },
     )
 }
 
