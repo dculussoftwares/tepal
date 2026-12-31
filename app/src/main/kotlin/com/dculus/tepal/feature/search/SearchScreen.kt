@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.R
+import com.dculus.tepal.core.faces.Person
 import com.dculus.tepal.core.media.Album
 import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.MediaItem
@@ -72,6 +73,7 @@ import com.dculus.tepal.core.places.PlaceGroup
 import com.dculus.tepal.core.search.SearchResult
 import com.dculus.tepal.core.search.Suggestions
 import com.dculus.tepal.core.ui.DateLabels
+import com.dculus.tepal.core.ui.FaceImage
 import com.dculus.tepal.core.ui.FastScroller
 import com.dculus.tepal.core.ui.LoadingPage
 import com.dculus.tepal.core.ui.MediaThumbnail
@@ -104,6 +106,9 @@ internal data class SearchActions(
     val onSettings: () -> Unit = {},
     val onOpenAppSettings: () -> Unit = {},
     val onRetry: () -> Unit = {},
+    val onOpenPerson: (Long) -> Unit = {},
+    val onOpenPeople: () -> Unit = {},
+    val onCloseFacesCard: () -> Unit = {},
 )
 
 @Composable
@@ -113,9 +118,12 @@ internal fun SearchScreen(
     onOpenAlbum: (AlbumKey) -> Unit,
     onOpenPlace: (Int) -> Unit,
     onSettings: () -> Unit,
+    onOpenPerson: (Long) -> Unit,
+    onOpenPeople: () -> Unit,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val facesCard by viewModel.facesCard.collectAsStateWithLifecycle()
     val context = LocalContext.current
     SearchContent(
         state = state,
@@ -129,7 +137,11 @@ internal fun SearchScreen(
             onSettings,
             context::openAppSettings,
             viewModel::retry,
+            onOpenPerson,
+            onOpenPeople,
+            viewModel::closeFacesCard,
         ),
+        facesCard = facesCard,
     )
 }
 
@@ -140,6 +152,7 @@ internal fun SearchContent(
     onQuery: (String) -> Unit,
     selection: SelectionState,
     actions: SearchActions,
+    facesCard: FacesCard? = null,
 ) {
     val content = state as? SearchUiState.Content
     val found = content?.answer as? Answer.Found
@@ -192,7 +205,7 @@ internal fun SearchContent(
                     }
                 }
                 is SearchUiState.Content -> when (val answer = state.answer) {
-                    is Answer.Start -> Start(state.partial, answer.suggestions, onQuery)
+                    is Answer.Start -> Start(state.partial, answer.suggestions, facesCard, onQuery, actions)
                     is Answer.Nothing -> MessagePage {
                         if (state.partial) PartialNote()
                         MessageCard(
@@ -261,7 +274,13 @@ private fun Heading(text: String) {
 }
 
 @Composable
-private fun Start(partial: Boolean, suggestions: Suggestions, onQuery: (String) -> Unit) {
+private fun Start(
+    partial: Boolean,
+    suggestions: Suggestions,
+    facesCard: FacesCard?,
+    onQuery: (String) -> Unit,
+    actions: SearchActions,
+) {
     val videos = stringResource(R.string.search_videos)
     val favourites = stringResource(R.string.search_favourites)
     val screenshots = stringResource(R.string.search_screenshots)
@@ -277,7 +296,13 @@ private fun Start(partial: Boolean, suggestions: Suggestions, onQuery: (String) 
             .verticalScroll(rememberScrollState())
             .padding(horizontal = TepalSizes.ScreenPadding, vertical = TepalSizes.Space12),
     ) {
+        when (facesCard) {
+            FacesCard.Offer -> OfferCard(actions.onOpenPeople, actions.onCloseFacesCard)
+            FacesCard.NamePeople -> NameRow(actions.onOpenPeople, actions.onCloseFacesCard)
+            null -> Unit
+        }
         if (partial) PartialNote()
+        Faces(suggestions.people, onQuery)
         Chips(stringResource(R.string.search_places), suggestions.places, onQuery)
         Chips(stringResource(R.string.search_albums), suggestions.albums, onQuery)
         Chips(stringResource(R.string.search_years), suggestions.years.map { "$it" }, onQuery)
@@ -372,6 +397,9 @@ private fun Results(
                         Box(Modifier.padding(horizontal = TepalSizes.PhotoGridHeaderInset)) { PartialNote() }
                     }
                 }
+                if (result.people.isNotEmpty()) {
+                    item(key = "people", span = wide) { People(result.people, actions.onOpenPerson) }
+                }
                 if (result.places.isNotEmpty()) {
                     item(key = "places", span = wide) { Places(result.places, actions.onOpenPlace) }
                 }
@@ -422,6 +450,29 @@ private fun Results(
 }
 
 @Composable
+private fun People(people: List<Person>, onOpen: (Long) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(TepalSizes.Space8)) {
+        Box(Modifier.padding(horizontal = TepalSizes.PhotoGridHeaderInset)) {
+            Heading(stringResource(R.string.search_people))
+        }
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = TepalSizes.PhotoGridHeaderInset),
+            horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8),
+        ) {
+            items(people, key = { it.id }) { person ->
+                val count = person.items.size
+                Match(
+                    // The name beside it says who it is.
+                    picture = { FaceImage(person.face, it) },
+                    name = person.name.orEmpty(),
+                    detail = pluralStringResource(R.plurals.search_person_photos, count, count),
+                ) { onOpen(person.id) }
+            }
+        }
+    }
+}
+
+@Composable
 private fun Places(places: List<PlaceGroup>, onOpen: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(TepalSizes.Space8)) {
         Box(Modifier.padding(horizontal = TepalSizes.PhotoGridHeaderInset)) {
@@ -432,7 +483,7 @@ private fun Places(places: List<PlaceGroup>, onOpen: (Int) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8),
         ) {
             items(places, key = { it.name.place.id }) { group ->
-                Match(group.items.first(), group.name.label, group.items.size) { onOpen(group.name.place.id) }
+                Cover(group.items.first(), group.name.label, group.items.size) { onOpen(group.name.place.id) }
             }
         }
     }
@@ -456,7 +507,7 @@ private fun Albums(albums: List<Album>, onOpen: (AlbumKey) -> Unit) {
                 } else {
                     album.name
                 }
-                Match(album.cover, name, album.count) { onOpen(album.key) }
+                Cover(album.cover, name, album.count) { onOpen(album.key) }
             }
         }
     }
@@ -464,7 +515,20 @@ private fun Albums(albums: List<Album>, onOpen: (AlbumKey) -> Unit) {
 
 /** One place or album that the words name: its newest photo, its name, how many. */
 @Composable
-private fun Match(cover: MediaItem?, name: String, count: Int, onClick: () -> Unit) {
+private fun Cover(cover: MediaItem?, name: String, count: Int, onClick: () -> Unit) {
+    Match(
+        picture = { modifier ->
+            if (cover != null) MediaThumbnail(cover, modifier.clip(RoundedCornerShape(TepalRadii.SmallTile)))
+        },
+        name = name,
+        detail = pluralStringResource(R.plurals.photos_items, count, count),
+        onClick = onClick,
+    )
+}
+
+/** Something the words name: a picture, what it is called and one line about it. */
+@Composable
+private fun Match(picture: @Composable (Modifier) -> Unit, name: String, detail: String, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(TepalRadii.LargeTile),
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -477,16 +541,11 @@ private fun Match(cover: MediaItem?, name: String, count: Int, onClick: () -> Un
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(TepalSizes.Space8),
         ) {
-            if (cover != null) {
-                MediaThumbnail(
-                    cover,
-                    Modifier.size(TepalSizes.MinTouchTarget).clip(RoundedCornerShape(TepalRadii.SmallTile)),
-                )
-            }
+            picture(Modifier.size(TepalSizes.MinTouchTarget))
             Column(Modifier.widthIn(max = TepalSizes.TileTarget * 2).padding(end = TepalSizes.Space8)) {
                 Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    pluralStringResource(R.plurals.photos_items, count, count),
+                    detail,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

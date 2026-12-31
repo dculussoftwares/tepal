@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -13,12 +14,15 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.dculus.tepal.core.faces.FaceRepository
 import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.places.PlaceRepository
 import com.dculus.tepal.core.search.SearchRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.serialization.Serializable
 
 /** What the viewer swipes through. */
@@ -43,11 +47,15 @@ sealed interface ViewerSource {
     /** What a search for these words finds, worked out again here rather than carried as thousands of ids. */
     @Serializable
     data class Search(val query: String) : ViewerSource
+
+    /** The photos that show all of these people. */
+    @Serializable
+    data class People(val ids: List<Long>) : ViewerSource
 }
 
 @Keep
 @Serializable
-enum class ViewerSourceKind { Library, Favourites, Album, Place, Group, Search }
+enum class ViewerSourceKind { Library, Favourites, Album, Place, Group, Search, People }
 
 /** Flat, because type-safe navigation only takes simple values. Build it with [ViewerRoute.of]. */
 @Serializable
@@ -68,6 +76,7 @@ data class ViewerRoute(
             ViewerSourceKind.Place -> ViewerSource.Place(placeId)
             ViewerSourceKind.Group -> ViewerSource.Group(ids)
             ViewerSourceKind.Search -> ViewerSource.Search(query)
+            ViewerSourceKind.People -> ViewerSource.People(ids)
         }
 
     companion object {
@@ -79,9 +88,14 @@ data class ViewerRoute(
             is ViewerSource.Place -> ViewerRoute(startId, ViewerSourceKind.Place, placeId = source.id)
             is ViewerSource.Group -> ViewerRoute(startId, ViewerSourceKind.Group, ids = source.ids)
             is ViewerSource.Search -> ViewerRoute(startId, ViewerSourceKind.Search, query = source.query)
+            is ViewerSource.People -> ViewerRoute(startId, ViewerSourceKind.People, ids = source.ids)
         }
     }
 }
+
+/** Hands the app's navigation the face groups that [viewerScreen] reads. */
+@HiltViewModel
+class ViewerFacesViewModel @Inject constructor(val faces: FaceRepository) : ViewModel()
 
 /** What can be done with a video. The work itself is another feature's, so the app's navigation provides it. */
 class VideoActions(
@@ -108,6 +122,7 @@ fun NavGraphBuilder.viewerScreen(
     places: PlaceRepository? = null,
     video: VideoActions? = null,
     search: SearchRepository? = null,
+    faces: FaceRepository? = null,
 ) {
     composable<ViewerRoute>(
         enterTransition = { fadeIn() },
@@ -130,6 +145,7 @@ fun NavGraphBuilder.viewerScreen(
                         showWhatsApp = showWhatsApp(),
                         places = places,
                         search = search,
+                        faces = faces,
                     )
                 }
             },

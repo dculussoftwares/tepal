@@ -1,5 +1,6 @@
 package com.dculus.tepal.core.search
 
+import com.dculus.tepal.core.faces.person
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.item
 import com.dculus.tepal.core.places.Place
@@ -46,6 +47,11 @@ class SearchIndexTest {
     )
 
     private val index = SearchIndex(items, places, Locale.US, zone)
+
+    private val amma = person(10, "Amma", items[0], items[2], items[6])
+    private val appa = person(11, "Appa Kumar", items[2], items[5])
+    private val stranger = person(12, null, items[4])
+    private val known = SearchIndex(items, places, Locale.US, zone, people = listOf(amma, appa, stranger))
 
     private fun find(query: String, on: SearchIndex = index) = on.search(query, today)?.items.orEmpty().map { it.id }
 
@@ -155,14 +161,47 @@ class SearchIndexTest {
     }
 
     @Test
+    fun `people by the start of any word of their name, alone or with other words`() {
+        assertEquals(listOf(1L, 3L, 7L), find("amm", known))
+        assertEquals(listOf(3L, 6L), find("kumar", known))
+        assertEquals(listOf(3L), find("amma appa", known))
+        assertEquals(listOf(1L, 3L), find("amma 2026", known))
+        assertEquals(listOf(1L, 3L), find("Amma munnar", known))
+        assertEquals(emptyList<Long>(), find("mma", known))
+        assertEquals(listOf(amma), known.search("am", today)!!.people)
+        assertEquals(emptyList<Any>(), known.search("amma 2026", today)!!.people)
+        assertEquals("nobody without a list of people", emptyList<Long>(), find("amma"))
+    }
+
+    @Test
+    fun `named people are suggested, those in the most photos first`() {
+        assertEquals(listOf(amma, appa), known.suggestions.people)
+        assertEquals(emptyList<Any>(), index.suggestions.people)
+        val signs = SearchIndex(items, places, Locale.US, zone, listOf(person(1, "\u2764", items[0])))
+        assertEquals(emptyList<Any>(), signs.suggestions.people)
+    }
+
+    @Test
     fun `20,000 items answer quickly`() {
         val many: List<MediaItem> = List(20_000) {
             item(it.toLong(), taken(2026, 12, 30) - it * 3_600_000L, path = "Pictures/Album ${it % 50}/")
                 .copy(name = "IMG_20261230_$it.jpg")
         }
         val group = PlaceGroup(munnar, many.filter { it.id % 3 == 0L })
-        val big = SearchIndex(many, PlaceIndex(places = listOf(group), ready = true), Locale.US, zone)
-        val queries = listOf("img", "munnar december 2026", "album 7", "zzzz", "last week video", "28 dec")
+        // Six people in a third of the photos each, so most photos show two of them.
+        val people = List(6) { who ->
+            person(who.toLong(), "Person $who", *many.filter { (it.id + who) % 3 == 0L }.toTypedArray())
+        }
+        val placed = PlaceIndex(places = listOf(group), ready = true)
+        repeat(3) { SearchIndex(many, placed, Locale.US, zone, people) }
+        val buildStart = System.nanoTime()
+        val big = SearchIndex(many, placed, Locale.US, zone, people)
+        val buildMillis = (System.nanoTime() - buildStart) / 1_000_000
+        println("index with people: $buildMillis ms")
+        assertTrue("building took $buildMillis ms", buildMillis < 2_000)
+        val queries = listOf(
+            "img", "munnar december 2026", "album 7", "zzzz", "last week video", "28 dec", "person 2", "person munnar",
+        )
         repeat(5) { queries.forEach { big.search(it, today) } }
         for (query in queries) {
             val millis = (1..5).minOf {

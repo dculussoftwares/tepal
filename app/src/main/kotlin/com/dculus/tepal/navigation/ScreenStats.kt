@@ -55,5 +55,6 @@ private fun NavDestination.screen(): Screen? = when {
     hasRoute<PlacesRoute>() -> Screen.Places
     hasRoute<SettingsRoute>() -> Screen.Settings
     hasRoute<CleanUpRoute>() -> Screen.CleanUp
+    // The People screens are left out on purpose: not even that face groups are used is counted.
     else -> null
 }

@@ -65,6 +65,12 @@ uploads them on the app's behalf.
 | Analytics totals | Longer; not tied to an installation |
 | Firebase installation ID | Until deleted; gone from Google's systems within 180 days of the deletion request |
 
+## Face groups
+
+Face groups add nothing here. No screen of theirs is counted, no event says that they are on or used, and no name, face,
+number of people or photo is ever sent (`ScreenStats.kt`, checked by `PeopleStatsTest`). Faces and names are worked out
+and kept on the phone, are in no backup, and are deleted when face groups are turned off.
+
 ## Switching off
 
 Change either choice in Settings. At once:
@@ -107,5 +113,6 @@ provider, so none of it counts as shared.
 | Device or other IDs | Yes | No | Yes | Analytics | App instance, installation and Crashlytics IDs |
 | Photos and videos, Files and docs | No | No | | | Never leave the phone |
 | Precise location | No | No | | | |
+| Face data and people's names | No | No | | | Processed and kept on the phone only |
 
 Not processed ephemerally. Check the form against Google's current guidance for Firebase when filling it in.

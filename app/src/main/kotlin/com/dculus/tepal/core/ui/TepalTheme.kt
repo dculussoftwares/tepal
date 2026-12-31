@@ -119,6 +119,9 @@ object TepalSizes {
     val ButtonIcon = 18.dp
     val ButtonPadding = 16.dp
     val Divider = 1.dp
+    /** A named person offered on the Search page, and the most room their name takes. */
+    val SuggestedFace = 64.dp
+    val SuggestedFaceName = 96.dp
     val LoadingSpinner = 40.dp
     val LoadingStroke = 4.dp
 

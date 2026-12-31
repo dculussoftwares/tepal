@@ -100,12 +100,15 @@ on screen, and can be deleted at any time without losing anything. None of it le
 - Turning it off deletes every row, the model pack and the pending work, after one confirmation. `secure_delete` is on.
 - Face pictures are cut from the photo when shown and held only in the memory cache.
 - Features use `FaceRepository` and nothing else from `core/faces`, except `FaceImage` in `core/ui` to draw a face.
+- The viewer gets person ids (`ViewerSource.People`) and shows the photos that have all of them.
+- The People screens are not counted by `TrackScreens`, and `feature/people` does not use `core/stats`.
 - Never logged, counted or sent: names, number of people, that somebody was found, or that the feature is on.
 
 ## Search
 
-- `core/search` is the engine: `SearchIndex` is one reading of the library and `PlaceRepository.index` made ready to
-  search, built off the main thread only while `SearchRepository.index` is collected, and held in memory only.
+- `core/search` is the engine: `SearchIndex` is one reading of the library, `PlaceRepository.index` and the named,
+  not hidden people of `FaceRepository.index` made ready to search, built off the main thread only while
+  `SearchRepository.index` is collected, and held in memory only. It never waits for faces.
 - The viewer gets the words (`ViewerSource.Search`), not the ids, and searches again, so it survives the app being
   killed. The words are never stored elsewhere, logged or counted.
 - Search finds everything the app may see, whatever the WhatsApp-in-Photos setting says.

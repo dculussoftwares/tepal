@@ -25,6 +25,28 @@ choices, both off at first.
 | Device or other IDs (Firebase installation ID, app instance ID) | Collected, optional, for analytics |
 | Approximate location (country, from the IP address) | Collected, optional, for analytics |
 | Photos and videos, files, precise location | Not collected: they never leave the phone |
+| Face data and people's names (face groups) | Not collected: worked out and kept only on the phone, never uploaded or backed up, deleted when face groups are turned off. Data processed only on the device does not count as collected |
+
+## Face groups
+
+New since version 1. Optional, off until the person turns it on, and all on the phone. Google Play downloads the model
+file (the on-demand asset pack `facemodel`), so nothing about photos is sent to get it. Before submitting, check Play's
+current user data policy on biometric data, and that the privacy policy on the site has the face groups section.
+
+## Foreground service permissions
+
+The bundle asks for `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_DATA_SYNC`. They come from Google's Play Asset Delivery
+library, which uses a data sync service to unpack a downloaded asset pack. Play Console asks for a declaration under
+App content, Foreground service permissions.
+
+| Question | Draft answer |
+|---|---|
+| Type | Data sync |
+| What it is used for | Google's Play Asset Delivery library unpacks the face model that the person asked for by turning on face groups |
+| What happens if the system defers or stops it | Face groups wait until the model is ready. No photo is changed or lost |
+| Video, if asked for | Albums, People, turn on face groups, then the download and unpacking |
+
+`RECEIVE_BOOT_COMPLETED` (WorkManager, so that checking photos carries on after a restart) needs no declaration.
 
 ## Other declarations
 

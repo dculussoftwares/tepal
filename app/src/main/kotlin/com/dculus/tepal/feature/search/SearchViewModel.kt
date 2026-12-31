@@ -6,6 +6,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.tepal.core.data.SettingsStore
+import com.dculus.tepal.core.faces.FaceRepository
+import com.dculus.tepal.core.faces.FacesState
 import com.dculus.tepal.core.media.LocationPermission
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.media.MediaState
@@ -58,6 +61,15 @@ sealed interface SearchUiState {
     data class Content(val partial: Boolean, val answer: Answer) : SearchUiState
 }
 
+/** What the Search page says about face groups before anything is typed. */
+enum class FacesCard {
+    /** They are off: what they are for. */
+    Offer,
+
+    /** They are on, there are people, and none of them has a name to search for. */
+    NamePeople,
+}
+
 private const val KEY_QUERY = "query"
 
 /** A pause in the typing before searching. */
@@ -75,13 +87,17 @@ class SearchViewModel(
     location: LocationPermission,
     private val saved: SavedStateHandle,
     dispatcher: CoroutineDispatcher,
+    faces: FaceRepository,
+    private val settings: SettingsStore,
 ) : ViewModel() {
     @Inject constructor(
         repository: MediaRepository,
         search: SearchRepository,
         location: LocationPermission,
         saved: SavedStateHandle,
-    ) : this(repository, search, location, saved, Dispatchers.Default)
+        faces: FaceRepository,
+        settings: SettingsStore,
+    ) : this(repository, search, location, saved, Dispatchers.Default, faces, settings)
 
     /** What is in the box. Compose state, so that the cursor does not jump while typing. */
     var query by mutableStateOf(saved.get<String>(KEY_QUERY).orEmpty())
@@ -116,6 +132,23 @@ class SearchViewModel(
         .flowOn(dispatcher)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchUiState.Loading)
 
+    /** Apart from [state], so that searching never waits for faces. */
+    val facesCard: StateFlow<FacesCard?> =
+        combine(faces.state, faces.index, settings.settings) { state, index, chosen ->
+            when {
+                chosen == null || chosen.facesCardClosed -> null
+                state == FacesState.Off -> FacesCard.Offer
+                state is FacesState.On && index.ready && index.named.isEmpty() && index.people.isNotEmpty() ->
+                    FacesCard.NamePeople
+                else -> null
+            }
+        }
+            .distinctUntilChanged()
+            .flowOn(dispatcher)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun closeFacesCard() = settings.closeFacesCard()
+
     fun onQuery(text: String) {
         query = text.take(MAX_QUERY)
         saved[KEY_QUERY] = query
@@ -125,7 +158,8 @@ class SearchViewModel(
 
     private suspend fun answer(index: SearchIndex, text: String, placesAllowed: Boolean): Answer {
         val result = search.search(index, text) ?: return Answer.Start(index.suggestions)
-        if (result.items.isEmpty() && result.places.isEmpty() && result.albums.isEmpty()) {
+        val named = result.places.isNotEmpty() || result.albums.isNotEmpty() || result.people.isNotEmpty()
+        if (result.items.isEmpty() && !named) {
             delay(NOTHING_MILLIS)
             return Answer.Nothing(placesUnknown = !placesAllowed)
         }

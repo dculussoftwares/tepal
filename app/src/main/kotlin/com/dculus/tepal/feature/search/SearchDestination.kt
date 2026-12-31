@@ -14,6 +14,10 @@ fun NavGraphBuilder.searchDestination(
     onOpenAlbum: (AlbumKey) -> Unit,
     onOpenPlace: (Int) -> Unit,
     onSettings: () -> Unit,
+    onOpenPerson: (Long) -> Unit,
+    onOpenPeople: () -> Unit,
 ) {
-    composable<SearchRoute> { SearchScreen(selection, onOpen, onOpenAlbum, onOpenPlace, onSettings) }
+    composable<SearchRoute> {
+        SearchScreen(selection, onOpen, onOpenAlbum, onOpenPlace, onSettings, onOpenPerson, onOpenPeople)
+    }
 }

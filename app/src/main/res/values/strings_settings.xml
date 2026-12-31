@@ -19,6 +19,18 @@
     <string name="settings_manage_media_hint">Stops Android\'s question before each delete. Opens an Android screen.</string>
     <string name="settings_no_screen">This phone has no screen for that.</string>
 
+    <string name="settings_people">People</string>
+    <string name="settings_faces">Face groups</string>
+    <string name="settings_faces_off">Off</string>
+    <string name="settings_faces_on">On</string>
+    <string name="settings_faces_none_named">On, nobody named yet</string>
+    <plurals name="settings_faces_named">
+        <item quantity="one">On, %,d person named</item>
+        <item quantity="other">On, %,d people named</item>
+    </plurals>
+    <string name="settings_faces_getting">Getting ready</string>
+    <string name="settings_faces_failed">Couldn\’t get ready</string>
+
     <string name="settings_app">App</string>
 
     <string name="settings_about">About</string>
