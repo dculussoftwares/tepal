@@ -89,10 +89,10 @@ class AccessibilityTest {
         check()
         press(R.string.settings_title)
         check()
-        press(R.string.settings_theme)
+        press(R.string.theme_title)
         check()
         // The sheet's choice, not the row behind it that shows the same words.
-        compose.onNode(hasText(text(R.string.settings_theme_system)) and isSelectable()).performClick()
+        compose.onNode(hasText(text(R.string.theme_system)) and isSelectable()).performClick()
         // Below the edge on a small screen.
         compose.onNode(hasText(text(R.string.settings_licences))).performScrollTo().performClick()
         compose.waitUntil(5_000) {

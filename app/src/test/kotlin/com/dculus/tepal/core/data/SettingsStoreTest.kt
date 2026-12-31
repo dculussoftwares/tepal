@@ -64,6 +64,21 @@ class SettingsStoreTest {
     }
 
     @Test
+    fun `face data counts as left over until it is said to be cleared`() {
+        run {
+            it.loaded()
+            it.setFaceGroups(true)
+            it.setFaceGroups(false)
+        }
+        assertEquals(true, run { it.loaded() }.facesToClear)
+        run {
+            it.loaded()
+            it.setFacesCleared()
+        }
+        assertEquals(Settings(), run { it.loaded() })
+    }
+
+    @Test
     fun `choices survive a restart`() {
         run {
             it.loaded()
