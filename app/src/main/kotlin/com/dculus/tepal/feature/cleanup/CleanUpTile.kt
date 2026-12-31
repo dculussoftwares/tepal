@@ -91,7 +91,7 @@ internal fun CleanUpTile(
                         .align(Alignment.BottomEnd)
                         .padding(TepalSizes.BadgeInset)
                         .size(TepalCleanUpSizes.Badge)
-                        .background(TepalColors.Ink, CircleShape),
+                        .background(LocalTepalPalette.current.bar, CircleShape),
                 ) {
                     Icon(
                         painterResource(R.drawable.ic_viewer_heart_filled),
@@ -128,13 +128,14 @@ internal fun CleanUpTile(
 
 @Composable
 private fun Badge(text: String) {
+    val palette = LocalTepalPalette.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .background(TepalColors.Ink, CircleShape)
+            .background(palette.bar, CircleShape)
             .heightIn(min = TepalSizes.BadgeHeight)
             .padding(horizontal = TepalSizes.Space8),
     ) {
-        Text(text, style = MaterialTheme.typography.labelMedium, color = TepalColors.OnDark)
+        Text(text, style = MaterialTheme.typography.labelMedium, color = palette.onBar)
     }
 }

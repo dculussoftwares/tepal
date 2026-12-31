@@ -22,12 +22,11 @@ import com.dculus.tepal.R
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.TepalCleanUpSizes
-import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.LocalTepalPalette
 
-/** The green card at the top of Albums. Shows nothing without a library. */
+/** The card at the top of Albums, in the look's hero colour. Shows nothing without a library. */
 @Composable
 fun CleanUpCard(onOpen: () -> Unit, viewModel: CleanUpCardViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -37,10 +36,11 @@ fun CleanUpCard(onOpen: () -> Unit, viewModel: CleanUpCardViewModel = hiltViewMo
 @Composable
 internal fun CleanUpCardContent(state: CleanUpCardState, onOpen: () -> Unit) {
     val context = LocalContext.current
+    val palette = LocalTepalPalette.current
     Surface(
         shape = RoundedCornerShape(TepalRadii.Hero),
-        color = LocalTepalPalette.current.hero,
-        contentColor = TepalColors.OnDark,
+        color = palette.hero,
+        contentColor = palette.onHero,
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = TepalSizes.ScreenPadding)

@@ -59,7 +59,8 @@ fun WelcomeScreen(onAnswer: () -> Unit, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun WelcomeContent(canChooseSome: Boolean, onAsk: () -> Unit, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier.fillMaxSize().background(LocalTepalPalette.current.hero).safeDrawingPadding()) {
+    val palette = LocalTepalPalette.current
+    BoxWithConstraints(modifier.fillMaxSize().background(palette.hero).safeDrawingPadding()) {
         val height = maxHeight
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -92,13 +93,13 @@ internal fun WelcomeContent(canChooseSome: Boolean, onAsk: () -> Unit, modifier:
                     Text(
                         stringResource(R.string.welcome_title),
                         style = MaterialTheme.typography.displayLarge,
-                        color = TepalColors.OnDark,
+                        color = palette.onHero,
                         modifier = Modifier.padding(top = TepalSizes.Space24).semantics { heading() },
                     )
                     Text(
                         stringResource(R.string.welcome_body),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = TepalColors.OnDark,
+                        color = palette.onHero,
                         modifier = Modifier.padding(top = TepalSizes.Space16),
                     )
                     Points(Modifier.padding(top = TepalSizes.Space28))
@@ -133,22 +134,24 @@ internal fun WelcomeContent(canChooseSome: Boolean, onAsk: () -> Unit, modifier:
 
 @Composable
 private fun Points(modifier: Modifier = Modifier) {
+    val palette = LocalTepalPalette.current
     Column(
         modifier
             .fillMaxWidth()
-            .background(TepalColors.Surface, RoundedCornerShape(TepalRadii.Card))
+            .background(palette.heroCard, RoundedCornerShape(TepalRadii.Card))
             .padding(horizontal = TepalSizes.Space20, vertical = TepalSizes.Space4),
     ) {
         Point(R.drawable.ic_lock, R.string.welcome_uploaded, R.string.welcome_uploaded_detail)
-        HorizontalDivider(thickness = TepalSizes.Divider, color = TepalColors.Divider)
+        HorizontalDivider(thickness = TepalSizes.Divider, color = palette.heroCardDivider)
         Point(R.drawable.ic_copy, R.string.welcome_originals, R.string.welcome_originals_detail)
-        HorizontalDivider(thickness = TepalSizes.Divider, color = TepalColors.Divider)
+        HorizontalDivider(thickness = TepalSizes.Divider, color = palette.heroCardDivider)
         Point(R.drawable.ic_undo, R.string.welcome_undo, R.string.welcome_undo_detail)
     }
 }
 
 @Composable
 private fun Point(@DrawableRes icon: Int, @StringRes title: Int, @StringRes detail: Int) {
+    val palette = LocalTepalPalette.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space14),
@@ -156,18 +159,18 @@ private fun Point(@DrawableRes icon: Int, @StringRes title: Int, @StringRes deta
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(TepalSizes.WelcomePointIconBox).background(TepalColors.SoftGreen, CircleShape),
+            modifier = Modifier.size(TepalSizes.WelcomePointIconBox).background(palette.heroCardIcon, CircleShape),
         ) {
             Icon(
                 painterResource(icon),
                 contentDescription = null,
-                tint = TepalColors.ActionGreen,
+                tint = palette.onHeroCardIcon,
                 modifier = Modifier.size(TepalSizes.WelcomePointIcon),
             )
         }
         Column {
-            Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = TepalColors.Ink)
-            Text(stringResource(detail), style = MaterialTheme.typography.bodySmall, color = TepalColors.MutedText)
+            Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = palette.onHeroCard)
+            Text(stringResource(detail), style = MaterialTheme.typography.bodySmall, color = palette.mutedOnHeroCard)
         }
     }
 }

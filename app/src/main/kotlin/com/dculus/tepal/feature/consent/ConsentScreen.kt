@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.core.net.toUri
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.R
 import com.dculus.tepal.core.stats.ConsentChoices
 import com.dculus.tepal.core.stats.PRIVACY_POLICY_URL
@@ -57,7 +58,8 @@ internal fun ConsentScreen(onSave: (ConsentChoices) -> Unit, modifier: Modifier 
     var statistics by rememberSaveable { mutableStateOf(false) }
     var crashes by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
-    BoxWithConstraints(modifier.fillMaxSize().background(TepalColors.HeroGreen).safeDrawingPadding()) {
+    val palette = LocalTepalPalette.current
+    BoxWithConstraints(modifier.fillMaxSize().background(palette.hero).safeDrawingPadding()) {
         val height = maxHeight
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -76,32 +78,32 @@ internal fun ConsentScreen(onSave: (ConsentChoices) -> Unit, modifier: Modifier 
                     Text(
                         stringResource(R.string.consent_title),
                         style = MaterialTheme.typography.displayLarge,
-                        color = TepalColors.OnDark,
+                        color = palette.onHero,
                         modifier = Modifier.padding(top = TepalSizes.WelcomeTop).semantics { heading() },
                     )
                     Text(
                         stringResource(R.string.consent_body),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = TepalColors.OnDark,
+                        color = palette.onHero,
                         modifier = Modifier.padding(top = TepalSizes.Space16),
                     )
                     Column(
                         Modifier
                             .padding(top = TepalSizes.Space28)
                             .fillMaxWidth()
-                            .background(TepalColors.Surface, RoundedCornerShape(TepalRadii.Card))
+                            .background(palette.heroCard, RoundedCornerShape(TepalRadii.Card))
                             .padding(horizontal = TepalSizes.Space20, vertical = TepalSizes.Space4),
                     ) {
                         Choice(R.string.consent_statistics, R.string.consent_statistics_detail, statistics) {
                             statistics = it
                         }
-                        HorizontalDivider(thickness = TepalSizes.Divider, color = TepalColors.Divider)
+                        HorizontalDivider(thickness = TepalSizes.Divider, color = palette.heroCardDivider)
                         Choice(R.string.consent_crashes, R.string.consent_crashes_detail, crashes) { crashes = it }
                     }
                     Text(
                         stringResource(R.string.consent_never),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = TepalColors.OnDark,
+                        color = palette.onHero,
                         modifier = Modifier.padding(top = TepalSizes.Space16),
                     )
                     TextButton(
@@ -140,6 +142,7 @@ internal fun ConsentScreen(onSave: (ConsentChoices) -> Unit, modifier: Modifier 
 /** The whole row is the switch, for a large target and one TalkBack stop. */
 @Composable
 private fun Choice(@StringRes title: Int, @StringRes detail: Int, on: Boolean, onChange: (Boolean) -> Unit) {
+    val palette = LocalTepalPalette.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space14),
@@ -149,8 +152,8 @@ private fun Choice(@StringRes title: Int, @StringRes detail: Int, on: Boolean, o
             .padding(vertical = TepalSizes.Space14),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = TepalColors.Ink)
-            Text(stringResource(detail), style = MaterialTheme.typography.bodySmall, color = TepalColors.MutedText)
+            Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = palette.onHeroCard)
+            Text(stringResource(detail), style = MaterialTheme.typography.bodySmall, color = palette.mutedOnHeroCard)
         }
         Switch(
             checked = on,
@@ -159,8 +162,8 @@ private fun Choice(@StringRes title: Int, @StringRes detail: Int, on: Boolean, o
                 checkedThumbColor = TepalColors.Surface,
                 checkedTrackColor = TepalColors.HeroGreen,
                 uncheckedThumbColor = TepalColors.Surface,
-                uncheckedTrackColor = TepalColors.MutedText,
-                uncheckedBorderColor = TepalColors.MutedText,
+                uncheckedTrackColor = palette.mutedOnHeroCard,
+                uncheckedBorderColor = palette.mutedOnHeroCard,
             ),
         )
     }

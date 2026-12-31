@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import androidx.compose.ui.unit.dp
@@ -178,6 +179,7 @@ private fun BinTile(item: MediaItem, days: Int?, selection: SelectionState) {
         else -> pluralStringResource(R.plurals.bin_days_left, days, days)
     }
     val description = listOfNotNull(kind, left).joinToString()
+    val palette = LocalTepalPalette.current
     Box(
         Modifier
             .aspectRatio(1f)
@@ -200,10 +202,10 @@ private fun BinTile(item: MediaItem, days: Int?, selection: SelectionState) {
             Icon(
                 painterResource(R.drawable.ic_play),
                 contentDescription = null,
-                tint = TepalColors.OnDark,
+                tint = palette.onBar,
                 modifier = Modifier
                     .padding(TepalSizes.BadgeInset)
-                    .background(TepalColors.Ink, CircleShape)
+                    .background(palette.bar, CircleShape)
                     .padding(TepalSizes.Space4)
                     .size(TepalSizes.BadgeIcon),
             )
@@ -214,14 +216,14 @@ private fun BinTile(item: MediaItem, days: Int?, selection: SelectionState) {
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(TepalSizes.BadgeInset)
-                    .background(if (days <= URGENT_DAYS) TepalColors.AlertRed else TepalColors.Ink, CircleShape)
+                    .background(if (days <= URGENT_DAYS) TepalColors.AlertRed else palette.bar, CircleShape)
                     .heightIn(min = TepalSizes.BadgeHeight)
                     .padding(horizontal = TepalSizes.Space8),
             ) {
                 Text(
                     if (days == 0) stringResource(R.string.bin_today) else pluralStringResource(R.plurals.bin_days, days, days),
                     style = MaterialTheme.typography.labelMedium,
-                    color = TepalColors.OnDark,
+                    color = palette.onBar,
                 )
             }
         }

@@ -41,9 +41,10 @@ fun NoticeBar(
         delay(accessibility?.calculateRecommendedTimeoutMillis(normal, containsControls = action != null) ?: normal)
         timeout()
     }
+    val palette = LocalTepalPalette.current
     Surface(
-        color = TepalColors.Ink,
-        contentColor = TepalColors.OnDark,
+        color = palette.bar,
+        contentColor = palette.onBar,
         shape = RoundedCornerShape(TepalRadii.Card),
         modifier = modifier
             .fillMaxWidth()
@@ -67,7 +68,7 @@ fun NoticeBar(
                 PillButton(
                     text = action,
                     onClick = onAction,
-                    colors = PillButtonColors.of(TepalColors.Ink, container = TepalColors.Background),
+                    colors = PillButtonColors.of(palette.onLightButton, container = palette.lightButton),
                     textSize = TepalViewerSizes.SmallPillTextSize,
                 )
             }

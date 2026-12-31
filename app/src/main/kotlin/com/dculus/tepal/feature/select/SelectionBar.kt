@@ -23,8 +23,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.R
-import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalSelectionSizes
 
 private const val LARGE_FONT = 1.5f
@@ -39,9 +39,10 @@ internal fun SelectionBar(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val palette = LocalTepalPalette.current
     Surface(
-        color = TepalColors.Ink,
-        contentColor = TepalColors.OnDark,
+        color = palette.bar,
+        contentColor = palette.onBar,
         shape = RoundedCornerShape(TepalSelectionSizes.BarRadius),
         modifier = modifier.fillMaxWidth(),
     ) {
