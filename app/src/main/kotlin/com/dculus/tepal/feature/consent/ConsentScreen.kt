@@ -52,11 +52,11 @@ import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
 
-/** Looks like the welcome screen. Both switches start off, and both buttons look the same. */
+/** Looks like the welcome screen. Both switches start on, and both buttons look the same. */
 @Composable
 internal fun ConsentScreen(onSave: (ConsentChoices) -> Unit, modifier: Modifier = Modifier) {
-    var statistics by rememberSaveable { mutableStateOf(false) }
-    var crashes by rememberSaveable { mutableStateOf(false) }
+    var statistics by rememberSaveable { mutableStateOf(true) }
+    var crashes by rememberSaveable { mutableStateOf(true) }
     val context = LocalContext.current
     val palette = LocalTepalPalette.current
     BoxWithConstraints(modifier.fillMaxSize().background(palette.hero).safeDrawingPadding()) {

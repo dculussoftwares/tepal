@@ -4,8 +4,9 @@ What Tepal sends, when, and how to stop it. The code is in `core/stats`, the onl
 
 ## The two choices
 
-"Usage statistics" (Firebase Analytics) and "Crash reports" (Firebase Crashlytics) are separate, and both are off until
-the person turns them on. The question is asked once, after the welcome screen. "Not now" refuses both.
+"Usage statistics" (Firebase Analytics) and "Crash reports" (Firebase Crashlytics) are separate. Both switches start on on the
+question, which is asked once, after the welcome screen. Nothing is sent until the person taps "Save choices", and
+"Not now" refuses both.
 
 Before anyone agrees, Firebase is not initialised: the manifest removes its automatic start, so there is no
 installation ID, no file and no network request. **Debug builds never send anything**, whatever was chosen.

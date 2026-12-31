@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="consent_title">Help make Tepal better?</string>
-    <string name="consent_body">Both are off unless you turn them on. Tepal works the same either way, and you can change your mind later.</string>
+    <string name="consent_body">Both are on. Turn off any you don\'t want. Tepal works the same either way, and you can change your mind later.</string>
     <string name="consent_statistics">Usage statistics</string>
     <string name="consent_statistics_detail">Which screens and features are used, and what goes wrong</string>
     <string name="consent_crashes">Crash reports</string>

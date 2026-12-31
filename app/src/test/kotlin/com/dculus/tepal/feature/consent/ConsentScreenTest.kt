@@ -4,7 +4,7 @@ import android.app.Application
 import android.content.ComponentName
 import android.content.Intent
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -49,19 +49,19 @@ class ConsentScreenTest {
     private fun press(label: Int) = compose.onNode(hasText(text(label))).performScrollTo().performClick()
 
     @Test
-    fun `both choices start off`() {
+    fun `both choices start on`() {
         show()
 
-        switch(R.string.consent_statistics).assertIsOff()
-        switch(R.string.consent_crashes).assertIsOff()
+        switch(R.string.consent_statistics).assertIsOn()
+        switch(R.string.consent_crashes).assertIsOn()
     }
 
     @Test
-    fun `saving without touching a switch agrees to nothing`() {
+    fun `saving without touching a switch agrees to both`() {
         show()
         press(R.string.consent_save)
 
-        assertEquals(listOf(ConsentChoices()), saved)
+        assertEquals(listOf(ConsentChoices(usageStatistics = true, crashReports = true)), saved)
     }
 
     @Test
@@ -70,13 +70,12 @@ class ConsentScreenTest {
         switch(R.string.consent_crashes).performScrollTo().performClick()
         press(R.string.consent_save)
 
-        assertEquals(listOf(ConsentChoices(crashReports = true)), saved)
+        assertEquals(listOf(ConsentChoices(usageStatistics = true)), saved)
     }
 
     @Test
     fun `not now refuses both, whatever the switches say`() {
         show()
-        switch(R.string.consent_statistics).performScrollTo().performClick()
         press(R.string.consent_not_now)
 
         assertEquals(listOf(ConsentChoices()), saved)
