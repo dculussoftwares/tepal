@@ -15,6 +15,9 @@ Website: <https://tepal.dculus.com>
 **[Get Tepal on Google Play](https://play.google.com/store/apps/details?id=com.dculus.tepal).** It runs on Android 11 and
 newer, and has been tested on emulators with Android 11 to 17.
 
+Coming in the next version: a Tools tab with swipe to clean, private share, text in photos, your year and make clearer,
+"On this day" with widgets, and search by description. All of it works on the phone itself.
+
 The [plan](docs/PLAN.md) lists what comes first and what may come later. Stability comes before features: the app must never lose a photo.
 
 ## Privacy

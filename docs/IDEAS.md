@@ -1,25 +1,24 @@
 # Tepal: ideas for new features
 
-Written 2027-01-02. **None of these is built.** On 2027-01-02 the design was accepted: a fourth tab called Tools, new
-looks for Photos, Albums and Search, and the build order below. Each feature becomes a phase in [PLAN.md](PLAN.md) when
-its work starts. Every idea must keep the app's rules: nothing is uploaded, originals never change, and delete always
+Written 2027-01-02. **Built the same day, not yet released:** ideas 1, 2, 4, 5, 6, 10, 11 and 12, with the Tools tab and
+the new looks for Photos, Albums and Search. The others are only ideas. [PLAN.md](PLAN.md) says what still needs checking. Every idea must keep the app's rules: nothing is uploaded, originals never change, and delete always
 means the system bin.
 
-| # | Idea | Size | AI model | Suggested for |
+| # | Idea | Size | AI model | State |
 |---|---|---|---|---|
-| 1 | Swipe to clean | Small to medium | No | 1.1, first |
-| 2 | Ask for a rating | Small | No | 1.1 |
-| 3 | More languages | Medium | No | 1.1 |
-| 4 | On this day and home screen widgets | Medium | No | 1.2, second |
-| 5 | Private share | Small; medium with face blur | Only for face blur | 1.2, third |
-| 6 | Your year (Recap) | Medium | No | 1.3, before December |
+| 1 | Swipe to clean | Small to medium | No | Built |
+| 2 | Ask for a rating | Small | No | Built, as a plain link to the Play page |
+| 3 | More languages | Medium | No | Not decided |
+| 4 | On this day and home screen widgets | Medium | No | Built |
+| 5 | Private share | Small; medium with face blur | Only for face blur | Built, with face blur |
+| 6 | Your year (Recap) | Medium | No | Built |
 | 7 | Collage | Medium | No | Not decided |
 | 8 | Locked photos | Large | No | On hold: phase 13 |
-| 9 | Erase | Medium | Yes | After a model test |
-| 10 | Text in photos | Medium | Yes | After a model test |
-| 11 | Search by description | Large | Yes | After a model test |
-| 12 | Make clearer | Medium to large | Yes | After a model test |
-| 13 | Sticker | Medium | Yes | After a model test |
+| 9 | Erase | Medium | Yes | Not decided; needs a model test |
+| 10 | Text in photos | Medium | Yes | Built |
+| 11 | Search by description | Large | Yes | Built |
+| 12 | Make clearer | Medium to large | Yes | Built |
+| 13 | Sticker | Medium | Yes | Not decided; needs a model test |
 
 ## The Tools tab
 - The bottom bar becomes Photos, Albums, Search and Tools. Tools holds the new features, so people can find them.
@@ -72,7 +71,7 @@ means the system bin.
 - On hold: a mistake here could lose photos for good. It needs use on real phones and a security review first.
 
 ## The AI ideas, 9 to 13
-None of these models has been tested in Tepal yet. Sizes come from research, not from our own measurements.
+For 10, 11 and 12 the measurements are in [ARCHITECTURE.md](ARCHITECTURE.md). The models for 9 and 13 are untested.
 - **Before building any:** test quality, speed, memory and size on a mid-range phone, check the licence of the code and of
   the model itself, and add it to [REUSE.md](REUSE.md).
 - **Always:** it runs on the phone, a large model is downloaded only after the person agrees, and edits save a copy.
@@ -83,16 +82,22 @@ None of these models has been tested in Tepal yet. Sizes come from research, not
 - Do not call it "Magic Eraser": that is Google's name.
 
 ## 10. Text in photos
+- **Built** with a 9.7 MB download. Reads English and other Latin letters well, and printed Hindi, Marathi, Nepali, Tamil
+  and Telugu fairly. Kannada, Malayalam, Bengali and Gujarati are not read. Finding photos by their words is not built.
 - Copy a phone number, bill or address from a photo. Later, find photos by the words in them.
 - Candidate: PP-OCRv6 (Apache 2.0, about 23 MB). To check: which Indian languages it reads well.
 
 ## 11. Search by description
+- **Built** with PE-Core and a download of about 72 MB. Photos only, English only. About half of the descriptions of
+  something that is not there still show a photo.
 - Type "cat at the window". Sure matches come first, then "Maybe these", because the model can be wrong.
 - Asks first: one download of about 170 MB, then photos are checked while the phone charges. Words typed are never sent.
 - Candidate: PE-Core-S16-384 (Apache 2.0, English only). It must be converted to run on Android.
 - Other choice: SigLIP 2, for more languages. It is larger, about 236 MB, and its model licence needs checking.
 
 ## 12. Make clearer
+- **Built** with Real-ESRGAN, 2.4 MB, inside the app. For photos up to 2.1 megapixels; faces are sharpened only a little.
+  NAFNet did not help with blur, so blur is left as it is.
 - Sharpen small or soft photos, with before and after. Faces must not be redrawn: a changed face is not that person.
 - Candidates: Real-ESRGAN x4v3 (BSD, 3.5 MB) and NAFNet (MIT, 38 MB).
 - Not allowed: GFPGAN and CodeFormer, because of their licences.
