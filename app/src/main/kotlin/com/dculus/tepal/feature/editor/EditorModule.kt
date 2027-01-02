@@ -9,7 +9,7 @@ import com.dculus.tepal.feature.editor.edit.EditSaver
 import com.dculus.tepal.feature.editor.edit.EditorImages
 import com.dculus.tepal.feature.editor.edit.ItemBytes
 import com.dculus.tepal.feature.editor.edit.TextPainter
-import com.dculus.tepal.feature.editor.edit.maxOutputPixels
+import com.dculus.tepal.core.media.maxOutputPixels
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
