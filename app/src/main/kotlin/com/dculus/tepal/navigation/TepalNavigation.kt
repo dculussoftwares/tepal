@@ -66,6 +66,9 @@ import com.dculus.tepal.feature.places.PlacesRoute
 import com.dculus.tepal.feature.places.PlaceRoute
 import com.dculus.tepal.feature.places.PlacesViewModel
 import com.dculus.tepal.feature.places.placesScreens
+import com.dculus.tepal.feature.recap.RecapRoute
+import com.dculus.tepal.feature.recap.recapScreen
+import com.dculus.tepal.feature.recap.recapToolCard
 import com.dculus.tepal.feature.search.SearchViewModel
 import com.dculus.tepal.feature.search.searchDestination
 import com.dculus.tepal.feature.select.SelectionScaffold
@@ -150,7 +153,9 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             onAddToAlbum = { copyMove(it, null) },
                             onSettings = navController::openSettings,
                             tools = {
+                                val recap = recapToolCard { navController.navigate(RecapRoute) { launchSingleTop = true } }
                                 Tools(
+                                    lookBack = listOfNotNull(recap),
                                     more = listOf(
                                         { CleanUpToolRow({ navController.navigate(CleanUpRoute) { launchSingleTop = true } }) },
                                     ),
@@ -160,6 +165,7 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             onOpenPerson = { navController.navigate(PersonRoute(it)) { launchSingleTop = true } },
                         )
                     }
+                    recapScreen(onBack = { navController.popBackStack<RecapRoute>(inclusive = true) })
                     cleanUpScreen(
                         onBack = { navController.popBackStack<CleanUpRoute>(inclusive = true) },
                         onView = { ids, id ->

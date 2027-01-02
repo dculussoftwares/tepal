@@ -707,3 +707,19 @@ object TepalToolSizes {
     val RowCircle = 44.dp
     val RowIcon = 20.dp
 }
+
+/** Your year: the cards, the controls under them and the card on Tools. The card itself is drawn by its painter. */
+object TepalRecapSizes {
+    val CardHeight = 580.dp
+    val CardLeast = 360.dp
+    /** What the controls under the card take, so that most phones show both without scrolling. */
+    val Controls = 250.dp
+    val CardMarginWide = 40.dp
+    val Dot = 8.dp
+    val DotWide = 22.dp
+    val DotGap = 6.dp
+    val ToolCardHeight = 150.dp
+    val ShadeTop = 40.dp
+    val Shade = Color.Black.copy(alpha = 0.78f)
+    const val TOOL_PICTURE_PIXELS = 512
+}

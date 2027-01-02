@@ -72,6 +72,16 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
+        <!-- Lets another app read a file made for sharing, and only from cache/share (res/xml/share_paths.xml). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
         <uses-library
             android:name="android.ext.adservices"
             tools:node="remove" />

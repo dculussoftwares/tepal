@@ -183,3 +183,10 @@ on screen, and can be deleted at any time without losing anything. None of it le
 - File rules sit behind a small gateway interface, so tests can fail any single step.
 - Unit tests use a fake gateway; device tests repeat the main cases against the real MediaStore, using only files the test
   created itself.
+
+## Sharing files made by Tepal
+
+- The one `FileProvider` (`${applicationId}.share`) reads only `cache/share/` (`res/xml/share_paths.xml`). It is not
+  exported; the chooser gets read access to the files in that one share.
+- Each feature writes to a folder of its own under it (`cache/share/recap/`), removes its old files there at app start
+  and when a new share begins, and writes files without location or camera details.
