@@ -8,11 +8,17 @@ https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-genera
 
 With photos it also compares the result with the original network, and prints the PSNR between the two.
 
-clearer.tflite   In: 1x256x256x3, RGB, 0..1. Out: 1x512x512x3, the same picture with twice the width and height.
+clearer.tflite   In: "picture" 1x256x256x3, RGB, 0..1, and "strength" 1x256x256x1, 0..1.
+                 Out: 1x512x512x3, the same picture with twice the width and height.
 
-The original makes a picture four times as wide and high. Tepal wants twice, which looks best when the large picture is
-made smaller by averaging each 2x2 pixels. Averaging is linear, so it is done here in the weights of the last layer:
-the result is the same and nothing large is ever made. Weights are stored as 16-bit floats.
+What is inside, all measured in docs/ARCHITECTURE.md ("Make clearer"):
+- The original makes a picture four times as wide and high. Tepal wants twice, which is best made by averaging each 2x2
+  pixels. Averaging is linear, so it is done here in the weights of the last layer, and nothing large is ever made.
+- The network shifts colours a little. The smooth part of the difference is taken out again.
+- "strength" says how much of the network to use at each place. The rest is plain (bicubic) enlarging. Tepal uses less
+  on faces, so that they stay who they are.
+- Weights are stored as 16-bit floats. In 8 bits it is about three times as fast, but each tile then gets rounding of its
+  own: neighbours differ by 2.5 of 255 levels on average, and some photos end 27 dB from the original network.
 """
 import glob
 import hashlib
@@ -43,9 +49,31 @@ def halved(values):
     return np.moveaxis(small, 0, 2).reshape(12, *values.shape[1:])
 
 
+def cubic():
+    """Plain enlarging as one layer: each pixel becomes 2x2, in the order depth_to_space wants."""
+    def weight(x, a=-0.75):
+        x = abs(x)
+        if x < 1:
+            return (a + 2) * x ** 3 - (a + 3) * x ** 2 + 1
+        return a * (x ** 3 - 5 * x ** 2 + 8 * x - 4) if x < 2 else 0
+
+    sides = np.array([[weight(at - middle) for at in range(-2, 3)] for middle in (-0.25, 0.25)])
+    kernel = np.zeros((5, 5, 3, 12), np.float32)
+    for down in range(2):
+        for across in range(2):
+            for colour in range(3):
+                kernel[:, :, colour, (down * 2 + across) * 3 + colour] = np.outer(sides[down], sides[across])
+    return kernel
+
+
 def network(w):
-    @tf.function(input_signature=[tf.TensorSpec([1, TILE, TILE, 3], tf.float32, name="picture")])
-    def f(x):
+    plain = cubic()
+
+    @tf.function(input_signature=[
+        tf.TensorSpec([1, TILE, TILE, 3], tf.float32, name="picture"),
+        tf.TensorSpec([1, TILE, TILE, 1], tf.float32, name="strength"),
+    ])
+    def f(x, strength):
         y = x
         for i in range(LAYERS):
             kernel, bias = w[f"body.{2 * i}.weight"], w[f"body.{2 * i}.bias"]
@@ -57,9 +85,15 @@ def network(w):
                 slope = w[f"body.{2 * i + 1}.weight"]
                 # Written the way the converter knows as one PReLU step.
                 y = tf.nn.relu(y) + (-slope) * tf.nn.relu(-y)
-        # Each pixel starts as a copy of the one it came from. Adding it four times before the pixels are spread out
-        # is the same as enlarging the picture first.
-        return tf.nn.depth_to_space(y + tf.tile(x, [1, 1, 1, 4]), 2)
+        # From here the four pixels made from one still lie behind each other, three colours each. Each starts as a
+        # copy of the pixel it came from.
+        y = y + tf.tile(x, [1, 1, 1, 4])
+        shift = x - (y[..., 0:3] + y[..., 3:6] + y[..., 6:9] + y[..., 9:12]) / 4
+        for _ in range(2):
+            shift = tf.nn.avg_pool2d(shift, 7, 1, "SAME")
+        y = y + tf.tile(shift, [1, 1, 1, 4])
+        enlarged = tf.nn.conv2d(x, plain, 1, "SAME")
+        return tf.nn.depth_to_space(enlarged + strength * (y - enlarged), 2)
 
     return f
 
@@ -72,7 +106,7 @@ def convert(w):
 
 
 def original(w, picture):
-    """The published network in PyTorch, then made smaller by averaging."""
+    """The published network in PyTorch, then made smaller by averaging, with its shift of colours taken out."""
     import torch.nn.functional as F
 
     x = torch.from_numpy(picture).permute(2, 0, 1)[None]
@@ -82,7 +116,11 @@ def original(w, picture):
         if i < LAYERS - 1:
             y = F.prelu(y, torch.from_numpy(w[f"body.{2 * i + 1}.weight"]))
     y = F.pixel_shuffle(y, 4) + F.interpolate(x, scale_factor=4, mode="nearest")
-    return F.avg_pool2d(y, 2)[0].permute(1, 2, 0).numpy()
+    y = F.avg_pool2d(y, 2)
+    shift = x - F.avg_pool2d(y, 2)
+    for _ in range(2):
+        shift = F.avg_pool2d(shift, 7, 1, 3, count_include_pad=False)
+    return (y + F.interpolate(shift, scale_factor=2, mode="nearest"))[0].permute(1, 2, 0).numpy()
 
 
 def compare(w, model, folder):
@@ -93,7 +131,9 @@ def compare(w, model, folder):
         photo = tf.image.decode_jpeg(tf.io.read_file(path), channels=3).numpy()
         top, left = (photo.shape[0] - TILE) // 2, (photo.shape[1] - TILE) // 2
         part = photo[top:top + TILE, left:left + TILE].astype(np.float32) / 255
-        lite.set_tensor(lite.get_input_details()[0]["index"], part[None])
+        for given in lite.get_input_details():
+            full = np.ones((1, TILE, TILE, 1), np.float32)
+            lite.set_tensor(given["index"], part[None] if given["shape"][3] == 3 else full)
         lite.invoke()
         ours = np.clip(lite.get_tensor(lite.get_output_details()[0]["index"])[0], 0, 1)
         theirs = np.clip(original(w, part), 0, 1)
