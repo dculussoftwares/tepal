@@ -1,19 +1,34 @@
 # Tepal: ideas for new features
 
-Written 2027-01-02. **These are ideas, not promises. None is approved or started.** An approved idea becomes a phase in
-[PLAN.md](PLAN.md). Every idea must keep the app's rules: nothing is uploaded, originals never change, and delete always
+Written 2027-01-02. **None of these is built.** On 2027-01-02 the design was accepted: a fourth tab called Tools, new
+looks for Photos, Albums and Search, and the build order below. Each feature becomes a phase in [PLAN.md](PLAN.md) when
+its work starts. Every idea must keep the app's rules: nothing is uploaded, originals never change, and delete always
 means the system bin.
 
-| # | Idea | Size | Suggested for |
-|---|---|---|---|
-| 1 | Swipe to clean | Small to medium | 1.1 |
-| 2 | Ask for a rating | Small | 1.1 |
-| 3 | More languages | Medium | 1.1 |
-| 4 | Memories and a home screen widget | Medium | 1.2 |
-| 5 | Private share | Small; medium with face blur | 1.2 |
-| 6 | Tepal Recap | Medium | 1.3, before December |
-| 7 | Collage maker | Medium | Not decided |
-| 8 | Locked photos | Large | On hold: phase 13 |
+| # | Idea | Size | AI model | Suggested for |
+|---|---|---|---|---|
+| 1 | Swipe to clean | Small to medium | No | 1.1, first |
+| 2 | Ask for a rating | Small | No | 1.1 |
+| 3 | More languages | Medium | No | 1.1 |
+| 4 | On this day and home screen widgets | Medium | No | 1.2, second |
+| 5 | Private share | Small; medium with face blur | Only for face blur | 1.2, third |
+| 6 | Your year (Recap) | Medium | No | 1.3, before December |
+| 7 | Collage | Medium | No | Not decided |
+| 8 | Locked photos | Large | No | On hold: phase 13 |
+| 9 | Erase | Medium | Yes | After a model test |
+| 10 | Text in photos | Medium | Yes | After a model test |
+| 11 | Search by description | Large | Yes | After a model test |
+| 12 | Make clearer | Medium to large | Yes | After a model test |
+| 13 | Sticker | Medium | Yes | After a model test |
+
+## The Tools tab
+- The bottom bar becomes Photos, Albums, Search and Tools. Tools holds the new features, so people can find them.
+- From top to bottom: Swipe to clean as the large card; Change a photo (Erase, Make clearer, Sticker, Collage); Look back
+  (Your year, On this day); More tools (Clean up, Private share, Text in photos).
+- Only finished features are shown: no dead buttons and no "coming soon". The tab arrives with Swipe to clean and Clean up.
+- Photos gets an "On this day" row. Albums shows People, and Clean up moves from Albums to Tools. Search gets
+  suggestions to tap. The viewer gets "Tools for this photo".
+- Use plain words on every button.
 
 ## 1. Swipe to clean
 - Pick a month and see one photo at a time. Swipe left to bin it, right to keep it. Buttons do the same, for TalkBack.
@@ -32,7 +47,7 @@ means the system bin.
 - Each needs a check by someone who speaks it, above all the words about deleting.
 - Search by date and type has to understand the new words too.
 
-## 4. Memories and a home screen widget
+## 4. On this day and home screen widgets
 - "On this day": photos from the same date in earlier years, in Photos and on a widget.
 - A person, album or date can be hidden from memories, because some memories hurt.
 - A widget shows photos to anyone who sees the phone, so the person chooses what it may show.
@@ -42,13 +57,13 @@ means the system bin.
 - Later: blur faces before sharing. To check: whether this can work without the face model being downloaded.
 - Builds on: remove location, save a copy, the share button.
 
-## 6. Tepal Recap
+## 6. Your year (Recap)
 - A month or year as story cards: number of photos, top places, people and favourites. Made on the phone.
 - People appear only if face groups are on, and the person sees every card before sharing it.
 - Cards are saved or shared as pictures, with a small "Made with Tepal" that can be turned off.
 - Builds on: places, people, favourites.
 
-## 7. Collage maker
+## 7. Collage
 - Two to nine photos in a grid or film strip, in square, portrait and 9:16 story sizes. Always saved as a new picture.
 - Builds on: the editor's text and filters.
 
@@ -56,5 +71,34 @@ means the system bin.
 - An album opened by fingerprint or screen lock.
 - On hold: a mistake here could lose photos for good. It needs use on real phones and a security review first.
 
+## The AI ideas, 9 to 13
+None of these models has been tested in Tepal yet. Sizes come from research, not from our own measurements.
+- **Before building any:** test quality, speed, memory and size on a mid-range phone, check the licence of the code and of
+  the model itself, and add it to [REUSE.md](REUSE.md).
+- **Always:** it runs on the phone, a large model is downloaded only after the person agrees, and edits save a copy.
+
+## 9. Erase
+- Paint over something small and remove it. Works best on a simple background.
+- Candidate: MI-GAN (MIT, about 16 MB).
+- Do not call it "Magic Eraser": that is Google's name.
+
+## 10. Text in photos
+- Copy a phone number, bill or address from a photo. Later, find photos by the words in them.
+- Candidate: PP-OCRv6 (Apache 2.0, about 23 MB). To check: which Indian languages it reads well.
+
+## 11. Search by description
+- Type "cat at the window". Sure matches come first, then "Maybe these", because the model can be wrong.
+- Asks first: one download of about 170 MB, then photos are checked while the phone charges. Words typed are never sent.
+- Candidate: PE-Core-S16-384 (Apache 2.0, English only). It must be converted to run on Android.
+- Other choice: SigLIP 2, for more languages. It is larger, about 236 MB, and its model licence needs checking.
+
+## 12. Make clearer
+- Sharpen small or soft photos, with before and after. Faces must not be redrawn: a changed face is not that person.
+- Candidates: Real-ESRGAN x4v3 (BSD, 3.5 MB) and NAFNet (MIT, 38 MB).
+- Not allowed: GFPGAN and CodeFormer, because of their licences.
+
+## 13. Sticker
+- Cut out a pet or person, choose a background and share it. Model not chosen yet.
+
 ## Not planned
-- Cloud backup and pictures made by AI: they do not fit a private gallery that never uploads.
+- Cloud backup and pictures made from words by AI: they do not fit a private gallery that never uploads.
