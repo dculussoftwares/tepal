@@ -743,3 +743,58 @@ object TepalRecapSizes {
     val Shade = Color.Black.copy(alpha = 0.78f)
     const val TOOL_PICTURE_PIXELS = 512
 }
+
+
+/** Swipe to clean: its card on Tools and its pages. */
+object TepalSwipeSizes {
+    val HeroHeight = 190.dp
+    val HeroStackWidth = 152.dp
+    val HeroStackHeight = 150.dp
+    val HeroPictureWidth = 92.dp
+    val HeroPictureHeight = 118.dp
+    val HeroPictureRadius = 18.dp
+    val HeroPictureStep = 29.dp
+    val HeroPictureDrop = 16.dp
+    const val HERO_PICTURE_TILT = 12f
+    const val HIDE_STACK_AT_FONT_SCALE = 1.5f
+
+    val ChipHeight = 48.dp
+    val RowHeight = 76.dp
+    val RowPicture = 56.dp
+    val RowPictureRadius = 16.dp
+    val RowsPadding = 18.dp
+
+    val ProgressHeight = 6.dp
+    val CardMaxWidth = 420.dp
+    const val CARD_SHAPE = 318f / 440f
+    val CardSide = 36.dp
+    val NextCardDrop = 14.dp
+    const val NEXT_CARD_SCALE = 0.94f
+    const val NEXT_CARD_ALPHA = 0.55f
+    const val TILT_DEGREES = 8f
+    /** The label is fully shown after this share of the card's width. */
+    const val LABEL_FULL_AT = 0.2f
+    const val SHADE_ALPHA = 0.7f
+    val ShadeHeight = 44.dp
+    val LabelHeight = 40.dp
+    /** Per second: a throw at least this fast decides. */
+    val Fling = 800.dp
+
+    val BigButton = 68.dp
+    val SmallButton = 52.dp
+    val BigButtonIcon = 28.dp
+    val ButtonGap = 6.dp
+    val ButtonTextMin = 8.sp
+
+    val ReviewBadge = 28.dp
+    val ReviewBadgeIcon = 16.dp
+
+    val DoneTop = 56.dp
+    val DoneMark = 76.dp
+    val DoneMarkIcon = 36.dp
+    val DoneNumber = 96.sp
+    val DoneNumberMin = 40.sp
+    val DoneTextWidth = 300.dp
+    val DoneButtonStroke = 1.5.dp
+    val RatingCircle = 44.dp
+}

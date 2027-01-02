@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 5,
-    "identityHash": "1ff64718346cfc203774135564f67bb0",
+    "identityHash": "7bbbea14294a3a4bacd4779f239b7922",
     "entities": [
       {
         "tableName": "transfer",
@@ -548,7 +548,7 @@
       },
       {
         "tableName": "swipe_choice",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `keep` INTEGER NOT NULL, `atMillis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `keep` INTEGER NOT NULL, `atMillis` INTEGER NOT NULL, `volume` TEXT NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -566,6 +566,12 @@
             "fieldPath": "atMillis",
             "columnName": "atMillis",
             "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "volume",
+            "columnName": "volume",
+            "affinity": "TEXT",
             "notNull": true
           }
         ],
@@ -614,7 +620,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1ff64718346cfc203774135564f67bb0')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7bbbea14294a3a4bacd4779f239b7922')"
     ]
   }
 }

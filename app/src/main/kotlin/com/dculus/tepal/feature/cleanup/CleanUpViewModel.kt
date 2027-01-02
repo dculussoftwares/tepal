@@ -14,6 +14,7 @@ import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.PhotoAccess
 import com.dculus.tepal.core.media.PrintFiller
 import com.dculus.tepal.core.media.PrintReader
+import com.dculus.tepal.core.media.isScreenshotFolder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
