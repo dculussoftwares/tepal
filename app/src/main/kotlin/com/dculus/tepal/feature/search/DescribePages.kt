@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -345,7 +346,7 @@ private fun On(state: DescribeState.On, ui: DescribeUi, actions: DescribeActions
                     Activity.Done -> R.string.describe_done
                 },
             ),
-            number = "%,d".format(LocalContext.current.resources.configuration.locales[0], state.checked),
+            number = "%,d".format(LocalConfiguration.current.locales[0], state.checked),
             of = stringResource(R.string.describe_of, state.total),
             fraction = if (state.total == 0) 1f else state.checked.toFloat() / state.total,
         )

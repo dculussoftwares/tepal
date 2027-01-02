@@ -272,7 +272,7 @@ private fun describeText(state: DescribeState): String? = when (state) {
     )
     is DescribeState.On ->
         if (state.activity == DescribeState.On.Activity.Done) stringResource(R.string.describe_settings_on)
-        else stringResource(R.string.describe_checked_of, state.checked, state.total)
+        else pluralStringResource(R.plurals.describe_checked_of, state.total, state.checked, state.total)
 }
 
 private val PhotoAccess.label: Int

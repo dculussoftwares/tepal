@@ -13,14 +13,20 @@
     <string name="describe_card_close">Close this card</string>
     <string name="describe_row_getting">Getting ready for search by description</string>
     <string name="describe_row_failed">Search by description couldn’t get ready</string>
-    <string name="describe_checked_of">%1$,d of %2$,d photos checked</string>
+    <plurals name="describe_checked_of">
+        <item quantity="one">%1$,d of %2$,d photo checked</item>
+        <item quantity="other">%1$,d of %2$,d photos checked</item>
+    </plurals>
     <string name="describe_row_hint">You can already find these by description</string>
 
     <!-- Results -->
     <string name="describe_best">Best matches</string>
     <string name="describe_maybe">Maybe these</string>
     <string name="describe_maybe_hint">Less sure. Some may not fit your words.</string>
-    <string name="describe_so_far">Found by description in the %1$,d of %2$,d photos checked so far.</string>
+    <plurals name="describe_so_far">
+        <item quantity="one">Found by description in the %1$,d of %2$,d photo checked so far.</item>
+        <item quantity="other">Found by description in the %1$,d of %2$,d photos checked so far.</item>
+    </plurals>
     <string name="describe_nothing">You can describe what a photo shows, in English, or search by place, album, file name, date or type, such as video.</string>
     <plurals name="describe_photos">
         <item quantity="one">%,d photo</item>

@@ -108,7 +108,7 @@ internal fun DescribeProgress(state: DescribeState, onOpen: () -> Unit) {
             ) to null
         is DescribeState.On -> {
             if (state.activity == DescribeState.On.Activity.Done) return
-            stringResource(R.string.describe_checked_of, state.checked, state.total) to
+            pluralStringResource(R.plurals.describe_checked_of, state.total, state.checked, state.total) to
                 if (state.checked > 0) stringResource(R.string.describe_row_hint) else null
         }
     }
@@ -235,7 +235,7 @@ internal fun LazyGridScope.described(
 @Composable
 internal fun SoFar(state: DescribeState.On, modifier: Modifier = Modifier) {
     Text(
-        stringResource(R.string.describe_so_far, state.checked, state.total),
+        pluralStringResource(R.plurals.describe_so_far, state.total, state.checked, state.total),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
