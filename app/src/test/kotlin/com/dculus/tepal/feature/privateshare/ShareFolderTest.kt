@@ -27,9 +27,21 @@ class ShareFolderTest {
     }
 
     @Test
+    fun `files another feature shares are left alone`() {
+        val card = File(cache, "share/recap/card.jpg").apply {
+            parentFile!!.mkdirs()
+            writeText("card")
+        }
+
+        newShareFolder(cache)
+
+        assertTrue(card.exists())
+    }
+
+    @Test
     fun `starting the app keeps what an app may still be reading`() {
         val recent = newShareFolder(cache)
-        val old = File(cache, "share/old").apply { mkdirs() }
+        val old = File(cache, "share/private/old").apply { mkdirs() }
         old.setLastModified(System.currentTimeMillis() - 2 * 60 * 60 * 1000)
 
         clearOldShares(cache)
