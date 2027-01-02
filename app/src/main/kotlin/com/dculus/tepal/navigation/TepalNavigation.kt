@@ -296,6 +296,7 @@ private fun Tabs(
                 onOpenPlaces,
                 hasPlaces,
                 onOpenPeople = onOpenPeople,
+                onOpenPerson = onOpenPerson,
             )
             searchDestination(
                 selecting.selection,

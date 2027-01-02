@@ -3,11 +3,13 @@ package com.dculus.tepal.feature.albums
 import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,6 +57,7 @@ import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.ScreenTitle
 import com.dculus.tepal.core.ui.SettingsButton
 import com.dculus.tepal.core.ui.TepalAlbumSizes
+import com.dculus.tepal.core.ui.TepalAlbumsHomeSizes
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.openAppSettings
@@ -76,9 +79,12 @@ fun AlbumsScreen(
     onOpenPlaces: (() -> Unit)? = null,
     /** Always offered: with face groups off it leads to what they are. */
     onOpenPeople: () -> Unit = {},
+    onOpenPerson: (Long) -> Unit = {},
     viewModel: AlbumsViewModel = hiltViewModel(),
+    peopleViewModel: AlbumsPeopleViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val people by peopleViewModel.row.collectAsStateWithLifecycle()
     var creating by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     AlbumsContent(
@@ -93,6 +99,8 @@ fun AlbumsScreen(
         modifier = modifier,
         onOpenPlaces = onOpenPlaces,
         onOpenPeople = onOpenPeople,
+        people = people,
+        onOpenPerson = onOpenPerson,
     )
     if (creating) {
         NewAlbumSheet(
@@ -118,6 +126,8 @@ internal fun AlbumsContent(
     onSettings: () -> Unit = {},
     onOpenPlaces: (() -> Unit)? = null,
     onOpenPeople: () -> Unit = {},
+    people: PeopleRow = PeopleRow.Find,
+    onOpenPerson: (Long) -> Unit = {},
 ) {
     Column(modifier.fillMaxSize()) {
         ScreenTitle(stringResource(R.string.tab_albums)) {
@@ -152,8 +162,16 @@ internal fun AlbumsContent(
                     PillButton(stringResource(R.string.photos_try_again), onRetry, Modifier.fillMaxWidth())
                 }
             }
-            is AlbumsUiState.Content ->
-                Library(state, onOpenAlbum, onSeeAll, onOpenPeople, onOpenBin, onOpenPlaces)
+            is AlbumsUiState.Content -> Library(
+                state,
+                people,
+                onOpenAlbum,
+                onSeeAll,
+                onOpenPeople,
+                onOpenPerson,
+                onOpenBin,
+                onOpenPlaces,
+            )
         }
     }
 }
@@ -161,26 +179,29 @@ internal fun AlbumsContent(
 @Composable
 private fun Library(
     state: AlbumsUiState.Content,
+    people: PeopleRow,
     onOpenAlbum: (AlbumKey?) -> Unit,
     onSeeAll: (AlbumFilter) -> Unit,
     onOpenPeople: () -> Unit,
+    onOpenPerson: (Long) -> Unit,
     onOpenBin: () -> Unit,
     onOpenPlaces: (() -> Unit)?,
 ) {
     val margin = Modifier.padding(horizontal = TepalSizes.ScreenPadding)
     val open: (AlbumEntry) -> Unit = { onOpenAlbum(it.key) }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = TepalSizes.Space16)) {
         item(key = "top") {
-            Column {
-                Pills(
-                    listOfNotNull(
-                        PillSpec(R.drawable.ic_people, R.string.albums_people, onOpenPeople),
-                        onOpenPlaces?.let { PillSpec(R.drawable.ic_viewer_location, R.string.albums_places, it) },
-                        PillSpec(R.drawable.ic_bin, R.string.albums_bin, onOpenBin),
-                    ),
-                    margin.padding(top = TepalSizes.Space8),
-                )
-            }
+            Tiles(
+                listOf(
+                    TileSpec(R.drawable.ic_viewer_heart, R.string.albums_favourites) { onOpenAlbum(null) },
+                    onOpenPlaces?.let { TileSpec(R.drawable.ic_viewer_location, R.string.albums_places, it) },
+                    TileSpec(R.drawable.ic_bin, R.string.albums_bin, onOpenBin),
+                ),
+                margin.padding(top = TepalSizes.Space10),
+            )
+        }
+        item(key = "people") {
+            PeopleSection(people, onOpenPeople, onOpenPerson)
         }
         item(key = "mine") {
             SectionHeader(
@@ -188,7 +209,8 @@ private fun Library(
                 stringResource(R.string.albums_see_all_count, state.all.size),
                 stringResource(R.string.albums_see_all_mine),
             ) { onSeeAll(AlbumFilter.All) }
-            if (state.mine.isEmpty()) {
+            val own = state.own
+            if (own.isEmpty()) {
                 Text(
                     stringResource(R.string.albums_none_mine),
                     style = MaterialTheme.typography.bodyMedium,
@@ -196,7 +218,7 @@ private fun Library(
                     modifier = margin,
                 )
             } else {
-                CardRows(state.mine, open, rows = 2, modifier = margin)
+                CoverRows(own, open, margin)
             }
         }
         val apps = state.fromApps
@@ -211,7 +233,7 @@ private fun Library(
                     shape = RoundedCornerShape(TepalRadii.Card),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     contentColor = MaterialTheme.colorScheme.onSurface,
-                    modifier = margin.fillMaxWidth().padding(bottom = TepalSizes.Space16),
+                    modifier = margin.fillMaxWidth(),
                 ) {
                     Column(
                         Modifier.padding(horizontal = TepalAlbumSizes.ListPadding, vertical = TepalSizes.Space4),
@@ -230,40 +252,41 @@ private fun Library(
     }
 }
 
-private class PillSpec(@DrawableRes val icon: Int, @StringRes val label: Int, val onClick: () -> Unit)
+private class TileSpec(@DrawableRes val icon: Int, @StringRes val label: Int, val onClick: () -> Unit)
 
 /**
- * The shortcuts side by side. Each has its icon beside its name where that fits, the icon above it where only that
- * does, as on a narrow phone, and a line to itself where neither does, as with very large text.
+ * The shortcuts side by side, each with its icon above its name, or a line to itself with very large text or on a very
+ * narrow screen. A null tile is not shown, but still counts: Places can arrive late, and the others must not move to
+ * another layout when it does.
  */
 @Composable
-private fun Pills(pills: List<PillSpec>, modifier: Modifier = Modifier) {
+private fun Tiles(tiles: List<TileSpec?>, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.titleSmall
-    val labels = pills.map { stringResource(it.label) }
-    BoxWithConstraints(modifier.fillMaxWidth()) {
+    // Places is measured even while it is not there.
+    val labels = listOf(R.string.albums_favourites, R.string.albums_places, R.string.albums_bin).map { stringResource(it) }
+    BoxWithConstraints(modifier.fillMaxWidth().animateContentSize()) {
         val density = LocalDensity.current
         val widest = with(density) { labels.maxOf { measurer.measure(it, style).size.width }.toDp() }
-        val share = (maxWidth - TepalSizes.Space8 * (pills.size - 1)) / pills.size
-        // Padding, circle and gap come before the name.
-        val beside = share >= TepalAlbumSizes.IconCircle + TepalSizes.Space8 * 2 + widest + TepalSizes.Space4
-        if (beside || share >= widest + TepalSizes.Space8) {
+        val share = (maxWidth - TepalSizes.Space8 * (tiles.size - 1)) / tiles.size
+        val shown = tiles.filterNotNull()
+        if (share >= widest + TepalSizes.Space8) {
             Row(horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8)) {
-                pills.forEach { Pill(it, stacked = !beside, Modifier.weight(1f)) }
+                shown.forEach { Tile(it, stacked = true, Modifier.weight(1f)) }
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(TepalSizes.Space8)) {
-                pills.forEach { Pill(it, stacked = false, Modifier.fillMaxWidth()) }
+                shown.forEach { Tile(it, stacked = false, Modifier.fillMaxWidth()) }
             }
         }
     }
 }
 
 @Composable
-private fun Pill(pill: PillSpec, stacked: Boolean, modifier: Modifier = Modifier) {
+private fun Tile(tile: TileSpec, stacked: Boolean, modifier: Modifier = Modifier) {
     Surface(
-        onClick = pill.onClick,
-        shape = if (stacked) RoundedCornerShape(TepalRadii.Card) else CircleShape,
+        onClick = tile.onClick,
+        shape = if (stacked) RoundedCornerShape(TepalAlbumsHomeSizes.TileRadius) else CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier,
@@ -272,24 +295,25 @@ private fun Pill(pill: PillSpec, stacked: Boolean, modifier: Modifier = Modifier
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(TepalAlbumSizes.IconCircle)
+                    .size(TepalAlbumsHomeSizes.TileCircle)
                     .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
             ) {
                 Icon(
-                    painterResource(pill.icon),
+                    painterResource(tile.icon),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(TepalAlbumsHomeSizes.TileIcon),
                 )
             }
         }
         val name: @Composable () -> Unit = {
-            Text(stringResource(pill.label), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(tile.label), style = MaterialTheme.typography.titleSmall)
         }
         if (stacked) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(TepalSizes.Space4),
-                modifier = Modifier.padding(vertical = TepalSizes.Space8),
+                verticalArrangement = Arrangement.spacedBy(TepalAlbumsHomeSizes.TileGap),
+                modifier = Modifier.padding(horizontal = TepalSizes.Space4, vertical = TepalSizes.Space12),
             ) {
                 icon()
                 name()
@@ -297,14 +321,8 @@ private fun Pill(pill: PillSpec, stacked: Boolean, modifier: Modifier = Modifier
         } else {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8),
-                // Less at the end, so three fit side by side on a 390dp screen.
-                modifier = Modifier.padding(
-                    start = TepalSizes.Space8,
-                    top = TepalSizes.Space8,
-                    end = TepalSizes.Space4,
-                    bottom = TepalSizes.Space8,
-                ),
+                horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space12),
+                modifier = Modifier.padding(TepalSizes.Space8),
             ) {
                 icon()
                 name()
@@ -314,7 +332,7 @@ private fun Pill(pill: PillSpec, stacked: Boolean, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun SectionHeader(title: String, action: String, actionLabel: String, onAction: () -> Unit) {
+internal fun SectionHeader(title: String, action: String, actionLabel: String, onAction: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

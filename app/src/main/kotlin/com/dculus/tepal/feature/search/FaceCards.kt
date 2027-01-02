@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -23,18 +22,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import com.dculus.tepal.R
 import com.dculus.tepal.core.faces.Person
-import com.dculus.tepal.core.ui.FaceImage
+import com.dculus.tepal.core.ui.NamedFace
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.TepalRadii
 import com.dculus.tepal.core.ui.TepalSizes
@@ -145,26 +141,10 @@ internal fun Faces(people: List<Person>, onQuery: (String) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8)) {
         items(people, key = { it.id }) { person ->
             val name = person.name.orEmpty()
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(TepalSizes.Space4),
-                modifier = Modifier
-                    .widthIn(min = TepalSizes.SuggestedFace, max = TepalSizes.SuggestedFaceName)
-                    .clip(RoundedCornerShape(TepalRadii.SmallTile))
-                    .clickable(role = Role.Button) {
-                        focus.clearFocus()
-                        onQuery(name)
-                    },
-            ) {
-                FaceImage(person.face, Modifier.size(TepalSizes.SuggestedFace))
-                Text(
-                    name,
-                    style = MaterialTheme.typography.labelLarge,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            NamedFace(person.face, name, TepalSizes.SuggestedFace, TepalSizes.SuggestedFaceName, onClick = {
+                focus.clearFocus()
+                onQuery(name)
+            })
         }
     }
 }
