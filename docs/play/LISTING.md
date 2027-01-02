@@ -24,6 +24,7 @@ See your photos
 Find what you need
 • Search by date, place, album, file name or type
 • See where photos were taken: place names are worked out on your phone, without a map or the internet
+• Search by description, such as "dog on grass", if you turn it on. English only, and it can be wrong
 
 Find people (only if you turn it on)
 • Tepal can group photos of the same face, and you can name people and search for them
@@ -34,6 +35,13 @@ Keep them in order
 • Copy or move photos between albums. Each copy is checked before the original goes to the bin
 • Clean up look-alikes, exact copies, old screenshots and large videos. Nothing is selected for you
 • Mark favourites, share, or select many photos at once by dragging
+
+Tools, in a tab of their own
+• Swipe to clean: keep or delete one photo at a time, and confirm the list at the end
+• Private share: share a copy without the place, camera details or file name, with faces blurred if you like
+• Text in photos: copy a phone number, bill or address
+• Make clearer: a larger, sharper copy of a small photo
+• Your year as cards, and On this day, with home screen widgets
 
 Change your mind
 • Deleted photos go to your phone's bin for 30 days. Undo right away, or restore them later
@@ -51,7 +59,7 @@ Permissions, and why Tepal asks
 • Places in photos: so that a photo keeps its place when you copy or move it, and so that Tepal can show and search its place
 • Media management (optional): so that Android does not ask again for every delete or restore
 • Internet: only for the statistics and crash reports you agreed to, and to delete their ID when you turn them off
-• Running after a restart and in the foreground: only for face groups, to carry on checking photos and to unpack the model Google Play downloads
+• Running after a restart and in the foreground: for face groups and search by description, to carry on checking photos; to unpack models that Google Play downloads; and to keep widgets up to date
 
 ## Graphics
 
