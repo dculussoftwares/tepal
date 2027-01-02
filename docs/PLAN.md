@@ -6,7 +6,8 @@ Status on 2026-12-31: **16 of 20 phases are built. The other 4 are on hold.** Wr
 |---|---|---|
 | Version 1 | 0 to 10 | Built. Release still needs a real phone check and Play Console |
 | Later, built | 11 Clean up, 12 Places, 14 Search, 17 Filters, text and video tools, 19 Themes | Built without AI. Needs a real phone check |
-| On hold | 13 Locked, 15 AI features, 16 Scan, 18 Tepal Plus | Not started, waiting for a decision |
+| Being built | 21 Tools tab and its tools, 15 AI features | Approved 2027-01-02, see [IDEAS.md](IDEAS.md) |
+| On hold | 13 Locked, 16 Scan, 18 Tepal Plus | Not started, waiting for a decision |
 
 - [RESEARCH.md](RESEARCH.md): what we looked at for each feature, and what we picked
 - [ARCHITECTURE.md](ARCHITECTURE.md): shared contracts between parts
@@ -117,7 +118,8 @@ released on its own from its tag.
 | 14 | Search by date, place, album, name and type, without AI | Built; check on a real phone |
 | 19 | Themes: Day, Night and Tepal, with a theme button in Photos | Built; check on a real phone |
 | 13 | Locked | Waiting: needs use on real phones and a security review first |
-| 15 | AI features: search by description, text in photos, people | Waiting: AI models |
+| 21 | Tools tab, Swipe to clean, rating, On this day, widgets, Private share, Your year | Built; needs a real phone |
+| 15 | AI features: search by description, text in photos, make clearer | Built; needs a real phone and real downloads from Play |
 | 16 | Scan | Waiting: ML Kit is not open source |
 | 18 | Tepal Plus (paid) | Waiting |
 
@@ -192,6 +194,14 @@ Approved 2026-12-31, the first use of AI in Tepal. Photos of the same face are g
   mode. Not yet tried: a real phone's speed, a real download from Play, and children's faces.
 - **Done when:** names and corrections survive a new scan, turning it off leaves no face data, a library of 20,000
   photos still scrolls smoothly, and groups have been checked by the owner on real family photos
+
+### Phases 21 and 15: the Tools tab and its AI features
+Approved and built 2027-01-02. What each does is in [IDEAS.md](IDEAS.md), how it works in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+- **Checked:** unit tests, all device tests on an Android 14 emulator, and each feature by hand on Android 11 or 14,
+  the AI ones also in a shrunk release build.
+- **Not yet checked:** speed, heat and battery on a real phone; the downloads of the text and description models from
+  Play; TalkBack by ear; text and search quality on the owner's own photos.
 
 ## Biggest risks
 

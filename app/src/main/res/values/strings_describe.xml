@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="describe_title">Search by description</string>
+    <string name="describe_back">Back</string>
+
+    <!-- On the Search page -->
+    <string name="describe_hint">Try “cat at the window”</string>
+    <string name="describe_chips">Describe a photo</string>
+    <string name="describe_years_and_types">Years and types</string>
+    <string name="describe_card_title">Search by what you remember</string>
+    <string name="describe_card_body">Describe a photo in your own words, such as “cat at the window”. Your photos and words stay on this phone.</string>
+    <string name="describe_card_see">See how</string>
+    <string name="describe_card_close">Close this card</string>
+    <string name="describe_row_getting">Getting ready for search by description</string>
+    <string name="describe_row_failed">Search by description couldn’t get ready</string>
+    <plurals name="describe_checked_of">
+        <item quantity="one">%1$,d of %2$,d photo checked</item>
+        <item quantity="other">%1$,d of %2$,d photos checked</item>
+    </plurals>
+    <string name="describe_row_hint">You can already find these by description</string>
+
+    <!-- Results -->
+    <string name="describe_best">Best matches</string>
+    <string name="describe_maybe">Maybe these</string>
+    <string name="describe_maybe_hint">Less sure. Some may not fit your words.</string>
+    <plurals name="describe_so_far">
+        <item quantity="one">Found by description in the %1$,d of %2$,d photo checked so far.</item>
+        <item quantity="other">Found by description in the %1$,d of %2$,d photos checked so far.</item>
+    </plurals>
+    <string name="describe_nothing">You can describe what a photo shows, in English, or search by place, album, file name, date or type, such as video.</string>
+    <plurals name="describe_photos">
+        <item quantity="one">%,d photo</item>
+        <item quantity="other">%,d photos</item>
+    </plurals>
+
+    <!-- Asking first -->
+    <string name="describe_intro_example">cat at the window</string>
+    <string name="describe_intro_body">Describe a photo in your own words. English only for now.</string>
+    <string name="describe_intro_stays">Stays on this phone</string>
+    <string name="describe_intro_stays_hint">Your photos and words are never uploaded</string>
+    <string name="describe_intro_download">One download, about 72 MB</string>
+    <string name="describe_intro_download_hint">Google Play gets it once. It takes 90 MB of space</string>
+    <string name="describe_intro_checks">Checks photos while charging</string>
+    <string name="describe_intro_checks_hint">20,000 photos can take a few hours</string>
+    <string name="describe_turn_on">Turn on</string>
+    <string name="describe_not_now">Not now</string>
+
+    <!-- Getting the model -->
+    <string name="describe_getting">Getting ready</string>
+    <string name="describe_getting_mb">%,d MB</string>
+    <string name="describe_getting_of">of %,d MB</string>
+    <string name="describe_getting_body">You can leave this page. Google Play carries on with the download.</string>
+    <string name="describe_wait_wifi">Waiting for Wi-Fi</string>
+    <string name="describe_wait_wifi_body">The download starts by itself when Wi-Fi is connected.</string>
+    <string name="describe_wait_confirm">Waiting for your answer</string>
+    <string name="describe_wait_confirm_body">Google Play asks before it downloads this using mobile data.</string>
+    <string name="describe_confirm_download">Continue download</string>
+    <string name="describe_failed_space_title">Not enough free space</string>
+    <string name="describe_failed_space_body">The download couldn’t be saved. Free some space, then try again.</string>
+    <string name="describe_failed_network_title">No internet connection</string>
+    <string name="describe_failed_network_body">The download didn’t start. Connect to the internet, then try again.</string>
+    <string name="describe_failed_play_title">Can’t set this up here</string>
+    <string name="describe_failed_play_body">This copy of Tepal didn’t come from Google Play, so search by description can’t be set up here.</string>
+    <string name="describe_failed_other_title">The download didn’t work</string>
+    <string name="describe_failed_other_body">Google Play couldn’t get what is needed. Try again in a while.</string>
+    <string name="describe_try_again">Try again</string>
+
+    <!-- On: progress and settings -->
+    <string name="describe_running">Checking photos</string>
+    <string name="describe_waiting_faces">Waiting for face groups to finish</string>
+    <string name="describe_waiting_charger">Waiting for a charger</string>
+    <string name="describe_waiting_battery">Waiting for more battery</string>
+    <string name="describe_done">All photos checked</string>
+    <string name="describe_of">of %,d</string>
+    <string name="describe_leave_charging">You can leave this page. Tepal carries on while your phone is charging. Photos checked so far can already be found.</string>
+    <string name="describe_leave_battery">You can leave this page. Tepal carries on while the battery isn’t low. Photos checked so far can already be found.</string>
+    <string name="describe_done_body">New photos are checked by themselves. Videos can’t be found by description yet.</string>
+    <string name="describe_charging">Only while charging</string>
+    <string name="describe_charging_hint">Turn off to check photos on battery too</string>
+    <string name="describe_space">Space used</string>
+    <string name="describe_off">Turn off and delete</string>
+    <string name="describe_off_hint">Removes the download and what Tepal knows about your photos</string>
+    <string name="describe_off_title">Turn off search by description?</string>
+    <string name="describe_off_body">The download and what Tepal knows about your photos are deleted. Your photos are not touched.</string>
+    <string name="describe_off_confirm">Turn off</string>
+    <string name="describe_cancel">Cancel</string>
+    <string name="describe_off_failed">Not everything could be deleted. Tepal tries again when it next opens.</string>
+    <string name="describe_partial">Tepal can see only some of your photos, so only those are checked.</string>
+
+    <!-- In Settings -->
+    <string name="describe_settings_off">Off</string>
+    <string name="describe_settings_on">On</string>
+    <string name="describe_settings_failed">Couldn’t get ready</string>
+
+    <!-- On the licences screen -->
+    <string name="licences_pe_core" translatable="false">Perception Encoder by Meta (search by description)</string>
+    <string name="licences_pe_core_note" translatable="false">Apache License 2.0, converted and stored in 8 bits</string>
+    <string name="licences_clip" translatable="false">CLIP word pieces by OpenAI</string>
+    <string name="licences_clip_note" translatable="false">MIT License</string>
+    <string name="licences_coco" translatable="false">COCO captions (to learn limits from)</string>
+    <string name="licences_coco_note" translatable="false">Data from cocodataset.org, CC BY 4.0, only numbers learnt from it</string>
+</resources>

@@ -30,6 +30,7 @@ import com.dculus.tepal.R
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.MediaThumbnail
 import com.dculus.tepal.core.ui.TepalAlbumSizes
+import com.dculus.tepal.core.ui.TepalAlbumsHomeSizes
 import com.dculus.tepal.core.ui.TepalSizes
 
 @Composable
@@ -145,21 +146,77 @@ internal fun AlbumCard(
     }
 }
 
-/** Rows of cards for a list that is not itself a grid. */
+/** Four covers fit in one row, or else two: three would leave one alone. */
+internal fun coverColumns(width: Dp): Int {
+    val four = TepalAlbumsHomeSizes.CoverMin * 4 + TepalAlbumSizes.CardGap * 3
+    return if (width >= four) 4 else 2
+}
+
+/** The first albums as large covers, with the name and count below. */
 @Composable
-internal fun CardRows(albums: List<AlbumEntry>, onOpen: (AlbumEntry) -> Unit, rows: Int, modifier: Modifier = Modifier) {
-    val large = isLargeText()
+internal fun CoverRows(albums: List<AlbumEntry>, onOpen: (AlbumEntry) -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val columns = cardColumns(maxWidth, large)
-        val shown = albums.take(columns * rows)
+        val columns = coverColumns(maxWidth)
+        val shown = albums.take(MAX_COVERS)
         val showPlaceRow = shown.any { it.place != null }
-        Column(verticalArrangement = Arrangement.spacedBy(TepalAlbumSizes.CardGap)) {
+        Column(verticalArrangement = Arrangement.spacedBy(TepalAlbumsHomeSizes.CoverRowGap)) {
             shown.chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(TepalAlbumSizes.CardGap)) {
-                    row.forEach { AlbumCard(it, onOpen, Modifier.weight(1f), showPlaceRow = showPlaceRow) }
+                    row.forEach { LargeCover(it, onOpen, showPlaceRow, Modifier.weight(1f)) }
                     repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                 }
             }
+        }
+    }
+}
+
+private const val MAX_COVERS = 4
+
+@Composable
+private fun LargeCover(album: AlbumEntry, onOpen: (AlbumEntry) -> Unit, showPlaceRow: Boolean, modifier: Modifier) {
+    val title = album.title()
+    val count = album.countText()
+    val description = listOfNotNull(title, count, album.placeText()).joinToString()
+    val open = stringResource(R.string.albums_open)
+    val titleLines = if (isLargeText()) 2 else 1
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        // Not clipped: a rounded corner here would cut the first letter of the count.
+        modifier
+            .clickable(onClickLabel = open) { onOpen(album) }
+            .clearAndSetSemantics {
+                contentDescription = description
+                role = Role.Button
+                onClick(open) {
+                    onOpen(album)
+                    true
+                }
+            },
+    ) {
+        Cover(
+            album.cover,
+            TepalAlbumsHomeSizes.CoverRadius,
+            Modifier.fillMaxWidth().aspectRatio(TepalAlbumsHomeSizes.COVER_ASPECT),
+        )
+        val inset = Modifier.padding(horizontal = TepalSizes.Space4)
+        Text(
+            title,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = titleLines,
+            overflow = TextOverflow.Ellipsis,
+            modifier = inset.padding(top = TepalSizes.Space8),
+        )
+        Text(count, style = MaterialTheme.typography.bodySmall, color = muted, modifier = inset)
+        if (showPlaceRow) {
+            Text(
+                album.shortPlaceText().orEmpty(),
+                style = MaterialTheme.typography.labelSmall,
+                color = muted,
+                minLines = 1,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = inset,
+            )
         }
     }
 }

@@ -10,6 +10,7 @@ import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaRepository
 import com.dculus.tepal.core.media.MediaState
 import com.dculus.tepal.core.media.PhotoAccess
+import com.dculus.tepal.core.models.ScanTurn
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -73,6 +74,7 @@ internal class DefaultFaceRepository(
     /** Changes to the library often come several at a time. */
     private val settleMillis: Long = 2_000,
     private val againMillis: Long = 1_000,
+    turn: ScanTurn = ScanTurn(),
 ) : FaceRepository {
     /** [left] of [total] photos have not been looked at. */
     private data class Progress(val total: Int, val left: Int)
@@ -102,6 +104,7 @@ internal class DefaultFaceRepository(
         cool = cool,
         work = scan,
         now = now,
+        turn = turn,
     )
 
     private val progress: StateFlow<Progress?> = on.flatMapLatest { on ->

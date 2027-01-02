@@ -19,9 +19,15 @@ import com.dculus.tepal.feature.albums.AllAlbumsRoute
 import com.dculus.tepal.feature.albums.CopyMoveRoute
 import com.dculus.tepal.feature.bin.BinRoute
 import com.dculus.tepal.feature.cleanup.CleanUpRoute
+import com.dculus.tepal.feature.clearer.ClearerRoute
 import com.dculus.tepal.feature.editor.EditorRoute
+import com.dculus.tepal.feature.memories.MemoriesRoute
+import com.dculus.tepal.feature.phototext.PhotoTextRoute
 import com.dculus.tepal.feature.places.PlacesRoute
+import com.dculus.tepal.feature.recap.RecapRoute
+import com.dculus.tepal.feature.privateshare.PrivateShareRoute
 import com.dculus.tepal.feature.settings.SettingsRoute
+import com.dculus.tepal.feature.swipe.SwipeRoute
 import com.dculus.tepal.feature.video.SmallerRoute
 import com.dculus.tepal.feature.video.TrimRoute
 import com.dculus.tepal.feature.viewer.ViewerRoute
@@ -44,6 +50,7 @@ private fun NavDestination.screen(): Screen? = when {
     hasRoute<PhotosRoute>() -> Screen.Photos
     hasRoute(TopLevelTab.Albums.route::class) -> Screen.Albums
     hasRoute(TopLevelTab.Search.route::class) -> Screen.Search
+    hasRoute<ToolsRoute>() -> Screen.Tools
     hasRoute<AllAlbumsRoute>() -> Screen.AllAlbums
     hasRoute<AlbumRoute>() -> Screen.Album
     hasRoute<AddPhotosRoute>() -> Screen.AddPhotos
@@ -55,6 +62,13 @@ private fun NavDestination.screen(): Screen? = when {
     hasRoute<PlacesRoute>() -> Screen.Places
     hasRoute<SettingsRoute>() -> Screen.Settings
     hasRoute<CleanUpRoute>() -> Screen.CleanUp
+    hasRoute<RecapRoute>() -> Screen.Recap
+    hasRoute<SwipeRoute>() -> Screen.Swipe
+    hasRoute<PrivateShareRoute>() -> Screen.PrivateShare
+    hasRoute<MemoriesRoute>() -> Screen.OnThisDay
+    hasRoute<PhotoTextRoute>() -> Screen.PhotoText
+    hasRoute<ClearerRoute>() -> Screen.Clearer
     // The People screens are left out on purpose: not even that face groups are used is counted.
+    // The same goes for the page about search by description.
     else -> null
 }

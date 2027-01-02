@@ -63,6 +63,10 @@ private val appFolders = setOf(
     "tiktok", "discord", "sharechat", "quickshare", "bluetooth",
 )
 
+/** Whether a folder path, as MediaStore writes it, is or is inside a screenshots folder. */
+internal fun isScreenshotFolder(relativePath: String): Boolean =
+    relativePath.split('/').any { it.equals("Screenshots", ignoreCase = true) }
+
 /** WhatsApp's folders, both the ordinary and the business app, wherever Android version put them. */
 internal fun isWhatsApp(relativePath: String): Boolean =
     relativePath.split('/').any { it.lowercase() in whatsAppFolders }

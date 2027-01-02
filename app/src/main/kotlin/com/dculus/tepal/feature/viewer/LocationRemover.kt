@@ -4,6 +4,9 @@ import android.content.Context
 import android.os.Build
 import androidx.exifinterface.media.ExifInterface
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.media.filterJpeg
+import com.dculus.tepal.core.media.filterPng
+import com.dculus.tepal.core.media.filterWebp
 import java.io.File
 import java.io.IOException
 import java.io.InputStream

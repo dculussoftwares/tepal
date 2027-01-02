@@ -1,5 +1,7 @@
 package com.dculus.tepal.feature.viewer
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.annotation.Keep
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -51,11 +53,18 @@ sealed interface ViewerSource {
     /** The photos that show all of these people. */
     @Serializable
     data class People(val ids: List<Long>) : ViewerSource
+
+    /**
+     * What a description found, in the order it was shown. Carried as ids, because asking the model again may give
+     * other photos, and not the words, which are kept nowhere. There are at most a few hundred.
+     */
+    @Serializable
+    data class Described(val ids: List<Long>) : ViewerSource
 }
 
 @Keep
 @Serializable
-enum class ViewerSourceKind { Library, Favourites, Album, Place, Group, Search, People }
+enum class ViewerSourceKind { Library, Favourites, Album, Place, Group, Search, People, Described }
 
 /** Flat, because type-safe navigation only takes simple values. Build it with [ViewerRoute.of]. */
 @Serializable
@@ -77,6 +86,7 @@ data class ViewerRoute(
             ViewerSourceKind.Group -> ViewerSource.Group(ids)
             ViewerSourceKind.Search -> ViewerSource.Search(query)
             ViewerSourceKind.People -> ViewerSource.People(ids)
+            ViewerSourceKind.Described -> ViewerSource.Described(ids)
         }
 
     companion object {
@@ -89,6 +99,7 @@ data class ViewerRoute(
             is ViewerSource.Group -> ViewerRoute(startId, ViewerSourceKind.Group, ids = source.ids)
             is ViewerSource.Search -> ViewerRoute(startId, ViewerSourceKind.Search, query = source.query)
             is ViewerSource.People -> ViewerRoute(startId, ViewerSourceKind.People, ids = source.ids)
+            is ViewerSource.Described -> ViewerRoute(startId, ViewerSourceKind.Described, ids = source.ids)
         }
     }
 }
@@ -104,6 +115,9 @@ class VideoActions(
     val onSaveFrame: (MediaItem, Long) -> Unit,
     val onMakeSmaller: (MediaItem) -> Unit,
 )
+
+/** Something another feature can do with an open photo, offered under "Tools for this photo". */
+class PhotoTool(@param:DrawableRes val icon: Int, @param:StringRes val label: Int, val onOpen: (MediaItem) -> Unit)
 
 private const val CLOSE_SCALE = 0.9f
 
@@ -123,6 +137,7 @@ fun NavGraphBuilder.viewerScreen(
     video: VideoActions? = null,
     search: SearchRepository? = null,
     faces: FaceRepository? = null,
+    photoTools: List<PhotoTool> = emptyList(),
 ) {
     composable<ViewerRoute>(
         enterTransition = { fadeIn() },
@@ -150,6 +165,6 @@ fun NavGraphBuilder.viewerScreen(
                 }
             },
         )
-        ViewerScreen(model, onBack, onEdit, onAddToAlbum, video)
+        ViewerScreen(model, onBack, onEdit, onAddToAlbum, video, photoTools)
     }
 }

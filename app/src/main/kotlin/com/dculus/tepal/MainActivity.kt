@@ -1,5 +1,6 @@
 package com.dculus.tepal
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -18,12 +19,14 @@ import com.dculus.tepal.core.media.AppVisibility
 import com.dculus.tepal.core.media.LocationPermission
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaRepository
+import com.dculus.tepal.core.memories.OpenRequests
 import com.dculus.tepal.core.ui.GridColumnPreference
 import com.dculus.tepal.core.ui.LocalGridColumns
 import com.dculus.tepal.core.ui.TepalTheme
 import com.dculus.tepal.core.ui.applyTheme
 import com.dculus.tepal.core.ui.look
 import com.dculus.tepal.core.ui.setThemeBarIcons
+import com.dculus.tepal.feature.memories.widget.openRequestOf
 import com.dculus.tepal.feature.photos.RootViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -40,6 +43,8 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var location: LocationPermission
 
+    @Inject lateinit var opens: OpenRequests
+
     private val root: RootViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +52,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Waiting for the settings too means the first frame already has the chosen theme.
         splash.setKeepOnScreenCondition { root.showWelcome.value == null || settings.settings.value == null }
+        // Not again after a rotation.
+        if (savedInstanceState == null) openRequestOf(intent)?.let { opens.pending.value = it }
         enableEdgeToEdge()
         // The bottom bar already draws behind the system buttons; a system scrim would tint it.
         window.isNavigationBarContrastEnforced = false
@@ -70,10 +77,15 @@ class MainActivity : ComponentActivity() {
             }
             TepalTheme(look) {
                 CompositionLocalProvider(LocalGridColumns provides gridColumns) {
-                    TepalRoot(root, repository, changes, settings)
+                    TepalRoot(root, repository, changes, settings, opens)
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openRequestOf(intent)?.let { opens.pending.value = it }
     }
 
     override fun onStart() {

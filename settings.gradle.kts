@@ -18,3 +18,5 @@ rootProject.name = "Tepal"
 include(":app")
 include(":baselineprofile")
 include(":facemodel")
+include(":textmodel")
+include(":describemodel")

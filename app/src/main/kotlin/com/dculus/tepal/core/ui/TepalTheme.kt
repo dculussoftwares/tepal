@@ -34,6 +34,9 @@ object TepalColors {
     val Divider = Color(0xFFD3D4D6)
     val MutedTextOnDark = Color(0xFFA9C2B0)
 
+    /** Under white words on a picture. */
+    val PictureShade = Color(0xC7000000)
+
     /** A switch that is off, as in design 23. */
     val SwitchOff = Color(0xFF7E867A)
 
@@ -494,6 +497,8 @@ object TepalViewerSizes {
     val RowGap = 12.dp
     val RowIconCircle = 44.dp
     val ActionCircle = 52.dp
+    val ToolTileRadius = 24.dp
+    val ToolCircle = 48.dp
     val CardRadius = 22.dp
     val CardPadding = 14.dp
     val HistogramHeight = 44.dp
@@ -569,7 +574,6 @@ object TepalAlbumSizes {
     val ListCoverRadius = 12.dp
     val ListRowHeight = 60.dp
     val ListPadding = 18.dp
-    val IconCircle = 40.dp
     val RadioSize = 26.dp
     val RadioBorder = 2.dp
     val ChipHeight = 48.dp
@@ -585,10 +589,6 @@ object TepalAlbumSizes {
 
 /** Clean up and its card on Albums (design 14). */
 object TepalCleanUpSizes {
-    val CardPaddingStart = 24.dp
-    val CardPadding = 18.dp
-    /** Bold text this large may be white on the hero green; the design's 15 is too small to read there. */
-    val CardTitle = 19.sp
     val Heart = 16.dp
     val Badge = 24.dp
 }
@@ -701,4 +701,227 @@ object TepalPeopleSizes {
     val IntroSideIcon = 38.dp
     val IntroTitle = 28.sp
     val IntroTitleLineHeight = 34.sp
+}
+
+object TepalToolSizes {
+    val CardRadius = 26.dp
+    val CardTextInset = 6.dp
+    val TitleTop = 14.dp
+    val ListPadding = 18.dp
+    val PictureRadius = 19.dp
+    val PictureHeight = 104.dp
+    val RowHeight = 64.dp
+    val RowCircle = 44.dp
+    val RowIcon = 20.dp
+}
+
+/** The Albums tab: the three tiles, the row of people and the large covers of My albums. */
+object TepalAlbumsHomeSizes {
+    val TileRadius = 24.dp
+    val TileCircle = 44.dp
+    val TileIcon = 20.dp
+    val TileGap = 6.dp
+    val Face = 72.dp
+    val FaceNameMax = 104.dp
+    val FaceGap = 12.dp
+    val CoverRadius = 26.dp
+    /** A cover is a little wider than it is high. */
+    const val COVER_ASPECT = 17f / 15f
+    val CoverMin = 150.dp
+    val CoverRowGap = 14.dp
+}
+
+/** Your year: the cards, the controls under them and the card on Tools. The card itself is drawn by its painter. */
+object TepalRecapSizes {
+    val CardHeight = 580.dp
+    val CardLeast = 360.dp
+    /** What the controls under the card take, so that most phones show both without scrolling. */
+    val Controls = 250.dp
+    val CardMarginWide = 40.dp
+    val Dot = 8.dp
+    val DotWide = 22.dp
+    val DotGap = 6.dp
+    val ToolCardHeight = 150.dp
+    val ShadeTop = 40.dp
+    val Shade = Color.Black.copy(alpha = 0.78f)
+    const val TOOL_PICTURE_PIXELS = 512
+}
+
+/** Swipe to clean: its card on Tools and its pages. */
+object TepalSwipeSizes {
+    val HeroHeight = 190.dp
+    val HeroStackWidth = 152.dp
+    val HeroStackHeight = 150.dp
+    val HeroPictureWidth = 92.dp
+    val HeroPictureHeight = 118.dp
+    val HeroPictureRadius = 18.dp
+    val HeroPictureStep = 29.dp
+    val HeroPictureDrop = 16.dp
+    const val HERO_PICTURE_TILT = 12f
+    const val HIDE_STACK_AT_FONT_SCALE = 1.5f
+
+    val ChipHeight = 48.dp
+    val RowHeight = 76.dp
+    val RowPicture = 56.dp
+    val RowPictureRadius = 16.dp
+    val RowsPadding = 18.dp
+
+    val ProgressHeight = 6.dp
+    val CardMaxWidth = 420.dp
+    const val CARD_SHAPE = 318f / 440f
+    val CardSide = 36.dp
+    val NextCardDrop = 14.dp
+    const val NEXT_CARD_SCALE = 0.94f
+    const val NEXT_CARD_ALPHA = 0.55f
+    const val TILT_DEGREES = 8f
+    /** The label is fully shown after this share of the card's width. */
+    const val LABEL_FULL_AT = 0.2f
+    const val SHADE_ALPHA = 0.7f
+    val ShadeHeight = 44.dp
+    val LabelHeight = 40.dp
+    /** Per second: a throw at least this fast decides. */
+    val Fling = 800.dp
+
+    val BigButton = 68.dp
+    val SmallButton = 52.dp
+    val BigButtonIcon = 28.dp
+    val ButtonGap = 6.dp
+    val ButtonTextMin = 8.sp
+
+    val ReviewBadge = 28.dp
+    val ReviewBadgeIcon = 16.dp
+
+    val DoneTop = 56.dp
+    val DoneMark = 76.dp
+    val DoneMarkIcon = 36.dp
+    val DoneNumber = 96.sp
+    val DoneNumberMin = 40.sp
+    val DoneTextWidth = 300.dp
+    val DoneButtonStroke = 1.5.dp
+    val RatingCircle = 44.dp
+}
+
+/** Private share: the photos over the sheet of switches. */
+object TepalShareSizes {
+    val PreviewRadius = 26.dp
+    val PreviewGap = 8.dp
+    val MinPreview = 220.dp
+    val SidePanelWidth = 360.dp
+    val RowHeight = 64.dp
+    val RowCircle = 44.dp
+    val RowIcon = 20.dp
+    val Outline = 2.dp
+    val OutlineDash = 6.dp
+    /** The most of the screen's height the sheet takes. */
+    const val PANEL_SHARE = 0.66f
+}
+
+/** "On this day": the row on Photos, its card on Tools and the story. */
+object TepalMemorySizes {
+    val CardWidth = 128.dp
+    val CardHeight = 156.dp
+    val CardRadius = 24.dp
+    val ToolCardHeight = 150.dp
+    val ToolCardRadius = 26.dp
+    val ShadeTop = 40.dp
+    /** Behind white words on a photo. */
+    val Shade = Color.Black.copy(alpha = 0.78f)
+    const val MOST_CARD_SCALE = 1.5f
+    const val OFF_ALPHA = 0.5f
+
+    val BarsTop = 14.dp
+    val BarsSide = 16.dp
+    val BarGap = 5.dp
+    val BarHeight = 4.dp
+    val BarRadius = 2.dp
+    const val BAR_TRACK_ALPHA = 0.4f
+    val HeaderStart = 20.dp
+    val HeaderEnd = 8.dp
+    val TextSide = 24.dp
+    val ButtonsSide = 20.dp
+    val ButtonsBottom = 24.dp
+    val TopShade = 190.dp
+    val BottomShade = 360.dp
+    val TopShadeColor = Color.Black.copy(alpha = 0.72f)
+    val BottomShadeColor = Color.Black.copy(alpha = 0.84f)
+    /** Below this height the big number is smaller. */
+    val CompactHeight = 560.dp
+    val Swipe = 48.dp
+    val BigNumber = 104.sp
+    val SmallNumber = 56.sp
+    val YearsText = 22.sp
+    val PlaceText = 28.sp
+    val PlaceLineHeight = 34.sp
+    val PlayButton = 72.dp
+}
+
+/** Copying the text in a photo. */
+object TepalPhotoTextSizes {
+    val PreviewPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 14.dp)
+    val PanelPadding = PaddingValues(start = 20.dp, top = 18.dp, end = 20.dp, bottom = 14.dp)
+    val Title = 18.sp
+    val TitleLineHeight = 24.sp
+    val Label = 14.sp
+    val LineRadius = 3.dp
+    val LineEdge = 2.dp
+    val ProgressHeight = 6.dp
+
+    /** The most of the screen's height that the panel takes. */
+    const val PANEL_SHARE = 0.52f
+    const val MARKED_ALPHA = 0.45f
+    const val CHOSEN_ALPHA = 0.6f
+    const val LEFT_ALPHA = 0.22f
+}
+
+/** The Search page and search by description. */
+object TepalDescribeSizes {
+    const val PLACES_ACROSS = 3
+    /** From this font scale on, place names need more room. */
+    const val LARGE_TEXT = 1.5f
+    val PlaceHeight = 96.dp
+    val PlaceNameTop = 30.dp
+    val OnlyMatchHeight = 300.dp
+
+    val RowHeight = 64.dp
+    val RowCircle = 44.dp
+    val RowIcon = 20.dp
+
+    val PictureWidth = 104.dp
+    val PictureHeight = 130.dp
+    val PictureEdge = 4.dp
+    val PictureIcon = 40.dp
+    /** How far the outer pictures go behind the middle one. */
+    val PictureAside = 11.dp
+    const val PICTURE_TILT = 9f
+    val ExampleWidth = 262.dp
+    val ExampleHeight = 50.dp
+    val IntroTitle = 28.sp
+    val IntroTitleLineHeight = 34.sp
+}
+
+/** Make clearer: the photo with its line, and the panel below it. */
+object TepalClearerSizes {
+    val HeaderPadding = PaddingValues(start = 4.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)
+    val CardPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 14.dp)
+    val PanelPadding = PaddingValues(start = 20.dp, top = 18.dp, end = 20.dp, bottom = 16.dp)
+    val SidePanelWidth = 340.dp
+    val TitleText = 18.sp
+    val TitleLineHeight = 24.sp
+    val NoteIcon = 16.dp
+
+    val Line = 3.dp
+    val ChipHeight = 32.dp
+    val ChipText = 13.sp
+
+    val Overview = 72.dp
+    val OverviewRadius = 12.dp
+    val OverviewFrame = 2.dp
+
+    /** The squares the card's picture is drawn with, on each side of its line. */
+    val ArtCoarse = 9.dp
+    val ArtFine = 1.dp
+    val ArtHandle = 20.dp
+
+    const val CHIP_ALPHA = 0.86f
+    const val PANEL_HEIGHT_SHARE = 0.55f
 }

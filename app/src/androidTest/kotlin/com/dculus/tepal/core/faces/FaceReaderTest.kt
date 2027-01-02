@@ -99,6 +99,21 @@ class FaceReaderTest {
 
     private fun read(item: MediaItem) = checkNotNull(reader.read(item))
 
+    /** The finder built into the app, which private share uses without face groups. */
+    @Test
+    fun theBuiltInFinderFindsAFace() {
+        val picture = createBitmap(1200, 900)
+        Canvas(picture).apply {
+            drawColor(Color.rgb(120, 140, 160))
+            face(400f, 450f, 260f)
+        }
+
+        val found = openFaceFinder(context).use { it.find(picture) }
+
+        assertEquals(1, found.size)
+        assertTrue(400f / 1200 > found[0].left && 400f / 1200 < found[0].right)
+    }
+
     @Test
     fun aFaceIsFoundWhereItIs() {
         val face = read(photo(picture(1200, 900) { face(400f, 450f, 300f) })).single()

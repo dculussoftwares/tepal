@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="private_share">Private share</string>
+    <string name="private_share_hint">Share without the place or camera</string>
+    <string name="private_share_promise">Tepal shares clean copies. Your photos stay as they are.</string>
+    <string name="private_share_promise_kept">Tepal shares copies. Your photos stay as they are.</string>
+
+    <string name="private_share_place">Remove the place</string>
+    <string name="private_share_place_hidden">Android hides the place from Tepal, so the copies are without it</string>
+    <string name="private_share_place_unknown">Where the photo was taken</string>
+    <string name="private_share_place_one">%1$s, and where on the map</string>
+    <plurals name="private_share_place_many">
+        <item quantity="one">%1$d town, and where on the map</item>
+        <item quantity="other">%1$d towns, and where on the map</item>
+    </plurals>
+    <string name="private_share_place_map">Where on the map</string>
+    <string name="private_share_place_none">No map position found. A hidden one is removed too</string>
+    <string name="private_share_place_none_kept">No map position found</string>
+    <string name="private_share_place_kept">The copies keep where on the map</string>
+
+    <string name="private_share_camera">Remove camera details</string>
+    <string name="private_share_camera_what">Phone model, date and settings</string>
+    <string name="private_share_camera_model">%1$s, date and settings</string>
+    <string name="private_share_camera_kept">The copies keep phone model, date and settings</string>
+
+    <string name="private_share_names">Change the file names</string>
+    <string name="private_share_names_one">Shares as photo-1</string>
+    <string name="private_share_names_two">Shares as photo-1, photo-2</string>
+    <string name="private_share_names_three">Shares as photo-1, photo-2, photo-3</string>
+    <string name="private_share_names_many">Shares as photo-1 to photo-%1$d</string>
+    <string name="private_share_names_kept">The names stay as they are</string>
+
+    <string name="private_share_blur">Blur faces</string>
+    <string name="private_share_blur_off">Hides faces in the copies</string>
+    <string name="private_share_looking">Looking for faces, %1$d of %2$d</string>
+    <plurals name="private_share_found">
+        <item quantity="one">%1$d face found</item>
+        <item quantity="other">%1$d faces found</item>
+    </plurals>
+    <string name="private_share_check">Check the photo: a face can be missed. Tap a face to leave it clear. Tap anywhere else to blur that spot.</string>
+    <string name="private_share_no_finder">Tepal cannot look for faces on this phone. Turn off Blur faces to share.</string>
+    <plurals name="private_share_not_looked">
+        <item quantity="one">%1$d photo could not be looked at and will not be shared.</item>
+        <item quantity="other">%1$d photos could not be looked at and will not be shared.</item>
+    </plurals>
+
+    <string name="private_share_still">Copies are still pictures: motion and HDR are left out.</string>
+    <string name="private_share_no_video">Videos cannot be cleaned yet, so they are left out.</string>
+    <string name="private_share_no_kind">Moving pictures, RAW and files Tepal cannot open are left out.</string>
+    <plurals name="private_share_gone">
+        <item quantity="one">%1$d photo is no longer there.</item>
+        <item quantity="other">%1$d photos are no longer there.</item>
+    </plurals>
+    <string name="private_share_nothing">There is no photo here that Tepal can make a clean copy of.</string>
+
+    <plurals name="private_share_title">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="private_share_button">
+        <item quantity="one">Share %1$d photo</item>
+        <item quantity="other">Share %1$d photos</item>
+    </plurals>
+    <string name="private_share_making">Making clean copies, %1$d of %2$d</string>
+    <string name="private_share_cancel">Cancel</string>
+    <string name="private_share_ok">OK</string>
+    <string name="private_share_no_space">There is not enough free space. Nothing was shared.</string>
+    <string name="private_share_no_app">No app here can take these photos.</string>
+    <string name="private_share_not_shared">Not shared</string>
+    <string name="private_share_failed_gone">%1$s: it is no longer there</string>
+    <string name="private_share_failed_memory">%1$s: too large for the free memory</string>
+    <string name="private_share_failed_check">%1$s: the copy did not pass the check</string>
+    <string name="private_share_failed_faces">%1$s: faces could not be looked for</string>
+    <string name="private_share_failed_open">%1$s: it could not be opened</string>
+    <plurals name="private_share_smaller">
+        <item quantity="one">%1$d copy is smaller than its photo, to fit in memory.</item>
+        <item quantity="other">%1$d copies are smaller than their photos, to fit in memory.</item>
+    </plurals>
+
+    <string name="private_share_preview">Photo %1$d of %2$d</string>
+    <string name="private_share_preview_failed">This photo cannot be shown.</string>
+    <string name="private_share_clear_face" tools:ignore="PluralsCandidate">Leave face %1$d clear</string>
+    <string name="private_share_blur_face">Blur face %1$d</string>
+    <string name="private_share_blur_middle">Blur a spot in the middle</string>
+    <string name="private_share_remove_spot">Remove blur spot %1$d</string>
+</resources>

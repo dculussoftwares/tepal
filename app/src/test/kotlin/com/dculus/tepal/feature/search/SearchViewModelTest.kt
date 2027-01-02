@@ -5,6 +5,9 @@ import org.junit.Assert.assertNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import java.io.File
+import com.dculus.tepal.core.describe.DescribeState
+import com.dculus.tepal.core.describe.Described
+import com.dculus.tepal.core.describe.FakeDescribeRepository
 import com.dculus.tepal.core.faces.person
 import com.dculus.tepal.core.faces.facesOn
 import com.dculus.tepal.core.faces.LinkFaceRepository
@@ -48,6 +51,7 @@ class SearchViewModelTest {
     private val repository = FakeRepository()
     private val saved = SavedStateHandle()
     private val faces = LinkFaceRepository()
+    private val describe = FakeDescribeRepository()
     private val settings = SettingsStore({ File.createTempFile("search", ".preferences_pb").apply { delete() } }, CoroutineScope(Dispatchers.Unconfined))
 
     @Before
@@ -67,10 +71,12 @@ class SearchViewModelTest {
         )
         val application = ApplicationProvider.getApplicationContext<Application>()
         val model = SearchViewModel(
-            repository, search, LocationPermission(application), saved, dispatcher, faces, settings,
+            repository, search, LocationPermission(application), saved, dispatcher, faces, settings, describe,
         )
         model.state.launchIn(backgroundScope)
         model.facesCard.launchIn(backgroundScope)
+        model.describeCard.launchIn(backgroundScope)
+        model.examples.launchIn(backgroundScope)
         return model
     }
 
@@ -200,5 +206,89 @@ class SearchViewModelTest {
         faces.state.value = FacesState.Getting(0, 1)
         settle()
         assertNull(model.facesCard.value)
+    }
+
+    private fun describing(vararg found: Pair<String, Described>) {
+        describe.state.value = DescribeState.On(2, 2, DescribeState.On.Activity.Done)
+        describe.found.value = mapOf(*found)
+    }
+
+    @Test
+    fun `sure results come first, and a description adds only other photos`() = runTest(dispatcher) {
+        repository.library.value = MediaState.Ready(listOf(item(1).copy(name = "cat.jpg"), item(2), item(3)))
+        describing("cat" to Described(best = listOf(item(1), item(2)), maybe = listOf(item(3))))
+        val model = model()
+        settle()
+        model.onQuery("cat")
+        advanceTimeBy(TYPING_MILLIS + 1)
+        runCurrent()
+        assertEquals(Answer.Found("cat", (model.answer() as Answer.Found).result), model.answer())
+        assertEquals(listOf(1L), (model.answer() as Answer.Found).result.items.map { it.id })
+
+        settle()
+        assertEquals(Described(listOf(item(2)), listOf(item(3))), (model.answer() as Answer.Found).described)
+    }
+
+    @Test
+    fun `words are read as a description only after a pause, and dates and types never are`() = runTest(dispatcher) {
+        library()
+        describing("a cat" to Described(best = listOf(item(2))))
+        val model = model()
+        settle()
+        for (words in listOf("a", "a c", "a ca")) {
+            model.onQuery(words)
+            advanceTimeBy(DESCRIBE_MILLIS / 2)
+        }
+        model.onQuery("a cat")
+        settle()
+        assertEquals(listOf("find a cat"), describe.calls)
+        assertEquals(listOf(2L), (model.answer() as Answer.Found).described.best.map { it.id })
+
+        model.onQuery("videos")
+        settle()
+        assertEquals(listOf("find a cat"), describe.calls)
+    }
+
+    @Test
+    fun `nothing is said to be missing before the description was read`() = runTest(dispatcher) {
+        library()
+        describing()
+        val model = model()
+        settle()
+        model.onQuery("zebra")
+        advanceTimeBy(TYPING_MILLIS + DESCRIBE_MILLIS)
+        runCurrent()
+        assertTrue(model.answer() is Answer.Start)
+        settle()
+        assertTrue(model.answer() is Answer.Nothing)
+
+        describe.found.value = mapOf("zebra" to Described(maybe = listOf(item(2))))
+        settle()
+        assertEquals(listOf(2L), (model.answer() as Answer.Found).described.maybe.map { it.id })
+    }
+
+    @Test
+    fun `examples are offered only while they find something`() = runTest(dispatcher) {
+        library()
+        val model = model()
+        settle()
+        assertEquals(emptyList<String>(), model.examples.value)
+
+        describing("Cat" to Described(best = listOf(item(2))), "Food" to Described(maybe = listOf(item(2))))
+        settle()
+        assertEquals(listOf("Cat"), model.examples.value)
+    }
+
+    @Test
+    fun `the card about descriptions shows while they are off, until it is closed`() = runTest(dispatcher) {
+        library()
+        val model = model()
+        settle()
+        assertTrue(model.describeCard.value)
+
+        model.closeDescribeCard()
+        settings.settings.first { it?.describeCardClosed == true }
+        settle()
+        assertEquals(false, model.describeCard.value)
     }
 }

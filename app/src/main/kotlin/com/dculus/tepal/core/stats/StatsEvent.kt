@@ -28,6 +28,13 @@ enum class Screen {
     Places,
     Search,
     VideoEditor,
+    Tools,
+    Swipe,
+    OnThisDay,
+    Recap,
+    PrivateShare,
+    PhotoText,
+    Clearer,
 }
 
 enum class Feature {
@@ -44,6 +51,11 @@ enum class Feature {
     VideoTrimmed,
     VideoMadeSmaller,
     FrameSaved,
+    SwipeCleaned,
+    PrivateShared,
+    RecapShared,
+    TextCopied,
+    MadeClearer,
 }
 
 enum class ErrorType {

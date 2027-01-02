@@ -51,6 +51,12 @@ repository variables `GCP_WIF_PROVIDER` and `GCP_PLAY_SA` name them.
 button, the store links in the structured data, and the text in `llms.txt`. Then send the sitemap to Google Search
 Console and Bing Webmaster Tools.
 
+## The first release with text in photos
+
+- The bundle has a second on-demand asset pack, `textmodel`. `-PbundleFaceModel=true` puts it inside an APK as well. Test
+  the download, the wait for Wi-Fi and Remove in Settings from the internal track: a debug build has the files inside
+  and never downloads.
+
 ## The first release with face groups
 
 - The bundle has a new on-demand asset pack, `facemodel`. It is delivered only through Play: an APK from a GitHub
@@ -60,3 +66,8 @@ Console and Bing Webmaster Tools.
   Console. The draft is in `docs/play/FORMS.md`.
 - Publish the updated privacy policy (`site/src/pages/privacy.astro`) before submitting, and check the Data safety answers in
   `docs/play/FORMS.md`.
+
+## The first release with search by description
+
+- One more on-demand asset pack, `describemodel`. `-PbundleFaceModel=true` puts both packs into an APK for outside Play.
+- Check what Play says the download is. The app says "about 72 MB", which is the pack compressed with gzip on a computer.

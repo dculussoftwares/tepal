@@ -56,6 +56,8 @@ class SearchRepository internal constructor(
 
     fun search(index: SearchIndex, query: String): SearchResult? = index.search(query, today())
 
+    fun mayDescribe(index: SearchIndex, query: String): Boolean = index.mayDescribe(query, today())
+
     /** The ids [query] finds, for as long as the library changes. */
     fun ids(query: String): Flow<Set<Long>> = index.map { found ->
         search(found, query)?.items.orEmpty().mapTo(HashSet()) { it.id }

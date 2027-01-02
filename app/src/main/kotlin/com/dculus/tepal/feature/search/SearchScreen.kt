@@ -64,7 +64,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.unit.dp
 import com.dculus.tepal.R
+import com.dculus.tepal.core.describe.DescribeState
 import com.dculus.tepal.core.faces.Person
 import com.dculus.tepal.core.media.Album
 import com.dculus.tepal.core.media.AlbumKey
@@ -109,6 +111,18 @@ internal data class SearchActions(
     val onOpenPerson: (Long) -> Unit = {},
     val onOpenPeople: () -> Unit = {},
     val onCloseFacesCard: () -> Unit = {},
+    /** The ids are everything the description found, in the order shown. */
+    val onOpenDescribed: (MediaItem, List<Long>) -> Unit = { _, _ -> },
+    /** The page about search by description. */
+    val onDescribe: () -> Unit = {},
+    val onCloseDescribeCard: () -> Unit = {},
+)
+
+/** What the page knows about search by description. */
+internal data class DescribeLook(
+    val state: DescribeState = DescribeState.Unknown,
+    val card: Boolean = false,
+    val examples: List<String> = emptyList(),
 )
 
 @Composable
@@ -120,10 +134,15 @@ internal fun SearchScreen(
     onSettings: () -> Unit,
     onOpenPerson: (Long) -> Unit,
     onOpenPeople: () -> Unit,
+    onOpenDescribed: (MediaItem, List<Long>) -> Unit,
+    onDescribe: () -> Unit,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val facesCard by viewModel.facesCard.collectAsStateWithLifecycle()
+    val describeState by viewModel.describeState.collectAsStateWithLifecycle()
+    val describeCard by viewModel.describeCard.collectAsStateWithLifecycle()
+    val examples by viewModel.examples.collectAsStateWithLifecycle()
     val context = LocalContext.current
     SearchContent(
         state = state,
@@ -140,8 +159,12 @@ internal fun SearchScreen(
             onOpenPerson,
             onOpenPeople,
             viewModel::closeFacesCard,
+            onOpenDescribed,
+            onDescribe,
+            viewModel::closeDescribeCard,
         ),
         facesCard = facesCard,
+        describe = DescribeLook(describeState, describeCard, examples),
     )
 }
 
@@ -153,10 +176,11 @@ internal fun SearchContent(
     selection: SelectionState,
     actions: SearchActions,
     facesCard: FacesCard? = null,
+    describe: DescribeLook = DescribeLook(),
 ) {
     val content = state as? SearchUiState.Content
     val found = content?.answer as? Answer.Found
-    val items = found?.result?.items.orEmpty()
+    val items = remember(found) { found?.run { result.items + described.best + described.maybe }.orEmpty() }
     // A photo that is no longer among the results must not stay selected out of sight.
     LaunchedEffect(content) {
         if (content == null) return@LaunchedEffect
@@ -174,7 +198,7 @@ internal fun SearchContent(
                             ScreenTitle(stringResource(R.string.tab_search)) { SettingsButton(actions.onSettings) }
                         }
                         if (content != null) Box(Modifier.padding(horizontal = TepalSizes.ScreenPadding)) {
-                            SearchBox(query, onQuery)
+                            SearchBox(query, onQuery, describes = describe.state is DescribeState.On)
                         }
                     }
                 },
@@ -205,18 +229,23 @@ internal fun SearchContent(
                     }
                 }
                 is SearchUiState.Content -> when (val answer = state.answer) {
-                    is Answer.Start -> Start(state.partial, answer.suggestions, facesCard, onQuery, actions)
+                    is Answer.Start -> Start(state.partial, answer.suggestions, facesCard, describe, onQuery, actions)
                     is Answer.Nothing -> MessagePage {
                         if (state.partial) PartialNote()
                         MessageCard(
                             R.drawable.ic_search,
                             stringResource(R.string.search_nothing_title),
-                            stringResource(R.string.search_nothing_body) +
+                            stringResource(
+                                if (describe.state is DescribeState.On) R.string.describe_nothing else R.string.search_nothing_body,
+                            ) +
                                 if (answer.placesUnknown) " " + stringResource(R.string.search_nothing_no_places) else "",
                             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         )
+                        if (describe.state is DescribeState.On && describe.state.checked < describe.state.total) {
+                            SoFar(describe.state)
+                        }
                     }
-                    is Answer.Found -> Results(state.partial, answer.query, answer.result, selection, actions)
+                    is Answer.Found -> Results(state.partial, answer, items, describe.state, selection, actions)
                 }
             }
         }
@@ -224,7 +253,7 @@ internal fun SearchContent(
 }
 
 @Composable
-private fun SearchBox(query: String, onQuery: (String) -> Unit) {
+private fun SearchBox(query: String, onQuery: (String) -> Unit, describes: Boolean) {
     val focus = LocalFocusManager.current
     TextField(
         value = query,
@@ -232,7 +261,12 @@ private fun SearchBox(query: String, onQuery: (String) -> Unit) {
         singleLine = true,
         shape = CircleShape,
         textStyle = MaterialTheme.typography.bodyLarge,
-        placeholder = { Text(stringResource(R.string.search_hint), style = MaterialTheme.typography.bodyLarge) },
+        placeholder = {
+            Text(
+                stringResource(if (describes) R.string.describe_hint else R.string.search_hint),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        },
         leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
         trailingIcon = if (query.isEmpty()) {
             null
@@ -278,6 +312,7 @@ private fun Start(
     partial: Boolean,
     suggestions: Suggestions,
     facesCard: FacesCard?,
+    describe: DescribeLook,
     onQuery: (String) -> Unit,
     actions: SearchActions,
 ) {
@@ -296,17 +331,22 @@ private fun Start(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = TepalSizes.ScreenPadding, vertical = TepalSizes.Space12),
     ) {
-        when (facesCard) {
+        if (describe.card) DescribeCard(actions.onDescribe, actions.onCloseDescribeCard)
+        DescribeProgress(describe.state, actions.onDescribe)
+        // One offer at a time, so that the page is not all cards.
+        when (facesCard.takeIf { !describe.card }) {
             FacesCard.Offer -> OfferCard(actions.onOpenPeople, actions.onCloseFacesCard)
             FacesCard.NamePeople -> NameRow(actions.onOpenPeople, actions.onCloseFacesCard)
             null -> Unit
         }
         if (partial) PartialNote()
+        Chips(stringResource(R.string.describe_chips), describe.examples, onQuery)
         Faces(suggestions.people, onQuery)
-        Chips(stringResource(R.string.search_places), suggestions.places, onQuery)
-        Chips(stringResource(R.string.search_albums), suggestions.albums, onQuery)
-        Chips(stringResource(R.string.search_years), suggestions.years.map { "$it" }, onQuery)
-        Chips(stringResource(R.string.search_kinds), kinds, onQuery)
+        if (suggestions.places.isNotEmpty()) {
+            Heading(stringResource(R.string.search_places))
+            PlaceTiles(suggestions.places, actions.onOpenPlace)
+        }
+        Chips(stringResource(R.string.describe_years_and_types), suggestions.years.map { "$it" } + kinds, onQuery)
     }
 }
 
@@ -346,12 +386,16 @@ private fun Chips(title: String, words: List<String>, onQuery: (String) -> Unit)
 @Composable
 private fun Results(
     partial: Boolean,
-    query: String,
-    result: SearchResult,
+    found: Answer.Found,
+    /** Everything shown, in order. */
+    all: List<MediaItem>,
+    describeState: DescribeState,
     selection: SelectionState,
     actions: SearchActions,
 ) {
+    val (query, result, described) = found
     val items = result.items
+    val describedIds = remember(described) { (described.best + described.maybe).map { it.id } }
     val state = rememberLazyGridState()
     val focus = LocalFocusManager.current
     // New words start at the top; coming back from the viewer stays put.
@@ -388,7 +432,7 @@ private fun Results(
                 verticalArrangement = Arrangement.spacedBy(TepalSizes.TileGap),
                 modifier = Modifier
                     .fillMaxSize()
-                    .dragSelect(state, selection, items, TepalSizes.PhotoGridPadding)
+                    .dragSelect(state, selection, all, TepalSizes.PhotoGridPadding)
                     .pinchToResizeGrid(pinch, columns),
             ) {
                 val wide: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
@@ -406,7 +450,7 @@ private fun Results(
                 if (result.albums.isNotEmpty()) {
                     item(key = "albums", span = wide) { Albums(result.albums, actions.onOpenAlbum) }
                 }
-                item(key = "count", span = wide) {
+                if (items.isNotEmpty() || described.isEmpty) item(key = "count", span = wide) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.padding(
@@ -437,6 +481,23 @@ private fun Results(
                         Modifier.aspectRatio(1f),
                     )
                 }
+                described(
+                    described,
+                    describeState,
+                    firstButton = if (items.isEmpty() && !selection.active) ({ SelectButton(selection::start) }) else null,
+                    tile = { item, modifier, large ->
+                        PhotoTile(
+                            item,
+                            date(item)?.let(labels::date) ?: noDate,
+                            labels.length(item.durationMillis),
+                            selection,
+                            { actions.onOpenDescribed(it, describedIds) },
+                            modifier,
+                            radius = if (large) TepalRadii.LargePhoto else 0.dp,
+                        )
+                    },
+                    small = Modifier.aspectRatio(1f),
+                )
             }
             FastScroller(
                 state,

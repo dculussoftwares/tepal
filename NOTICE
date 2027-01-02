@@ -29,3 +29,28 @@ YuNet face detection model (facemodel/src/main/assets/faces/face_finder.tflite)
 Copyright (c) 2020 Shiqi Yu
 From OpenCV Zoo (https://github.com/opencv/opencv_zoo). Licensed under the MIT License.
 Converted to LiteRT by tools/faces/convert.py.
+
+PP-OCR text detection and recognition models (textmodel/src/main/assets/text)
+Copyright (c) PaddlePaddle Authors
+From PaddleOCR (https://github.com/PaddlePaddle/PaddleOCR). Licensed under the Apache License, Version 2.0.
+Converted to LiteRT with 16-bit and 8-bit weights by tools/text/convert.py.
+
+Perception Encoder PE-Core-S16-384 (describemodel/src/main/assets/describe/see.tflite and read.tflite)
+By Meta Platforms, Inc. and affiliates (https://huggingface.co/facebook/PE-Core-S16-384).
+Licensed under the Apache License, Version 2.0.
+Converted to LiteRT with 8-bit weights by tools/describe/convert.py.
+
+CLIP word pieces (describemodel/src/main/assets/describe/pieces.txt)
+Copyright (c) 2021 OpenAI
+From CLIP (https://github.com/openai/CLIP). Licensed under the MIT License.
+
+Limits for search by description (describemodel/src/main/assets/describe/limits.bin)
+Learnt from the captions of the COCO dataset (https://cocodataset.org),
+licensed under Creative Commons Attribution 4.0
+(https://creativecommons.org/licenses/by/4.0/), by tools/describe/measure.py.
+
+Real-ESRGAN enlarging model (app/src/main/assets/clearer/clearer.tflite)
+Copyright (c) 2021, Xintao Wang
+From https://github.com/xinntao/Real-ESRGAN, realesr-general-wdn-x4v3.pth.
+Licensed under the BSD 3-Clause License; see app/src/main/res/raw/licence_bsd_3_real_esrgan.txt.
+Changed and converted to LiteRT by tools/clearer/convert.py.

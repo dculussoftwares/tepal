@@ -3,6 +3,7 @@ package com.dculus.tepal.core.faces
 import android.util.Log
 import com.dculus.tepal.core.data.FaceVersion
 import com.dculus.tepal.core.media.MediaItem
+import com.dculus.tepal.core.models.ScanTurn
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
@@ -36,6 +37,7 @@ internal class FaceScanner(
     private val cool: suspend () -> Unit,
     private val work: CoroutineDispatcher,
     private val now: () -> Long,
+    private val turn: ScanTurn = ScanTurn(),
 ) {
     enum class End { AllChecked, TimeUp, NotAllowed, Failed, Busy }
 
@@ -55,7 +57,7 @@ internal class FaceScanner(
     suspend fun run(millis: Long = Long.MAX_VALUE, wait: Boolean = true): End {
         if (wait) lock.lock() else if (!lock.tryLock()) return End.Busy
         return try {
-            checkAlone(millis)
+            turn.first { checkAlone(millis) }
         } finally {
             lock.unlock()
         }

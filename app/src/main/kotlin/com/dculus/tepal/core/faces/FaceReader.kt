@@ -2,19 +2,14 @@ package com.dculus.tepal.core.faces
 
 import android.content.ContentResolver
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ImageDecoder
-import android.graphics.Matrix
-import android.graphics.Paint
 import android.graphics.Rect
 import android.util.Size
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.scale
 import com.dculus.tepal.core.media.MediaItem
 import java.io.Closeable
 import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import kotlin.math.max
 import kotlin.math.min
@@ -34,7 +29,7 @@ internal interface FaceReader : Closeable {
 internal class ModelFiles(val finder: ByteBuffer, val print: ByteBuffer)
 
 internal class LiteRtFaceReader(private val resolver: ContentResolver, files: ModelFiles, threads: Int) : FaceReader {
-    private val finder = Interpreter(files.finder, Interpreter.Options().setNumThreads(threads))
+    private val finder = Finder(files.finder, threads)
 
     // Without XNNPACK, which in LiteRT 2.5.0 stays on one thread whatever it is told. With four threads the plain kernels
     // take half the time and give the same prints (0.999 alike).
@@ -45,19 +40,12 @@ internal class LiteRtFaceReader(private val resolver: ContentResolver, files: Mo
         throw e
     }
 
-    private val finderIn = floats(FINDER_SIZE * FINDER_SIZE * 3)
-    private val finderOut = floats(FINDER_ROWS * FINDER_COLUMNS)
     private val printIn = floats(FACE_SIZE * FACE_SIZE * 3)
     private val printOut = floats(PRINT_SIZE)
-    private val answer = FloatArray(FINDER_ROWS * FINDER_COLUMNS)
 
-    private val square = createBitmap(FINDER_SIZE, FINDER_SIZE)
-    private val squarePixels = IntArray(FINDER_SIZE * FINDER_SIZE)
-    private val squareValues = FloatArray(FINDER_SIZE * FINDER_SIZE * 3)
     private val aligned = createBitmap(FACE_SIZE, FACE_SIZE)
     private val alignedPixels = IntArray(FACE_SIZE * FACE_SIZE)
     private val alignedValues = FloatArray(FACE_SIZE * FACE_SIZE * 3)
-    private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
 
     override fun read(item: MediaItem): List<ReadFace>? = try {
         look(item)
@@ -78,7 +66,7 @@ internal class LiteRtFaceReader(private val resolver: ContentResolver, files: Mo
         // From here on one unit is one pixel of [picture].
         val toFull = full.width.toFloat() / picture.width
         val levels = Levels(picture)
-        val faces = find(levels)
+        val faces = finder.find(levels, FOUND)
             .filter { it.size * toFull >= SMALLEST }
             .sortedByDescending { it.size }
             .take(MOST_FACES)
@@ -121,60 +109,6 @@ internal class LiteRtFaceReader(private val resolver: ContentResolver, files: Mo
             good = length >= CLEAR && face.score >= SURE && pixels >= LARGE && sideways(face.points) <= FRONT,
             print = print,
         )
-    }
-
-    private fun find(levels: Levels): List<FoundFace> {
-        val picture = levels.first
-        val longest = max(picture.width, picture.height)
-        val whole = look(levels, 0, 0, longest)
-        val smallest = whole.minOfOrNull { it.size * FINDER_SIZE / longest }
-            // A face that fills the picture is too large for the finder: step back and look again.
-            ?: return look(levels, 0, 0, longest * 2)
-        // Where there are small faces there are often more that the first look missed.
-        if (smallest >= SMALL_IN_FINDER || longest <= FINDER_SIZE * 5 / 4) return whole
-        val side = max(FINDER_SIZE, longest / 2)
-        val near = tiles(picture.width, picture.height, side).flatMap { (left, top) -> look(levels, left, top, side) }
-        return withoutRepeats(whole + near)
-    }
-
-    /** Looks at the square of [side] pixels from [left], [top], which may reach beyond the picture. */
-    private fun look(levels: Levels, left: Int, top: Int, side: Int): List<FoundFace> {
-        val scale = FINDER_SIZE.toFloat() / side
-        draw(levels, Turn(scale, 0f, -left * scale, -top * scale), square)
-        square.getPixels(squarePixels, 0, FINDER_SIZE, 0, 0, FINDER_SIZE, FINDER_SIZE)
-        var at = 0
-        for (pixel in squarePixels) {
-            squareValues[at++] = Color.blue(pixel).toFloat()
-            squareValues[at++] = Color.green(pixel).toFloat()
-            squareValues[at++] = Color.red(pixel).toFloat()
-        }
-        run(finder, finderIn, squareValues, finderOut, answer)
-        return facesIn(answer, FOUND).map { it.moved(1 / scale, left.toFloat(), top.toFloat()) }
-    }
-
-    private fun run(model: Interpreter, input: FloatBuffer, values: FloatArray, output: FloatBuffer, into: FloatArray) {
-        input.clear()
-        input.put(values)
-        input.rewind()
-        output.clear()
-        model.run(input, output)
-        output.rewind()
-        output.get(into)
-    }
-
-    private fun draw(levels: Levels, turn: Turn, into: Bitmap) {
-        val (bitmap, reduced) = levels.forScale(turn.scale)
-        val matrix = Matrix().apply {
-            setValues(
-                floatArrayOf(
-                    turn.a * reduced.first, -turn.b * reduced.second, turn.left,
-                    turn.b * reduced.first, turn.a * reduced.second, turn.top,
-                    0f, 0f, 1f,
-                ),
-            )
-        }
-        into.eraseColor(Color.BLACK)
-        Canvas(into).drawBitmap(bitmap, matrix, smooth)
     }
 
     private class Closer(val levels: Levels, val scale: Float, val left: Float, val top: Float)
@@ -223,28 +157,7 @@ internal class LiteRtFaceReader(private val resolver: ContentResolver, files: Mo
         printer.close()
     }
 
-    /** A picture and its halves. Drawing from a much larger picture would skip pixels and make faces look rough. */
-    private class Levels(val first: Bitmap) {
-        private val halves = arrayListOf(first)
-
-        /** The bitmap to draw at [scale], and how many pixels of [first] one of its pixels stands for. */
-        fun forScale(scale: Float): Pair<Bitmap, Pair<Float, Float>> {
-            var level = 0
-            var left = scale
-            while (left <= 0.5f && halves[level].width > 2 && halves[level].height > 2) {
-                left *= 2
-                level++
-                if (level == halves.size) halves += halves[level - 1].let { it.scale(it.width / 2, it.height / 2) }
-            }
-            val bitmap = halves[level]
-            return bitmap to (first.width.toFloat() / bitmap.width to first.height.toFloat() / bitmap.height)
-        }
-    }
-
     private companion object {
-        fun floats(count: Int): FloatBuffer =
-            ByteBuffer.allocateDirect(count * Float.SIZE_BYTES).order(ByteOrder.nativeOrder()).asFloatBuffer()
-
         /** The longer side of the picture faces are looked for in, at least. */
         const val PICTURE_SIZE = 1600
 
@@ -253,9 +166,6 @@ internal class LiteRtFaceReader(private val resolver: ContentResolver, files: Mo
 
         /** The finder's score from which something counts as a face. */
         const val FOUND = 0.7f
-
-        /** Below this many pixels of the finder's picture, it is worth looking closer. */
-        const val SMALL_IN_FINDER = 56f
 
         /** In pixels of the file. Anything smaller has no features to compare. */
         const val SMALLEST = 32f

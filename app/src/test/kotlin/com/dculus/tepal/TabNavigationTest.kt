@@ -49,11 +49,12 @@ class TabNavigationTest {
     private fun text(id: Int) = compose.activity.getString(id)
 
     @Test
-    fun `there are exactly three tabs, Photos, Albums and Search`() {
-        compose.onAllNodes(isTab).assertCountEquals(3)
+    fun `there are exactly four tabs, Photos, Albums, Search and Tools`() {
+        compose.onAllNodes(isTab).assertCountEquals(4)
         tab(R.string.tab_photos).assertHeightIsAtLeast(TepalSizes.MinTouchTarget)
         tab(R.string.tab_albums).assertHeightIsAtLeast(TepalSizes.MinTouchTarget)
         tab(R.string.tab_search).assertHeightIsAtLeast(TepalSizes.MinTouchTarget)
+        tab(R.string.tab_tools).assertHeightIsAtLeast(TepalSizes.MinTouchTarget)
     }
 
     @Test

@@ -9,10 +9,10 @@ import com.dculus.tepal.core.data.FacePhoto
 import com.dculus.tepal.core.data.NotInPhoto
 import com.dculus.tepal.core.data.NotSame
 import com.dculus.tepal.core.data.TepalDatabase
+import com.dculus.tepal.core.data.scrub
 import com.dculus.tepal.core.media.MediaItem
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -332,18 +332,7 @@ internal class FaceStore(
             grouping = null
             try {
                 database.withTransaction { dao.removeAll() }
-                val db = database.openHelper.writableDatabase
-                // Gives the space back too. It needs some to do so, and the rows are overwritten without it.
-                try {
-                    db.execSQL("VACUUM")
-                } catch (_: Exception) {
-                    // Then the file keeps its size, with nothing in it.
-                }
-                // The log beside the database still holds the rows until it is emptied. Not possible while someone reads.
-                (1..TRIES).any { attempt ->
-                    if (attempt > 1) delay(BETWEEN_TRIES)
-                    db.query("PRAGMA wal_checkpoint(TRUNCATE)").use { !it.moveToFirst() || it.getInt(0) == 0 }
-                }
+                database.scrub()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -383,9 +372,6 @@ internal class FaceStore(
 
         /** SQLite takes at most 999 values in one statement on older phones. */
         private const val AT_ONCE = 500
-
-        private const val TRIES = 10
-        private const val BETWEEN_TRIES = 100L
 
         private const val SAME_PLACE = 0.4f
         private const val SAME_LOOK = 0.5f

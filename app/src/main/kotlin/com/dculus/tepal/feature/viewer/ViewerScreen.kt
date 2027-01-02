@@ -92,6 +92,7 @@ fun ViewerScreen(
     onEdit: ((MediaItem) -> Unit)?,
     onAddToAlbum: ((MediaItem) -> Unit)?,
     video: VideoActions? = null,
+    photoTools: List<PhotoTool> = emptyList(),
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     val launcher = rememberMediaRequestLauncher()
@@ -109,7 +110,7 @@ fun ViewerScreen(
         }
     }
     // Sheets follow the app's theme: white in Day, as designed.
-    ViewerSheets(model, state, onAddToAlbum, video)
+    ViewerSheets(model, state, onAddToAlbum, video, photoTools)
 }
 
 /** Light icons while the viewer is open, and no system bars at all while the controls are hidden. */

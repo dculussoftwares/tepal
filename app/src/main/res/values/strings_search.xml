@@ -5,8 +5,6 @@
     <string name="search_clear">Clear search</string>
     <string name="search_places">Places</string>
     <string name="search_albums">Albums</string>
-    <string name="search_years">Years</string>
-    <string name="search_kinds">Types</string>
     <!-- These three are also searched for, so they must stay words the search understands. -->
     <string name="search_videos">Videos</string>
     <string name="search_favourites">Favourites</string>

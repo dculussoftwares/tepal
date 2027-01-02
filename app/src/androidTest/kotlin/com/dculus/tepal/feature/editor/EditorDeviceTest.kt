@@ -42,7 +42,7 @@ import com.dculus.tepal.feature.editor.edit.SavePlan
 import com.dculus.tepal.feature.editor.edit.TextColour
 import com.dculus.tepal.feature.editor.edit.TextItem
 import com.dculus.tepal.feature.editor.edit.TextPainter
-import com.dculus.tepal.feature.editor.edit.maxOutputPixels
+import com.dculus.tepal.core.media.maxOutputPixels
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException

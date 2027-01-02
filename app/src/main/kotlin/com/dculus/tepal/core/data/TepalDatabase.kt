@@ -17,8 +17,10 @@ import androidx.room.RoomDatabase
         FacePerson::class,
         NotInPhoto::class,
         NotSame::class,
+        SwipeChoice::class,
+        PhotoMeaning::class,
     ],
-    version = 4,
+    version = 5,
 )
 abstract class TepalDatabase : RoomDatabase() {
     abstract fun journal(): JournalDao
@@ -32,4 +34,8 @@ abstract class TepalDatabase : RoomDatabase() {
     abstract fun photoSpots(): PhotoSpotDao
 
     abstract fun faces(): FaceDao
+
+    abstract fun swipeChoices(): SwipeChoiceDao
+
+    abstract fun photoMeanings(): PhotoMeaningDao
 }
