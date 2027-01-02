@@ -14,6 +14,7 @@ import com.dculus.tepal.core.ui.FaceFetcher
 import com.dculus.tepal.core.ui.FaceKeyer
 import com.dculus.tepal.core.ui.ThumbnailFetcher
 import com.dculus.tepal.core.ui.ThumbnailKeyer
+import com.dculus.tepal.feature.memories.widget.WidgetKeeper
 import com.dculus.tepal.feature.video.clearVideoLeftovers
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -27,7 +28,9 @@ class TepalApp :
 
     @Inject lateinit var faces: FaceStarter
 
-    /** WorkManager is started by its first use, not with the app: only face groups need it. */
+    @Inject lateinit var widgets: WidgetKeeper
+
+    /** WorkManager is started by its first use, not with the app: only face groups and widgets need it. */
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setMinimumLoggingLevel(Log.ERROR).build()
 
@@ -38,6 +41,7 @@ class TepalApp :
         startFileRecovery(this)
         clearVideoLeftovers(cacheDir)
         faces.start()
+        widgets.start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

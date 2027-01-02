@@ -20,6 +20,7 @@ import com.dculus.tepal.feature.albums.CopyMoveRoute
 import com.dculus.tepal.feature.bin.BinRoute
 import com.dculus.tepal.feature.cleanup.CleanUpRoute
 import com.dculus.tepal.feature.editor.EditorRoute
+import com.dculus.tepal.feature.memories.MemoriesRoute
 import com.dculus.tepal.feature.places.PlacesRoute
 import com.dculus.tepal.feature.settings.SettingsRoute
 import com.dculus.tepal.feature.video.SmallerRoute
@@ -56,6 +57,7 @@ private fun NavDestination.screen(): Screen? = when {
     hasRoute<PlacesRoute>() -> Screen.Places
     hasRoute<SettingsRoute>() -> Screen.Settings
     hasRoute<CleanUpRoute>() -> Screen.CleanUp
+    hasRoute<MemoriesRoute>() -> Screen.OnThisDay
     // The People screens are left out on purpose: not even that face groups are used is counted.
     else -> null
 }

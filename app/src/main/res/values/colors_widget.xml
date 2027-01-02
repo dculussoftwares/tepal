@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widgets are drawn by the launcher, so their colours must be resources. Mirrors TepalTheme.kt. -->
+<resources>
+    <color name="widget_card">#FFFFFF</color>
+    <color name="widget_ink">#163D22</color>
+    <color name="widget_card_day">#FFFFFF</color>
+    <color name="widget_card_night">#1D1D20</color>
+    <color name="widget_card_tepal">#163D22</color>
+    <color name="widget_on_photo">#FFFFFF</color>
+    <color name="widget_shade">#C7000000</color>
+</resources>

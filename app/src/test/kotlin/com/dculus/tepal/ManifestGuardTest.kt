@@ -63,6 +63,20 @@ class ManifestGuardTest {
     }
 
     @Test
+    fun `the widgets add receivers only Android can reach, and one page for the home screen app`() {
+        manifests.forEach { manifest ->
+            fun exported(tag: String) = manifest.getElementsByTagName(tag).let { nodes ->
+                (0 until nodes.length).map { nodes.item(it) as Element }
+                    .filter { "feature.memories" in it.getAttribute("android:name") }
+                    .associate { it.getAttribute("android:name").substringAfterLast('.') to it.getAttribute("android:exported") }
+            }
+
+            assertEquals(mapOf("OnThisDayWidget" to "false", "AlbumWidget" to "false"), exported("receiver"))
+            assertEquals(mapOf("WidgetSetupActivity" to "true"), exported("activity"))
+        }
+    }
+
+    @Test
     fun `Firebase cannot start by itself`() {
         manifests.forEach { manifest ->
             val providers = manifest.named("provider")

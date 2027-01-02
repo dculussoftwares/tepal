@@ -80,6 +80,7 @@ fun PhotosScreen(
     onOpenPeople: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PhotosViewModel = hiltViewModel(),
+    memories: (@Composable (enabled: Boolean) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val theme by viewModel.theme.collectAsStateWithLifecycle()
@@ -124,6 +125,7 @@ fun PhotosScreen(
         placeNames = { placeNames.value },
         theme = theme,
         peopleCard = peopleCard,
+        memories = memories,
     )
 }
 
@@ -138,6 +140,7 @@ internal fun PhotosContent(
     placeNames: () -> Map<Long, PlaceName> = { emptyMap() },
     theme: ThemeChoice = ThemeChoice.System,
     peopleCard: Boolean = false,
+    memories: (@Composable (enabled: Boolean) -> Unit)? = null,
 ) {
     var choosingTheme by rememberSaveable { mutableStateOf(false) }
     // There is nothing to select on these screens, and no way to leave selection from them.
@@ -164,7 +167,7 @@ internal fun PhotosContent(
                 }
             }
             is PhotosUiState.Empty -> Empty(state, canChooseSome, actions)
-            is PhotosUiState.Content -> Library(state, selection, canChooseSome, actions, placeNames, peopleCard)
+            is PhotosUiState.Content -> Library(state, selection, canChooseSome, actions, placeNames, peopleCard, memories)
         }
     }
     if (choosingTheme) {
@@ -250,6 +253,7 @@ private fun Library(
     actions: PhotosActions,
     placeNames: () -> Map<Long, PlaceName>,
     peopleCard: Boolean,
+    memories: (@Composable (enabled: Boolean) -> Unit)?,
 ) {
     val timeline = state.timeline
     var view by rememberSaveable { mutableStateOf(PhotosView.Days) }
@@ -261,7 +265,8 @@ private fun Library(
     val leading = if (state.partial) 1 else 0
 
     // A lazy list holds on to what was first on screen. At the top, new photos must show instead.
-    remember(timeline, peopleCard) {
+    // The memories row is above the days: at the top it comes into view, further down nothing moves.
+    remember(timeline, peopleCard, memories != null) {
         Snapshot.withoutReadObservation {
             if (daysState.isAtTop()) daysState.requestScrollToItem(0)
             if (monthsState.firstVisibleItemIndex == 0 && monthsState.firstVisibleItemScrollOffset == 0) {
@@ -290,6 +295,8 @@ private fun Library(
         null
     }
 
+    val row: (@Composable () -> Unit)? = memories?.let { show -> { show(!selection.active) } }
+
     // Selecting happens among the photos themselves; the view chosen before comes back afterwards.
     val shown = if (selection.active) PhotosView.Days else view
     Swap(
@@ -300,7 +307,7 @@ private fun Library(
     val pinch = rememberPinchGridState()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val columns = rememberGridColumns(maxWidth)
-        val above = leading + if (offer != null) 1 else 0
+        val above = leading + listOfNotNull(offer, row).size
         val index = remember(timeline, columns.count, above) { DaysIndex(timeline.days, columns.count, above) }
         when (shown) {
             PhotosView.Days ->
@@ -309,6 +316,7 @@ private fun Library(
                     gridModifier = Modifier.pinchToResizeGrid(pinch, columns),
                     placeNames = placeNames,
                     offer = offer,
+                    memories = row,
                 )
             PhotosView.Months -> MonthsList(timeline.months, monthsState, labels, banner, onMonth = { i ->
                 val month = timeline.months[i].month

@@ -170,6 +170,19 @@ on screen, and can be deleted at any time without losing anything. None of it le
 - `swipe_choice` and `photo_meaning` are tables of version 5. The first holds only notes about what to keep or bin; the
   second can be thrown away and read again, and is emptied when search by description is turned off.
 
+## On this day and widgets
+
+- `core/memories` works out the memories. `MemoriesRepository` is the only place that applies what was hidden, so the
+  row on Photos, the story, the card on Tools and the "On this day" widget always agree. Anything else that shows
+  memories must take them from there.
+- A hidden place or person also keeps the ids it covered then, so it stays hidden without location access or face
+  groups. Hidden things are in a DataStore file of their own; if it cannot be read, no memory is shown.
+- The album widget shows the album the person chose, and does not follow what was hidden from On this day.
+- The widgets are plain `RemoteViews` (Glance cannot use the app's font). A phone without a widget must not start
+  WorkManager for them or read anything for them.
+- A widget asks for a page through `OpenRequests`, which the app's navigation takes.
+- No network, statistics (beyond the screen being opened) or logs: a test reads the sources to keep it so.
+
 ## Delete and undo
 
 - A screen may hand `SelectionScaffold` a `beforeDelete` check that holds items back just before Android is asked.
