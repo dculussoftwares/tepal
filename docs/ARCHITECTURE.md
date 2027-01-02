@@ -170,6 +170,19 @@ on screen, and can be deleted at any time without losing anything. None of it le
 - `swipe_choice` and `photo_meaning` are tables of version 5. The first holds only notes about what to keep or bin; the
   second can be thrown away and read again, and is emptied when search by description is turned off.
 
+- **Text in photos** (`core/text`, `feature/phototext`): `TextInPhotos.read` reads one photo when somebody asks, one at a
+  time, and lets the models go afterwards. Nothing is stored. The pack is `:textmodel`, 9.7 MB: one finder and a reader
+  each for Latin letters, Devanagari, Tamil and Telugu. Kannada, Malayalam, Bengali and Gujarati are not read.
+  - Steps: look at the whole photo, and closer in overlapping squares when the letters are small; read each line with the
+    reader that is surest; leave out what is below 0.8; put the lines in rows. A paper on its side or upside down is fine.
+  - Only the Telugu reader knows the sign ₹; the others drop it or make ₹80 into 780. So lines with a number and no
+    sign are read by it too, and only amounts that agree are changed.
+  - Measured with test pictures, wrong letters in 100: 11 openly licensed photos in English 1.5 (the same on the Mac and
+    the emulator); 51 scanned blocks of print in each language: English 0.8, Hindi 22 (median 6), Marathi 17 (5.5),
+    Nepali 7, Tamil 14 (7), Telugu 13 (9). Painted shop signs in Hindi and Telugu: only a third to a half of the words.
+  - Emulator with four cores: 0.3 to 6 seconds a photo, and up to about 350 MB more memory while it reads. Not measured
+    on a phone yet.
+
 ## Delete and undo
 
 - A screen may hand `SelectionScaffold` a `beforeDelete` check that holds items back just before Android is asked.
