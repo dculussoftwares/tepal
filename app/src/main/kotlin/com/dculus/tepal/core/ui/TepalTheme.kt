@@ -34,6 +34,9 @@ object TepalColors {
     val Divider = Color(0xFFD3D4D6)
     val MutedTextOnDark = Color(0xFFA9C2B0)
 
+    /** Under white words on a picture. */
+    val PictureShade = Color(0xC7000000)
+
     /** A switch that is off, as in design 23. */
     val SwitchOff = Color(0xFF7E867A)
 
@@ -706,4 +709,28 @@ object TepalToolSizes {
     val RowHeight = 64.dp
     val RowCircle = 44.dp
     val RowIcon = 20.dp
+}
+
+/** The Search page and search by description. */
+object TepalDescribeSizes {
+    const val PLACES_ACROSS = 3
+    val PlaceHeight = 96.dp
+    val PlaceNameTop = 30.dp
+    val OnlyMatchHeight = 300.dp
+
+    val RowHeight = 64.dp
+    val RowCircle = 44.dp
+    val RowIcon = 20.dp
+
+    val PictureWidth = 104.dp
+    val PictureHeight = 130.dp
+    val PictureEdge = 4.dp
+    val PictureIcon = 40.dp
+    /** How far the outer pictures go behind the middle one. */
+    val PictureAside = 11.dp
+    const val PICTURE_TILT = 9f
+    val ExampleWidth = 262.dp
+    val ExampleHeight = 50.dp
+    val IntroTitle = 28.sp
+    val IntroTitleLineHeight = 34.sp
 }

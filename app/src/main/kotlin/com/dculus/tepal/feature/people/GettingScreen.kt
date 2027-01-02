@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.dculus.tepal.R
 import com.dculus.tepal.core.faces.FacesState
+import com.dculus.tepal.core.ui.HeroProgress
 import com.dculus.tepal.core.ui.MessageCard
 import com.dculus.tepal.core.ui.MessagePage
 import com.dculus.tepal.core.ui.PillButton

@@ -4,7 +4,7 @@ import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.withoutWhatsApp
 
 /**
- * The items [source] covers, in the library's order. [keepId] stays in the favourites even after being unstarred, so
+ * The items [source] covers, in the library's order, or for a description in the order of its results. [keepId] stays in the favourites even after being unstarred, so
  * the photo doesn't jump away under the finger.
  */
 fun List<MediaItem>.forSource(
@@ -19,6 +19,10 @@ fun List<MediaItem>.forSource(
     ViewerSource.Favourites -> filter { it.isFavourite || it.id == keepId }
     is ViewerSource.Album -> filter { it.album == source.key }
     is ViewerSource.Group -> source.ids.toHashSet().let { ids -> filter { it.id in ids } }
+    is ViewerSource.Described -> {
+        val order = source.ids.withIndex().associate { (i, id) -> id to i }
+        filter { it.id in order }.sortedBy { order[it.id] }
+    }
     // Unstarring must not make the photo leave a search for favourites under the finger.
     is ViewerSource.Place, is ViewerSource.Search, is ViewerSource.People -> filter { it.id in placed || it.id == keepId }
 }

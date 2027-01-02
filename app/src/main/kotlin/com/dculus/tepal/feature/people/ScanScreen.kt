@@ -27,6 +27,7 @@ import com.dculus.tepal.R
 import com.dculus.tepal.core.faces.FaceIndex
 import com.dculus.tepal.core.faces.FacesState
 import com.dculus.tepal.core.faces.Person
+import com.dculus.tepal.core.ui.HeroProgress
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
 import com.dculus.tepal.core.ui.SubPageHeader

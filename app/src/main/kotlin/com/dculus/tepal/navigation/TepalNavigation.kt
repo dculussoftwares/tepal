@@ -66,7 +66,9 @@ import com.dculus.tepal.feature.places.PlacesRoute
 import com.dculus.tepal.feature.places.PlaceRoute
 import com.dculus.tepal.feature.places.PlacesViewModel
 import com.dculus.tepal.feature.places.placesScreens
+import com.dculus.tepal.feature.search.DescribeRoute
 import com.dculus.tepal.feature.search.SearchViewModel
+import com.dculus.tepal.feature.search.describeScreen
 import com.dculus.tepal.feature.search.searchDestination
 import com.dculus.tepal.feature.select.SelectionScaffold
 import com.dculus.tepal.feature.select.SelectionViewModel
@@ -146,6 +148,8 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             onOpenPlaces = { navController.navigate(PlacesRoute) { launchSingleTop = true } },
                             hasPlaces = { placeIndex.value.places.isNotEmpty() },
                             onOpenFound = { item, query -> navController.view(ViewerSource.Search(query), item) },
+                            onOpenDescribed = { item, ids -> navController.view(ViewerSource.Described(ids), item) },
+                            onDescribe = { navController.navigate(DescribeRoute) { launchSingleTop = true } },
                             onOpenPlace = { navController.navigate(PlaceRoute(it)) { launchSingleTop = true } },
                             onAddToAlbum = { copyMove(it, null) },
                             onSettings = navController::openSettings,
@@ -160,6 +164,7 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             onOpenPerson = { navController.navigate(PersonRoute(it)) { launchSingleTop = true } },
                         )
                     }
+                    describeScreen(onBack = { navController.popBackStack<DescribeRoute>(inclusive = true) })
                     cleanUpScreen(
                         onBack = { navController.popBackStack<CleanUpRoute>(inclusive = true) },
                         onView = { ids, id ->
@@ -212,6 +217,7 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                         onOpenPeopleSettings = {
                             navController.navigate(PeopleSettingsRoute) { launchSingleTop = true }
                         },
+                        onDescribe = { navController.navigate(DescribeRoute) { launchSingleTop = true } },
                     )
                     editorScreen(
                         onClose = { navController.popBackStack<EditorRoute>(inclusive = true) },
@@ -258,6 +264,8 @@ private fun Tabs(
     onOpenPlaces: () -> Unit,
     hasPlaces: () -> Boolean,
     onOpenFound: (MediaItem, String) -> Unit,
+    onOpenDescribed: (MediaItem, List<Long>) -> Unit,
+    onDescribe: () -> Unit,
     onOpenPlace: (Int) -> Unit,
     onAddToAlbum: (List<MediaItem>) -> Unit,
     onSettings: () -> Unit,
@@ -305,6 +313,8 @@ private fun Tabs(
                 onSettings,
                 onOpenPerson,
                 onOpenPeople,
+                onOpenDescribed,
+                onDescribe,
             )
             toolsTab(onSettings, tools)
         }

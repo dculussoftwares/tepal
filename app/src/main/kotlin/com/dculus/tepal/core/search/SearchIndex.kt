@@ -22,8 +22,7 @@ data class SearchResult(
 
 /** Words worth offering before anything is typed. Each one finds something. */
 data class Suggestions(
-    val places: List<String> = emptyList(),
-    val albums: List<String> = emptyList(),
+    val places: List<PlaceGroup> = emptyList(),
     val years: List<Int> = emptyList(),
     val videos: Boolean = false,
     val favourites: Boolean = false,
@@ -113,6 +112,18 @@ class SearchIndex(
         )
     }
 
+    /**
+     * Whether [query] may describe what a photo shows: not when it is only a date, a type or somebody's name, which
+     * are found for sure. "Sun" is the start of Sunday, and also something to see.
+     */
+    fun mayDescribe(query: String, today: LocalDate = LocalDate.now()): Boolean {
+        val words = wordsOf(query.take(MAX_QUERY))
+        if (words.isEmpty()) return false
+        if (words == listOf("sun")) return true
+        val open = parser.parse(words, today).filter { it.filter == null }.flatMap { it.words }.map { " $it" }
+        return open.isNotEmpty() && persons.none { (_, text) -> open.all { it in text } }
+    }
+
     private fun has(i: Int, needle: String) =
         needle in names[i] || needle in albumOf[i] || needle in placeOf[i] || needle in peopleOf[i]
 
@@ -133,15 +144,8 @@ class SearchIndex(
 
     /** Built when first asked for. */
     val suggestions: Suggestions by lazy {
-        // Screenshots have a suggestion of their own, and a name with no words could not be searched for.
-        val named = albums.indices
-            .filter { albumTexts[it].isNotEmpty() && !albumTexts[it].startsWith(" screenshot") }
-            .sortedByDescending { albums[it].count }
-            .map { albums[it].name }
         Suggestions(
-            places = placeGroups.sortedByDescending { it.items.size }.map { it.name.place.town }.distinct()
-                .take(SUGGESTED),
-            albums = named.distinctBy { it.lowercase() }.take(SUGGESTED),
+            places = placeGroups.sortedByDescending { it.items.size }.take(SUGGESTED),
             years = dates.asSequence().filter { it != 0 }.map { it / 10_000 }.distinct().sortedDescending()
                 .take(SUGGESTED).toList(),
             videos = kinds.any { it.toInt() and Kind.VIDEO != 0 },
