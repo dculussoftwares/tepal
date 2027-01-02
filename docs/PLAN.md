@@ -11,6 +11,7 @@ Status on 2026-12-31: **16 of 20 phases are built. The other 4 are on hold.** Wr
 - [RESEARCH.md](RESEARCH.md): what we looked at for each feature, and what we picked
 - [ARCHITECTURE.md](ARCHITECTURE.md): shared contracts between parts
 - [REUSE.md](REUSE.md): licence rules, and the register of borrowed code and models
+- [IDEAS.md](IDEAS.md): ideas for new features, not approved yet
 
 ## Decisions
 
