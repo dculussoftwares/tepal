@@ -31,3 +31,4 @@ keystore.properties
 
 # Private designs: they show unreleased features
 design/
+.claude/
