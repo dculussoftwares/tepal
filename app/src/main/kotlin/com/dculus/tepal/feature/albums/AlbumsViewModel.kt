@@ -27,7 +27,9 @@ sealed interface AlbumsUiState {
 
     /** [albums] is every album, newest first; [favourites] is null when there are none. */
     data class Content(val favourites: AlbumEntry?, val albums: List<AlbumEntry>) : AlbumsUiState {
-        val mine get() = listOfNotNull(favourites) + albums.filter { it.origin == AlbumOrigin.Mine }
+        /** The albums the person made. The Albums tab shows these: Favourites has its own tile there. */
+        val own get() = albums.filter { it.origin == AlbumOrigin.Mine }
+        val mine get() = listOfNotNull(favourites) + own
         val fromApps get() = albums.filter { it.origin == AlbumOrigin.FromApp }
         val all get() = listOfNotNull(favourites) + albums
     }

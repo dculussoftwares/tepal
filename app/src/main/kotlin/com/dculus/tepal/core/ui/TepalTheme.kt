@@ -569,7 +569,6 @@ object TepalAlbumSizes {
     val ListCoverRadius = 12.dp
     val ListRowHeight = 60.dp
     val ListPadding = 18.dp
-    val IconCircle = 40.dp
     val RadioSize = 26.dp
     val RadioBorder = 2.dp
     val ChipHeight = 48.dp
@@ -706,4 +705,20 @@ object TepalToolSizes {
     val RowHeight = 64.dp
     val RowCircle = 44.dp
     val RowIcon = 20.dp
+}
+
+/** The Albums tab: the three tiles, the row of people and the large covers of My albums. */
+object TepalAlbumsHomeSizes {
+    val TileRadius = 24.dp
+    val TileCircle = 44.dp
+    val TileIcon = 20.dp
+    val TileGap = 6.dp
+    val Face = 72.dp
+    val FaceNameMax = 104.dp
+    val FaceGap = 12.dp
+    val CoverRadius = 26.dp
+    /** A cover is a little wider than it is high. */
+    const val COVER_ASPECT = 17f / 15f
+    val CoverMin = 150.dp
+    val CoverRowGap = 14.dp
 }
