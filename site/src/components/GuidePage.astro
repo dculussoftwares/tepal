@@ -4,7 +4,7 @@
 // Article node in the structured data, related pages and a Play button at the end.
 import Base from "../layouts/Base.astro";
 import PlayButton from "./PlayButton.astro";
-import { MIN_ANDROID, SITE } from "../lib/site";
+import { AUTHOR, MAKER, MIN_ANDROID, SITE } from "../lib/site";
 import { GUIDES } from "../lib/guides";
 
 interface Props {
@@ -14,12 +14,14 @@ interface Props {
   description: string;
   heading: string;
   lede: string;
+  /** ISO date the guide first went live. */
+  published: string;
   /** ISO date the facts on the page were last checked. */
   updated: string;
   sections: { id: string; label: string }[];
 }
 
-const { path, title, description, heading, lede, updated, sections } = Astro.props;
+const { path, title, description, heading, lede, published, updated, sections } = Astro.props;
 const related = GUIDES.filter((g) => g.href !== path);
 const updatedLabel = new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-GB", {
   day: "numeric",
@@ -35,10 +37,11 @@ const jsonLd = [
   "@id": `${SITE}${path}#article`,
   headline: heading,
   description,
-  datePublished: "2026-12-31",
+  datePublished: published,
   dateModified: updated,
   inLanguage: "en",
   url: `${SITE}${path}`,
+  mainEntityOfPage: `${SITE}${path}`,
   author: { "@id": `${SITE}/#organization` },
   publisher: { "@id": `${SITE}/#organization` },
   about: { "@id": `${SITE}/#app` },
@@ -47,6 +50,7 @@ const jsonLd = [
   },
   {
     "@type": "BreadcrumbList",
+    "@id": `${SITE}${path}#breadcrumb`,
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Tepal", item: `${SITE}/` },
       { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE}/guides` },
@@ -61,7 +65,7 @@ const jsonLd = [
     <p class="crumb"><a href="/guides">Guides</a></p>
     <h1 id="guide-title">{heading}</h1>
     <p class="lede">{lede}</p>
-    <p class="muted">Checked {updatedLabel}.</p>
+    <p class="muted">By <a href="/about">{AUTHOR.name} at {MAKER.name}</a>, who makes Tepal. Checked {updatedLabel}.</p>
   </section>
 
   <div class="doc">

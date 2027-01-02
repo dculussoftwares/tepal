@@ -11,7 +11,7 @@ const { shots } = Astro.props;
   {
     shots.map((s) => (
       <figure>
-        <img src={`/screens/${s.file}.webp`} alt={s.alt} width="600" height="1300" loading="lazy" decoding="async" />
+        <img src={`/screens/${s.file}.webp`} srcset={`/screens/small/${s.file}.webp 360w, /screens/${s.file}.webp 600w`} sizes="220px" alt={s.alt} width="600" height="1300" loading="lazy" decoding="async" />
         <figcaption>{s.caption}</figcaption>
       </figure>
     ))

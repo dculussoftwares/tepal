@@ -9,10 +9,10 @@ import sitemap from "@astrojs/sitemap";
 // Dates for the sitemap: when the page's content last changed, never the build time.
 // Update these with the page. Guides use the `updated` date in their own file.
 const CHANGED = {
-  "/": "2026-12-31",
-  "/about": "2026-12-31",
-  "/guides": "2026-12-31",
-  "/privacy": "2026-12-31",
+  "/": "2027-01-02",
+  "/about": "2027-01-02",
+  "/guides": "2027-01-02",
+  "/privacy": "2027-01-02",
 };
 
 /** @param {string} path */
@@ -25,12 +25,14 @@ function lastChanged(path) {
 export default defineConfig({
   site: "https://tepal.dculus.com",
   trailingSlash: "never",
-  build: { format: "file" },
+  // The styles are small, so they go in the page: the first paint then waits for one file less.
+  build: { format: "file", inlineStylesheets: "always" },
   integrations: [
     sitemap({
       serialize(item) {
         const date = lastChanged(new URL(item.url).pathname);
-        return date ? { ...item, lastmod: date } : item;
+        if (!date) throw new Error(`No date for ${item.url}: add it to CHANGED, or "updated" to the guide.`);
+        return { ...item, lastmod: date };
       },
     }),
   ],

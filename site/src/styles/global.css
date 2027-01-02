@@ -205,7 +205,7 @@ a:hover {
 }
 
 .button.small {
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 20px;
   font-size: var(--t-small);
 }
@@ -260,6 +260,8 @@ a:hover {
 }
 
 .site-header nav a:not(.button) {
+  min-height: 48px;
+  align-items: center;
   color: var(--ink);
   text-decoration: none;
   font-weight: 500;
@@ -270,8 +272,18 @@ a:hover {
   text-decoration: underline;
 }
 
+@media (min-width: 861px) {
+  .site-header nav a.optional {
+    display: inline-flex;
+  }
+}
+
+.site-header nav a:not(.optional) {
+  display: inline-flex;
+}
+
 @media (max-width: 860px) {
-  .site-header nav .optional {
+  .site-header nav a.optional {
     display: none;
   }
   .site-header nav {
@@ -326,7 +338,7 @@ a:hover {
 .site-footer ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: 0 24px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -337,6 +349,13 @@ a:hover {
   text-decoration: none;
 }
 
+/* 48px high for fingers, without changing the look of the line. */
+.site-footer li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
 .site-footer a:hover {
   text-decoration: underline;
 }
@@ -345,7 +364,7 @@ a:hover {
   text-align: right;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1200px) {
   .site-footer {
     grid-template-columns: 1fr;
     gap: 8px;
@@ -430,7 +449,7 @@ a:hover {
   align-items: baseline;
   gap: 14px;
   width: 100%;
-  padding: 8px 0;
+  padding: 12px 0;
   border: 0;
   background: none;
   color: var(--muted);

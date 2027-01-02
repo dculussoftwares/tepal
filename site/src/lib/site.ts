@@ -1,16 +1,18 @@
 // Links and facts used across the site. Keep the store id in sync with applicationId in app/build.gradle.kts.
 export const SITE = "https://tepal.dculus.com";
 /**
- * False until Tepal can be installed from Google Play. While false the site says "Coming to Google Play" and links to
- * no store page. Set it to true on release day: every button, the structured data and llms.txt follow.
+ * True since 2027-01-02, when Tepal could be installed from Google Play. Set it to false if the app ever leaves the
+ * store: the site then says "Coming to Google Play" and links to no store page.
  */
-export const ON_PLAY: boolean = false;
+export const ON_PLAY: boolean = true;
 export const PLAY = "https://play.google.com/store/apps/details?id=com.dculus.tepal";
 export const SOURCE = "https://github.com/dculussoftwares/tepal";
 export const ISSUES = `${SOURCE}/issues`;
 export const VESPER = "https://vesper.dculus.com";
 export const LUMEN = "https://lumen.dculus.com";
 export const MAKER = { name: "Dculus", url: "https://dculus.com", github: "https://github.com/dculussoftwares" };
+/** The person who makes Tepal. Google Play shows the longer form of the name as the developer. */
+export const AUTHOR = { name: "Natheesh", playName: "Natheeshkumar" };
 export const CONTACT_EMAIL = "support@dculus.com";
 // minSdk 30 (app/build.gradle.kts).
 export const MIN_ANDROID = "Android 11";
