@@ -21,6 +21,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.dculus.tepal.R
 import com.dculus.tepal.core.data.Settings
 import com.dculus.tepal.core.data.ThemeChoice
+import com.dculus.tepal.core.describe.DescribeState
 import com.dculus.tepal.core.faces.facesOn
 import com.dculus.tepal.core.faces.FacesState
 import com.dculus.tepal.core.media.PhotoAccess
@@ -58,10 +59,11 @@ class SettingsScreensTest {
         settings: Settings = Settings(),
         managesMedia: Boolean? = false,
         faces: FacesLine = FacesLine(FacesState.Off, 0),
+        describe: DescribeState = DescribeState.Unknown,
     ) = compose.setContent {
         TepalTheme {
             SettingsContent(
-                SettingsUi(settings, access, managesMedia, "1.2.3", faces = faces),
+                SettingsUi(settings, access, managesMedia, "1.2.3", faces = faces, describe = describe),
                 SettingsActions(
                     onBack = { done += "back" },
                     onChangeAccess = { done += "access" },
@@ -75,6 +77,7 @@ class SettingsScreensTest {
                     onPrivacy = { done += "privacy" },
                     onLicences = { done += "licences" },
                     onFaces = { done += "faces" },
+                    onDescribe = { done += "describe" },
                 ),
             )
         }
@@ -171,6 +174,16 @@ class SettingsScreensTest {
         show(faces = FacesLine(facesOn(), 1))
 
         compose.onNode(hasText("On, 1 person named")).assertExists()
+    }
+
+    @Test
+    fun `the search by description row says how far it is and opens its page`() {
+        show(describe = DescribeState.On(1_200, 20_000, DescribeState.On.Activity.Running))
+
+        compose.onNode(hasText("1,200 of 20,000 photos checked")).assertExists()
+        node(R.string.describe_title).performScrollTo().performClick()
+
+        assertEquals(listOf("describe"), done)
     }
 
     @Test

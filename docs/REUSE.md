@@ -39,6 +39,9 @@ In use:
 | Place names (data) | [GeoNames](https://download.geonames.org/export/dump/), downloaded 2026-12-30: `cities5000`, `cities1000`, `admin1CodesASCII`, `countryInfo` | CC BY 4.0 | `app/src/main/assets/places.bin` | Changed by `tools/places/generate.py`: towns of 5,000 people (1,000 in India), no city districts or vanished places; only name, state, country, position and rough size; Indian names without accent marks. Credit shown on the Places page and the licences screen |
 | Face model: AuraFace v1, `glintr100.onnx` only | [fal/AuraFace-v1](https://huggingface.co/fal/AuraFace-v1), commit `af6d057`, SHA-256 `a7933ea5…5c60` | Apache 2.0 | `facemodel/src/main/assets/faces/face_print.tflite` | Changed by `tools/faces/convert.py`: LiteRT format, weights in 8 bits. Its makers say it was trained on commercially and publicly available data; they do not name the data |
 | Face finder: YuNet `face_detection_yunet_2023mar.onnx` | [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), SHA-256 `8f2383e4…2fa4` | MIT | `facemodel/src/main/assets/faces/face_finder.tflite` | Changed by `tools/faces/convert.py`: LiteRT format, one output table |
+| Search by description: Perception Encoder PE-Core-S16-384 (Daniel Bolya and others, Meta FAIR, 2025) | [facebook/PE-Core-S16-384](https://huggingface.co/facebook/PE-Core-S16-384), commit `aabf3b9`, SHA-256 `ccc8340a…5ffb`; code read at [perception_models](https://github.com/facebookresearch/perception_models) | Apache 2.0, code and weights (only the PLM models there are for research) | `describemodel/src/main/assets/describe/see.tflite`, `read.tflite` | Changed by `tools/describe/convert.py`: LiteRT format, one file for photos and one for words, weights in 8 bits |
+| Word pieces of OpenAI's CLIP, which the model above uses | `merges.txt` from [timm/PE-Core-S-16-384](https://huggingface.co/timm/PE-Core-S-16-384), commit `3249a38`, SHA-256 `9fd691f7…051a`; the same list as in [openai/CLIP](https://github.com/openai/CLIP) | MIT, Copyright (c) 2021 OpenAI | `describemodel/src/main/assets/describe/pieces.txt` | The list without its first line. `core/describe/Pieces.kt` does what CLIP's `simple_tokenizer.py` does, written anew |
+| COCO captions (data) | [cocodataset.org](https://cocodataset.org), captions of 2017 | CC BY 4.0 | `describemodel/src/main/assets/describe/limits.bin` | 513 numbers learnt by `tools/describe/measure.py` from the captions of 10,000 photos under open licences. No caption or photo is in the repository or the app |
 
 Looked at and not used:
 
@@ -54,7 +57,7 @@ and they do nothing until the person turns on usage statistics. The licences scr
 Apache 2.0.
 
 **A second exception, agreed 2026-12-31:** Google's Play Asset Delivery library (Play Core Software Development Kit Terms
-of Service, not open source). It downloads the face models from Google Play when someone turns on face groups, so that
+of Service, not open source). It downloads the models from Google Play when someone turns on face groups or search by description, so that
 everyone else's app stays small. It is an ordinary dependency and does nothing before that.
 
 ## Do not use

@@ -85,4 +85,12 @@
     <string name="describe_settings_off">Off</string>
     <string name="describe_settings_on">On</string>
     <string name="describe_settings_failed">Couldn’t get ready</string>
+
+    <!-- On the licences screen -->
+    <string name="licences_pe_core" translatable="false">Perception Encoder by Meta (search by description)</string>
+    <string name="licences_pe_core_note" translatable="false">Apache License 2.0, converted and stored in 8 bits</string>
+    <string name="licences_clip" translatable="false">CLIP word pieces by OpenAI</string>
+    <string name="licences_clip_note" translatable="false">MIT License</string>
+    <string name="licences_coco" translatable="false">COCO captions (to learn limits from)</string>
+    <string name="licences_coco_note" translatable="false">Data from cocodataset.org, CC BY 4.0, only numbers learnt from it</string>
 </resources>
