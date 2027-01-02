@@ -67,6 +67,7 @@ internal data class SettingsActions(
     val onPrivacy: () -> Unit = {},
     val onLicences: () -> Unit = {},
     val onFaces: () -> Unit = {},
+    val onHidden: () -> Unit = {},
 )
 
 @Composable
@@ -77,6 +78,7 @@ internal fun SettingsScreen(
     /** The introduction to face groups. */
     onOpenPeople: () -> Unit,
     onOpenPeopleSettings: () -> Unit,
+    onOpenHidden: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -109,6 +111,7 @@ internal fun SettingsScreen(
             onPrivacy = { context.openWeb(PRIVACY_POLICY_URL) },
             onLicences = onLicences,
             onFaces = if (faces.state is FacesState.On) onOpenPeopleSettings else onOpenPeople,
+            onHidden = onOpenHidden,
         ),
     )
 }
@@ -172,6 +175,12 @@ internal fun SettingsContent(
                     stringResource(ui.settings.theme.label),
                     stringResource(R.string.settings_change),
                 ) { choosingTheme = true }
+                RowDivider()
+                SettingsRow(
+                    stringResource(R.string.memories_hidden),
+                    action = stringResource(R.string.settings_open),
+                    onClick = actions.onHidden,
+                )
             }
             SectionTitle(stringResource(R.string.settings_sent))
             SettingsCard {

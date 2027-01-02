@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Phone's setting" on a dark phone is the Tepal theme. -->
+<resources>
+    <color name="widget_card">#163D22</color>
+    <color name="widget_ink">#FFFFFF</color>
+</resources>

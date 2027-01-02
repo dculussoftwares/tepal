@@ -3,6 +3,7 @@ package com.dculus.tepal.feature.photos
 import android.app.Application
 import android.content.ComponentName
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,7 @@ import com.dculus.tepal.core.ui.LOADING_DELAY_MILLIS
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalTheme
 import com.dculus.tepal.core.ui.TepalThemeListSizes
+import com.dculus.tepal.core.ui.selection.SelectionState
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -171,6 +173,26 @@ class PhotosScreensTest {
         tap(R.string.photos_add_more)
         tap(R.string.photos_allow_all)
         assertEquals(listOf("ask", "allowAll"), pressed)
+    }
+
+    @Test
+    fun `the memories row is above the days, and is turned off while selecting`() {
+        val selection = SelectionState()
+        show {
+            PhotosContent(
+                PhotosUiState.Content(library, partial = false),
+                false,
+                true,
+                actions(),
+                selection = selection,
+                memories = { enabled -> Text("memories $enabled") },
+            )
+        }
+        compose.onNode(hasText("memories true")).assertExists()
+
+        selection.start()
+
+        compose.onNode(hasText("memories false")).assertExists()
     }
 
     @Test

@@ -63,6 +63,7 @@ internal fun DaysGrid(
     gridModifier: Modifier = Modifier,
     placeNames: () -> Map<Long, PlaceName> = { emptyMap() },
     offer: (@Composable () -> Unit)? = null,
+    memories: (@Composable () -> Unit)? = null,
 ) {
     val noDate = stringResource(R.string.photos_no_date)
     val days = timeline.days
@@ -104,6 +105,9 @@ internal fun DaysGrid(
                         offer()
                     }
                 }
+            }
+            if (memories != null) {
+                item(key = "memories", span = { GridItemSpan(maxLineSpan) }, contentType = "memories") { memories() }
             }
             days.forEachIndexed { number, day ->
                 // Worded only for what is on screen: a large library has thousands of days.

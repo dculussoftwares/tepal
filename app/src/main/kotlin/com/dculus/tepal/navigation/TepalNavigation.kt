@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
@@ -34,6 +35,8 @@ import com.dculus.tepal.core.media.AlbumKey
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.MediaRepository
+import com.dculus.tepal.core.memories.OpenRequest
+import com.dculus.tepal.core.memories.OpenRequests
 import com.dculus.tepal.core.stats.Feature
 import com.dculus.tepal.core.stats.Stats
 import com.dculus.tepal.core.stats.StatsEvent
@@ -57,6 +60,11 @@ import com.dculus.tepal.feature.cleanup.CleanUpToolRow
 import com.dculus.tepal.feature.cleanup.cleanUpScreen
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.editor.editorScreen
+import com.dculus.tepal.feature.memories.HiddenMemoriesRoute
+import com.dculus.tepal.feature.memories.MemoriesRoute
+import com.dculus.tepal.feature.memories.memoriesScreens
+import com.dculus.tepal.feature.memories.rememberMemoriesRow
+import com.dculus.tepal.feature.memories.rememberOnThisDayCard
 import com.dculus.tepal.feature.people.PeopleRoute
 import com.dculus.tepal.feature.people.PeopleSettingsRoute
 import com.dculus.tepal.feature.people.PersonRoute
@@ -95,6 +103,8 @@ import com.dculus.tepal.feature.viewer.VideoActions
 import com.dculus.tepal.feature.viewer.ViewerFacesViewModel
 import com.dculus.tepal.feature.viewer.ViewerRoute
 import com.dculus.tepal.feature.viewer.ViewerSource
+import com.dculus.tepal.feature.viewer.shareIntent
+import com.dculus.tepal.feature.viewer.tryStart
 import com.dculus.tepal.feature.viewer.viewerScreen
 import kotlinx.serialization.Serializable
 
@@ -105,7 +115,12 @@ private const val PRIVATE_SHARE_TOOL = "private-share"
 
 /** Full screen destinations are beside the tabs, not inside them, so opening one never resizes the grid behind it. */
 @Composable
-fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings: SettingsStore) {
+fun TepalNavigation(
+    repository: MediaRepository,
+    changes: MediaChanges,
+    settings: SettingsStore,
+    opens: OpenRequests,
+) {
     val navController = rememberNavController()
     val context = LocalContext.current.applicationContext
     val entry by navController.currentBackStackEntryAsState()
@@ -127,6 +142,9 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
     )
     val openBin = { navController.navigate(BinRoute) { launchSingleTop = true } }
     val openPeople = { navController.navigate(PeopleRoute) { launchSingleTop = true } }
+    val openMemory = { years: Int -> navController.navigate(MemoriesRoute(years)) { launchSingleTop = true } }
+    // The story shares from outside any activity of its own.
+    val activity = LocalContext.current
     val faces = hiltViewModel<ViewerFacesViewModel>().faces
     val places = hiltViewModel<PlacesViewModel>()
     val placeIndex = places.index.collectAsStateWithLifecycle()
@@ -134,9 +152,24 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
     val search = hiltViewModel<SearchViewModel>().search
 
     TransferRequests()
+    val request by opens.pending.collectAsStateWithLifecycle()
+    // After the NavHost below has its graph.
+    LaunchedEffect(request) {
+        when (val asked = request ?: return@LaunchedEffect) {
+            is OpenRequest.Memory -> {
+                // A story already open would stay on its own year.
+                navController.popBackStack<MemoriesRoute>(inclusive = true)
+                openMemory(asked.yearsAgo)
+            }
+            is OpenRequest.Photo -> navController.navigate(
+                ViewerRoute.of(ViewerSource.Album(asked.album), asked.id),
+            ) { launchSingleTop = true }
+        }
+        opens.pending.value = null
+    }
     TrackScreens(navController)
     // The viewer is dark in every theme, and so must be what is around the card below it.
-    val overMedia = page?.destination?.hasRoute<ViewerRoute>() == true
+    val overMedia = page?.destination?.run { hasRoute<ViewerRoute>() || hasRoute<MemoriesRoute>() } == true
     Surface(color = if (overMedia) LocalTepalPalette.current.media else MaterialTheme.colorScheme.background) {
         Column {
             Box(
@@ -164,10 +197,11 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             onOpenPlace = { navController.navigate(PlaceRoute(it)) { launchSingleTop = true } },
                             onAddToAlbum = { copyMove(it, null) },
                             onSettings = navController::openSettings,
+                            onOpenMemory = openMemory,
                             tools = {
                                 val recap = recapToolCard { navController.navigate(RecapRoute) { launchSingleTop = true } }
                                 Tools(
-                                    lookBack = listOfNotNull(recap),
+                                    lookBack = listOfNotNull(recap, rememberOnThisDayCard(openMemory)),
                                     hero = {
                                         SwipeHeroCard { navController.navigate(SwipeRoute(it)) { launchSingleTop = true } }
                                     },
@@ -188,6 +222,14 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                         )
                     }
                     recapScreen(onBack = { navController.popBackStack<RecapRoute>(inclusive = true) })
+                    memoriesScreens(
+                        onCloseStory = { navController.popBackStack<MemoriesRoute>(inclusive = true) },
+                        onShare = { activity.tryStart(shareIntent(it)) },
+                        onView = { ids, id ->
+                            navController.navigate(ViewerRoute.of(ViewerSource.Group(ids), id)) { launchSingleTop = true }
+                        },
+                        onBackFromHidden = { navController.popBackStack<HiddenMemoriesRoute>(inclusive = true) },
+                    )
                     cleanUpScreen(
                         onBack = { navController.popBackStack<CleanUpRoute>(inclusive = true) },
                         onView = { ids, id ->
@@ -253,6 +295,7 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                     settingsScreens(
                         navController,
                         openBin,
+                        onOpenHidden = { navController.navigate(HiddenMemoriesRoute) { launchSingleTop = true } },
                         onOpenPeople = openPeople,
                         onOpenPeopleSettings = {
                             navController.navigate(PeopleSettingsRoute) { launchSingleTop = true }
@@ -309,6 +352,7 @@ private fun Tabs(
     tools: @Composable () -> Tools,
     onOpenPeople: () -> Unit,
     onOpenPerson: (Long) -> Unit,
+    onOpenMemory: (Int) -> Unit,
 ) {
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
@@ -332,7 +376,9 @@ private fun Tabs(
             exitTransition = { ExitTransition.None },
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
-            photosDestination(selecting.selection, onOpen, onSettings, onOpenPeople)
+            photosDestination(selecting.selection, onOpen, onSettings, onOpenPeople) {
+                rememberMemoriesRow(onOpenMemory)
+            }
             albumsTab(
                 onOpenAlbum,
                 onSeeAll,

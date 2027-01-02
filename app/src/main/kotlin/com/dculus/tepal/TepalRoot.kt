@@ -10,6 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.tepal.core.data.SettingsStore
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaRepository
+import com.dculus.tepal.core.memories.OpenRequests
 import com.dculus.tepal.core.ui.SystemBarIcons
 import com.dculus.tepal.feature.consent.ConsentGate
 import com.dculus.tepal.feature.photos.RootViewModel
@@ -22,6 +23,7 @@ fun TepalRoot(
     repository: MediaRepository,
     changes: MediaChanges,
     settings: SettingsStore,
+    opens: OpenRequests,
 ) {
     val showWelcome by viewModel.showWelcome.collectAsStateWithLifecycle()
     when (showWelcome) {
@@ -30,7 +32,7 @@ fun TepalRoot(
             SystemBarIcons(darkStatus = false, darkNavigation = false)
             WelcomeScreen(onAnswer = viewModel::onWelcomeAnswered)
         }
-        false -> ConsentGate { TepalNavigation(repository, changes, settings) }
+        false -> ConsentGate { TepalNavigation(repository, changes, settings, opens) }
         null -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
     }
 }

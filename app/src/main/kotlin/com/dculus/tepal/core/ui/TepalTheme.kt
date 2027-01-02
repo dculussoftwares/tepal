@@ -812,3 +812,42 @@ object TepalShareSizes {
     /** The most of the screen's height the sheet takes. */
     const val PANEL_SHARE = 0.66f
 }
+
+/** "On this day": the row on Photos, its card on Tools and the story. */
+object TepalMemorySizes {
+    val CardWidth = 128.dp
+    val CardHeight = 156.dp
+    val CardRadius = 24.dp
+    val ToolCardHeight = 150.dp
+    val ToolCardRadius = 26.dp
+    val ShadeTop = 40.dp
+    /** Behind white words on a photo. */
+    val Shade = Color.Black.copy(alpha = 0.78f)
+    const val MOST_CARD_SCALE = 1.5f
+    const val OFF_ALPHA = 0.5f
+
+    val BarsTop = 14.dp
+    val BarsSide = 16.dp
+    val BarGap = 5.dp
+    val BarHeight = 4.dp
+    val BarRadius = 2.dp
+    const val BAR_TRACK_ALPHA = 0.4f
+    val HeaderStart = 20.dp
+    val HeaderEnd = 8.dp
+    val TextSide = 24.dp
+    val ButtonsSide = 20.dp
+    val ButtonsBottom = 24.dp
+    val TopShade = 190.dp
+    val BottomShade = 360.dp
+    val TopShadeColor = Color.Black.copy(alpha = 0.72f)
+    val BottomShadeColor = Color.Black.copy(alpha = 0.84f)
+    /** Below this height the big number is smaller. */
+    val CompactHeight = 560.dp
+    val Swipe = 48.dp
+    val BigNumber = 104.sp
+    val SmallNumber = 56.sp
+    val YearsText = 22.sp
+    val PlaceText = 28.sp
+    val PlaceLineHeight = 34.sp
+    val PlayButton = 72.dp
+}

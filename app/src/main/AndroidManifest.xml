@@ -66,12 +66,45 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/share_paths" />
         </provider>
+        <!-- The two home screen widgets. Only Android sends them anything. -->
+        <receiver
+            android:name=".feature.memories.widget.OnThisDayWidget"
+            android:exported="false"
+            android:label="@string/widget_memories_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_memories" />
+        </receiver>
+        <receiver
+            android:name=".feature.memories.widget.AlbumWidget"
+            android:exported="false"
+            android:label="@string/widget_album_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_album" />
+        </receiver>
+        <!-- The home screen app opens it, so it is exported. It only acts for a widget of ours, on a button press. -->
+        <activity
+            android:name=".feature.memories.widget.WidgetSetupActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Tepal">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- Firebase must not start by itself: core/stats starts it, after consent. -->
         <provider
             android:name="com.google.firebase.provider.FirebaseInitProvider"
             android:authorities="${applicationId}.firebaseinitprovider"
             tools:node="remove" />
-        <!-- WorkManager starts when face groups first use it, which for most people is never. -->
+        <!-- WorkManager starts when face groups or a widget first use it, which for most people is never. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
