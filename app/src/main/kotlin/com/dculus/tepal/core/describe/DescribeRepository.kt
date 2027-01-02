@@ -52,6 +52,6 @@ interface DescribeRepository {
      */
     fun find(words: String): Flow<Described?>
 
-    /** Those of [examples] that have a best match, in their order. None while this is off. */
+    /** Those of [examples] that have a best match or several less sure ones, in their order. None while this is off. */
     fun finding(examples: List<String>): Flow<List<String>>
 }

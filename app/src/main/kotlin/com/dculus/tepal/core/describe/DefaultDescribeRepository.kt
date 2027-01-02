@@ -189,7 +189,11 @@ internal class DefaultDescribeRepository(
     }
 
     override fun finding(examples: List<String>): Flow<List<String>> = asked(examples) { table, wanted, photos ->
-        examples.filterIndexed { i, _ -> wanted[i]?.let { table.find(it, photos).best.isNotEmpty() } == true }
+        examples.filterIndexed { i, _ ->
+            val found = wanted[i]?.let { table.find(it, photos) }
+            // For wide words such as "food" even good photos are seldom the best ones, but there are several.
+            found != null && (found.best.isNotEmpty() || found.maybe.size >= ENOUGH_MAYBES)
+        }
     }.map { it.orEmpty() }
 
     /** Reads [texts] once, then answers again with every change. Null while this is off. */
@@ -379,6 +383,7 @@ internal class DefaultDescribeRepository(
         const val KEEP_MILLIS = 5_000L
         const val READY_MILLIS = 60_000L
         const val AFTER_FAILURE = 60
+        const val ENOUGH_MAYBES = 4
         const val AT_ONCE = 500
     }
 }

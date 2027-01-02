@@ -25,6 +25,7 @@ internal class DescribeViewModel @Inject constructor(
 ) : ViewModel() {
     private val space = MutableStateFlow<Long?>(null)
     private val deleteFailed = MutableStateFlow(false)
+    private val turningOff = MutableStateFlow(false)
 
     val ui: StateFlow<DescribeUi> =
         combine(describe.state, settings.settings, space, deleteFailed, media.access) { state, saved, space, failed, access ->
@@ -35,7 +36,8 @@ internal class DescribeViewModel @Inject constructor(
                 deleteFailed = failed,
                 partial = access == PhotoAccess.Partial,
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DescribeUi(describe.state.value))
+        }.combine(turningOff) { ui, off -> ui.copy(turningOff = off) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DescribeUi(describe.state.value))
 
     fun countSpace() {
         viewModelScope.launch { space.value = describe.spaceUsed() }
@@ -43,8 +45,15 @@ internal class DescribeViewModel @Inject constructor(
 
     fun turnOn() = describe.turnOn()
 
-    fun turnOff() {
-        viewModelScope.launch { if (!describe.turnOff()) deleteFailed.value = true }
+    /** [onDone] when everything is deleted and there is nothing left to set. */
+    fun turnOff(onDone: () -> Unit) {
+        if (turningOff.value) return
+        turningOff.value = true
+        viewModelScope.launch {
+            if (describe.turnOff()) return@launch onDone()
+            turningOff.value = false
+            deleteFailed.value = true
+        }
     }
 
     fun noticeSeen() {

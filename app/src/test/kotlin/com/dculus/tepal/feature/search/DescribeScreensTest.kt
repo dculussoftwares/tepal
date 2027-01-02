@@ -17,9 +17,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.dculus.tepal.R
+import com.dculus.tepal.core.data.SettingsStore
 import com.dculus.tepal.core.describe.DescribeState
 import com.dculus.tepal.core.describe.DescribeState.On.Activity
 import com.dculus.tepal.core.describe.Described
+import com.dculus.tepal.core.describe.FakeDescribeRepository
 import com.dculus.tepal.core.media.item
 import com.dculus.tepal.core.models.PackState
 import com.dculus.tepal.core.models.PackState.Failed.Reason
@@ -28,7 +30,11 @@ import com.dculus.tepal.core.search.SearchResult
 import com.dculus.tepal.core.search.Suggestions
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.TepalTheme
+import com.dculus.tepal.core.ui.selection.FakeMedia
 import com.dculus.tepal.core.ui.selection.SelectionState
+import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -193,5 +199,20 @@ class DescribeScreensTest {
     fun `it says when not everything could be deleted`() {
         page(DescribeState.Off, failed = true)
         says(text(R.string.describe_off_failed))
+    }
+
+    @Test
+    fun `after turning off it goes back, and does not ask again at once`() {
+        val describe = FakeDescribeRepository(half)
+        val settings = SettingsStore({ File.createTempFile("describe", ".preferences_pb").apply { delete() } }, CoroutineScope(Dispatchers.Unconfined))
+        val model = DescribeViewModel(describe, settings, FakeMedia())
+        draw { DescribePage(model) { done += "back" } }
+        press(R.string.describe_off)
+        compose.onNode(hasText(text(R.string.describe_off_confirm)) and hasClickAction()).performClick()
+        compose.waitUntil(5_000) { done.isNotEmpty() }
+
+        assertEquals(listOf("back"), done)
+        assertEquals(listOf("turnOff"), describe.calls)
+        compose.onNode(hasText(text(R.string.describe_turn_on))).assertDoesNotExist()
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -147,37 +148,44 @@ internal fun DescribeProgress(state: DescribeState, onOpen: () -> Unit) {
 /** The places with the most photos, each with its newest one. */
 @Composable
 internal fun PlaceTiles(places: List<PlaceGroup>, onOpen: (Int) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8)) {
-        places.take(TepalDescribeSizes.PLACES_ACROSS).forEach { group ->
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(TepalDescribeSizes.PlaceHeight)
-                    .clip(RoundedCornerShape(TepalRadii.IconBox))
-                    .clickable(role = Role.Button) { onOpen(group.name.place.id) },
-            ) {
-                MediaThumbnail(group.items.first(), Modifier.matchParentSize())
-                Text(
-                    group.name.place.town,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = TepalColors.OnDark,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, TepalColors.PictureShade)))
-                        .padding(
-                            start = TepalSizes.Space12,
-                            end = TepalSizes.Space8,
-                            top = TepalDescribeSizes.PlaceNameTop,
-                            bottom = TepalSizes.Space8,
-                        ),
-                )
-            }
+    // Large text gets wider tiles, so that names stay whole.
+    val large = LocalDensity.current.fontScale >= TepalDescribeSizes.LARGE_TEXT
+    val across = TepalDescribeSizes.PLACES_ACROSS - if (large) 1 else 0
+    places.take(TepalDescribeSizes.PLACES_ACROSS).chunked(across).forEach { line ->
+        Row(horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8)) {
+            line.forEach { PlaceTile(it, onOpen, Modifier.weight(1f)) }
+            // Fewer places keep their size.
+            repeat(across - line.size) { Box(Modifier.weight(1f)) }
         }
-        // Fewer places keep the size of three.
-        repeat(TepalDescribeSizes.PLACES_ACROSS - places.size) { Box(Modifier.weight(1f)) }
+    }
+}
+
+@Composable
+private fun PlaceTile(group: PlaceGroup, onOpen: (Int) -> Unit, modifier: Modifier) {
+    Box(
+        modifier
+            .height(TepalDescribeSizes.PlaceHeight)
+            .clip(RoundedCornerShape(TepalRadii.IconBox))
+            .clickable(role = Role.Button) { onOpen(group.name.place.id) },
+    ) {
+        MediaThumbnail(group.items.first(), Modifier.matchParentSize())
+        Text(
+            group.name.place.town,
+            style = MaterialTheme.typography.labelLarge,
+            color = TepalColors.OnDark,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, TepalColors.PictureShade)))
+                .padding(
+                    start = TepalSizes.Space12,
+                    end = TepalSizes.Space8,
+                    top = TepalDescribeSizes.PlaceNameTop,
+                    bottom = TepalSizes.Space8,
+                ),
+        )
     }
 }
 

@@ -714,6 +714,8 @@ object TepalToolSizes {
 /** The Search page and search by description. */
 object TepalDescribeSizes {
     const val PLACES_ACROSS = 3
+    /** From this font scale on, place names need more room. */
+    const val LARGE_TEXT = 1.5f
     val PlaceHeight = 96.dp
     val PlaceNameTop = 30.dp
     val OnlyMatchHeight = 300.dp

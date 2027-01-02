@@ -88,6 +88,7 @@ internal data class DescribeUi(
     /** Turning off could not delete everything. */
     val deleteFailed: Boolean = false,
     val partial: Boolean = false,
+    val turningOff: Boolean = false,
 )
 
 internal class DescribeActions(
@@ -111,7 +112,7 @@ internal fun DescribePage(model: DescribeViewModel, onBack: () -> Unit) {
         DescribeActions(
             onBack = onBack,
             onTurnOn = model::turnOn,
-            onTurnOff = model::turnOff,
+            onTurnOff = { model.turnOff(onBack) },
             onConfirmDownload = { activity?.let(model::confirmDownload) },
             onOnlyWhileCharging = model::setOnlyWhileCharging,
             onNoticeSeen = model::noticeSeen,
@@ -122,7 +123,7 @@ internal fun DescribePage(model: DescribeViewModel, onBack: () -> Unit) {
 @Composable
 internal fun DescribeContent(ui: DescribeUi, actions: DescribeActions) {
     val state = ui.state
-    if (state == DescribeState.Off && !ui.deleteFailed) return Intro(actions.onTurnOn, actions.onBack)
+    if (state == DescribeState.Off && !ui.deleteFailed && !ui.turningOff) return Intro(actions.onTurnOn, actions.onBack)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(Modifier.safeDrawingPadding()) {
             Column(Modifier.fillMaxSize()) {
