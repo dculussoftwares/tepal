@@ -1,0 +1,55 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+---
+
+<GuidePage
+  path="/guides/group-photos-by-face-offline"
+  title="Group photos by face on Android without uploading them"
+  description="Some galleries can find the same person in your photos on the phone itself. How that works, what to check before you turn it on, and its limits."
+  heading="How to group photos by face without uploading them"
+  lede="Face groups don’t have to mean the cloud. What to ask first, and how it works in Tepal."
+  published="2027-01-02"
+  updated="2027-01-02"
+  sections={[
+    { id: "short-answer", label: "The short answer" },
+    { id: "how", label: "How it works" },
+    { id: "ask", label: "What to ask first" },
+    { id: "google-photos", label: "In Google Photos" },
+    { id: "tepal", label: "In Tepal" },
+    { id: "limits", label: "What it gets wrong" },
+  ]}
+>
+<h2 id="short-answer">The short answer</h2>
+  <p>Yes, a phone can group faces by itself. The app looks for faces in your photos, turns each one into a list of numbers and puts similar ones together. None of that needs a server. Check that the app says where this happens, and that you can turn it off and delete the face data.</p>
+
+  <h2 id="how">How it works</h2>
+  <ol>
+    <li>The app finds the faces in each photo.</li>
+    <li>It describes each face as numbers, which come out close together for the same person.</li>
+    <li>It puts faces with close numbers in one group. You give the group a name.</li>
+  </ol>
+  <p>This is slow work for a phone, so a large library can take hours.</p>
+
+  <h2 id="ask">What to ask before you turn it on</h2>
+  <ul>
+    <li><strong>Where does it happen?</strong> On the phone, or on the company’s servers?</li>
+    <li><strong>Is it your choice?</strong> It should be off until you turn it on.</li>
+    <li><strong>Can you delete it?</strong> Turning it off should remove the face data, not only hide it.</li>
+    <li><strong>Are names kept private?</strong> They should not go into a backup or into the photos without you knowing.</li>
+  </ul>
+
+  <h2 id="google-photos">In Google Photos</h2>
+  <p>Google Photos groups faces in your Google account. You can turn <strong>Face Groups</strong> off in its settings, under Privacy. Google says that this <a href="https://support.google.com/photos/answer/6128838">deletes the face groups, the face models and the labels</a> in your account.</p>
+
+  <h2 id="tepal">In Tepal</h2>
+  <ol>
+    <li>Open <strong>Albums</strong>, then <strong>People</strong>.</li>
+    <li>Tap <strong>Turn on face groups</strong>. Google Play downloads the face model once, about 58 MB.</li>
+    <li>Leave the phone to look through your photos. It can carry on in the background.</li>
+    <li>Tap a person to add a name. If one person has two groups, join them.</li>
+  </ol>
+  <p>It is off until you turn it on. Faces and names stay on the phone, are left out of backups, and are never written into your photos. Turning it off deletes all face data. The <a href="/privacy">privacy policy</a> has the details, and <a href="https://github.com/dculussoftwares/tepal">the code is public</a>.</p>
+
+  <h2 id="limits">What it gets wrong</h2>
+  <p>No app is right every time. Relatives can end up together, and one person can be split into several groups, for example as a child grows up. Faces turned away, in the dark or far off are often missed. Treat the groups as a quick way to find photos, not as proof of who is in them.</p>
+</GuidePage>

@@ -22,7 +22,10 @@ interface Props {
 }
 
 const { path, title, description, heading, lede, published, updated, sections } = Astro.props;
-const related = GUIDES.filter((g) => g.href !== path);
+const group = GUIDES.find((g) => g.href === path)?.group;
+const others = GUIDES.filter((g) => g.href !== path);
+// Guides of the same set first, then the rest, at most five.
+const related = [...others.filter((g) => g.group === group), ...others.filter((g) => g.group !== group)].slice(0, 5);
 const updatedLabel = new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-GB", {
   day: "numeric",
   month: "long",
@@ -87,6 +90,7 @@ const jsonLd = [
       <ul>
         {related.map((g) => <li><a href={g.href}>{g.title}</a></li>)}
       </ul>
+      <p><a href="/guides">All guides</a></p>
     </article>
   </div>
 </Base>
@@ -162,6 +166,11 @@ const jsonLd = [
     .doc-body :global(table) {
       display: block;
       overflow-x: auto;
+    }
+
+    .doc-body :global(th:nth-child(n + 4)),
+    .doc-body :global(td:nth-child(n + 4)) {
+      min-width: 120px;
     }
   }
 </style>

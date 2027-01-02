@@ -23,6 +23,7 @@ const shown = only ? GUIDES.filter((g) => only.includes(g.href)) : GUIDES;
       ))
     }
   </ul>
+  <p><a class="all" href="/guides">All guides</a></p>
 </section>
 
 <style>
@@ -48,7 +49,7 @@ const shown = only ? GUIDES.filter((g) => only.includes(g.href)) : GUIDES;
     gap: 8px;
   }
 
-  .guide-links a {
+  .guide-links li a {
     font-size: var(--t-statement);
     font-weight: 600;
     line-height: 1.2;

@@ -301,6 +301,8 @@ class DefaultFaceRepositoryTest {
 
     @Test
     fun `allowing the battery replaces the work asked for`() = check {
+        // Low, so that it stays waiting. Otherwise it starts at once, and the state below may never be seen.
+        power.value = PowerState(charging = false, batteryLow = true)
         repository.turnOn()
         until { work.calls.isNotEmpty() }
         repository.setOnlyWhileCharging(false)
