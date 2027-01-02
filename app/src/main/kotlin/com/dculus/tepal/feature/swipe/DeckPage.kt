@@ -460,7 +460,9 @@ private fun ColumnScope.Controls(pile: PileView, asking: Boolean, actions: Swipe
         horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space12),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = TepalSizes.ScreenPadding, vertical = TepalSizes.Space14),
+            .padding(horizontal = TepalSizes.ScreenPadding, vertical = TepalSizes.Space14)
+            // As high without the button as with it, so that the card and its buttons do not move when it comes.
+            .heightIn(min = TepalSizes.MinTouchTarget),
     ) {
         Column(Modifier.weight(1f)) {
             Text(

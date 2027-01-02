@@ -288,11 +288,14 @@ private fun Periods(state: RecapState.Content, actions: RecapActions) {
         horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space8, Alignment.CenterHorizontally),
         modifier = Modifier.fillMaxWidth().padding(bottom = TepalSizes.Space10),
     ) {
-        Choice(
-            stringResource(R.string.recap_year, period.year.toString()),
-            period.year.toString(),
-            state.years.map { it.toString() to { actions.onYear(it) } },
-        )
+        // With one year there is nothing to choose, and the title says which it is.
+        if (state.years.size > 1) {
+            Choice(
+                stringResource(R.string.recap_year, period.year.toString()),
+                period.year.toString(),
+                state.years.map { it.toString() to { actions.onYear(it) } },
+            )
+        }
         if (state.months.isNotEmpty()) {
             val shown = period.month?.let(::monthName) ?: whole
             Choice(

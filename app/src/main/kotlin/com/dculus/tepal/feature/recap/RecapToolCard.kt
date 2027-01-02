@@ -102,12 +102,12 @@ internal fun RecapToolCard(offered: Offered, onOpen: () -> Unit) {
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .background(Brush.verticalGradient(listOf(Color.Transparent, TepalRecapSizes.Shade)))
-                    .padding(horizontal = TepalSizes.Space14)
-                    .padding(top = TepalRecapSizes.ShadeTop, bottom = TepalSizes.Space12),
+                    .padding(horizontal = TepalSizes.Space12)
+                    .padding(top = TepalRecapSizes.ShadeTop, bottom = TepalSizes.Space10),
             ) {
                 Text(
                     stringResource(R.string.recap_title, offered.year.toString()),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                 )
                 Text(stringResource(R.string.recap_tool_hint), style = MaterialTheme.typography.bodySmall)
             }
