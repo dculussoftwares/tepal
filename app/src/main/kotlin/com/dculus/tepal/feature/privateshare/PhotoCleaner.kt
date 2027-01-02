@@ -68,13 +68,14 @@ interface SharePictures {
 
 // All listed by hand: R8 removes the constants' fields, so finding them by reflection would find nothing in a release.
 
-/** What "camera details" keeps when the person leaves them in. */
+/**
+ * What "camera details" keeps when the person leaves them in: what the sheet names, which is the phone, the date and
+ * the settings. Never serial numbers or the owner's name.
+ */
 private val CAMERA_TAGS = listOf(
     E.TAG_DATETIME, E.TAG_DATETIME_ORIGINAL, E.TAG_DATETIME_DIGITIZED,
     E.TAG_SUBSEC_TIME, E.TAG_SUBSEC_TIME_ORIGINAL, E.TAG_SUBSEC_TIME_DIGITIZED,
-    E.TAG_MAKE, E.TAG_MODEL, E.TAG_SOFTWARE, E.TAG_ARTIST, E.TAG_COPYRIGHT,
-    E.TAG_CAMERA_OWNER_NAME, E.TAG_BODY_SERIAL_NUMBER,
-    E.TAG_LENS_MAKE, E.TAG_LENS_MODEL, E.TAG_LENS_SERIAL_NUMBER, E.TAG_LENS_SPECIFICATION,
+    E.TAG_MAKE, E.TAG_MODEL, E.TAG_SOFTWARE, E.TAG_LENS_MAKE, E.TAG_LENS_MODEL, E.TAG_LENS_SPECIFICATION,
     E.TAG_F_NUMBER, E.TAG_APERTURE_VALUE, E.TAG_MAX_APERTURE_VALUE, E.TAG_EXPOSURE_TIME,
     E.TAG_SHUTTER_SPEED_VALUE, E.TAG_EXPOSURE_BIAS_VALUE, E.TAG_EXPOSURE_MODE, E.TAG_EXPOSURE_PROGRAM,
     E.TAG_PHOTOGRAPHIC_SENSITIVITY, E.TAG_SENSITIVITY_TYPE, E.TAG_ISO_SPEED,

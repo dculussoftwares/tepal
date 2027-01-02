@@ -116,10 +116,8 @@ class PhotoCleanerTest {
         assertEquals("TestPhone", exif.getAttribute(ExifInterface.TAG_MODEL))
         assertNull(exif.getAttribute(ExifInterface.TAG_USER_COMMENT))
         assertNull(exif.getAttribute(ExifInterface.TAG_OFFSET_TIME_ORIGINAL))
-        assertEquals(
-            listOf("TestMaker", "TestPhone", "2026:12:24", "SERIAL123", "OwnerName", "TestSoftware"),
-            copy.secrets(),
-        )
+        // Not the serial number or the owner's name: the sheet does not say they are kept.
+        assertEquals(listOf("TestMaker", "TestPhone", "2026:12:24", "TestSoftware"), copy.secrets())
     }
 
     @Test
