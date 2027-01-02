@@ -219,6 +219,7 @@ on screen, and can be deleted at any time without losing anything. None of it le
 - A row whose item is gone is ignored. It is removed only with access to all photos, a library and bin that have been
   still for a moment, and its volume mounted. A "bin" row is also removed once its item is in the bin.
 - The app asks for a rating at most once, with a plain link to the Play page; see `feature/swipe/Rating.kt`.
+
 ## Private share
 
 - `feature/privateshare` writes clean copies into `cache/share/private/`. `ShareProvider` can give other apps only what is in `cache/share/`.
@@ -230,6 +231,7 @@ on screen, and can be deleted at any time without losing anything. None of it le
 - Videos, moving pictures and RAW are left out. HDR gain maps are dropped.
 - Face blur uses `core/faces` `openFaceFinder`: only the finder, built into the app at `assets/share/`. It does not
   touch face groups.
+
 ## On this day and widgets
 
 - `core/memories` works out the memories. `MemoriesRepository` is the only place that applies what was hidden, so the
@@ -242,7 +244,10 @@ on screen, and can be deleted at any time without losing anything. None of it le
   WorkManager for them or read anything for them.
 - A widget asks for a page through `OpenRequests`, which the app's navigation takes.
 - No network, statistics (beyond the screen being opened) or logs: a test reads the sources to keep it so.
-- **Text in photos** (`core/text`, `feature/phototext`): `TextInPhotos.read` reads one photo when somebody asks, one at a
+
+## Text in photos
+
+- **Where** (`core/text`, `feature/phototext`): `TextInPhotos.read` reads one photo when somebody asks, one at a
   time, and lets the models go afterwards. Nothing is stored. The pack is `:textmodel`, 9.7 MB: one finder and a reader
   each for Latin letters, Devanagari, Tamil and Telugu. Kannada, Malayalam, Bengali and Gujarati are not read.
   - Steps: look at the whole photo, and closer in overlapping squares when the letters are small; read each line with the
@@ -254,6 +259,34 @@ on screen, and can be deleted at any time without losing anything. None of it le
     Nepali 7, Tamil 14 (7), Telugu 13 (9). Painted shop signs in Hindi and Telugu: only a third to a half of the words.
   - Emulator with four cores: 0.3 to 6 seconds a photo, and up to about 350 MB more memory while it reads. Not measured
     on a phone yet.
+
+## Make clearer
+
+- `core/clearer` makes a photo twice as wide and high with Real-ESRGAN (`assets/clearer/clearer.tflite`, 2.4 MB, made by
+  `tools/clearer/convert.py`). `feature/clearer` shows one part before and after, and saves a copy. Features use `Clearer`
+  and nothing else from `core/clearer`. No network, statistics or logs: a test reads the sources to keep it so.
+- **Faces** are found with `openFaceFinder`, in a picture of twice the size so that small ones are seen. The model is used
+  at 0.8 (the rest is plain enlarging), but only 0.3 on faces up to 56 pixels, rising to 0.65 at 96. If the finder does
+  not run, 0.3 everywhere. At 0.8 it invents eyebrows and noses on small faces, so never raise this without measuring.
+- **Tiles** of 192 pixels; 16 on each side are thrown away and 8 fade into the next. LiteRT runs without XNNPACK here,
+  because XNNPACK stays on one thread: one model with half the cores (at most 4) instead of several models.
+- One at a time. It can be cancelled between tiles, rests 0.5 s per tile on a warm phone and waits on a hot one.
+- Saving follows the editor: a private snapshot of the original, a new file through `MediaChanges.saveCopy`, date and
+  place copied. Colour space and, from Android 14, the HDR gain map are kept. Moving pictures, raw photos and pictures
+  with see-through parts are refused. Photos over 2.1 megapixels are told that they are already large.
+- **Measured** on a Mac with the original network, on 31 free photos from Wikimedia Commons: made half as large, saved as
+  JPEG 75, enlarged again and compared with the real photo. Plain enlarging: PSNR 29.3 dB, LPIPS 0.31. The model at 0.8:
+  29.1 dB, 0.18 (lower is closer to what people see). So it looks sharper, but is not closer pixel by pixel. The
+  converted file is at least 62.6 dB from the original network; 8-bit weights were faster, but left seams.
+- **Who is it still?** 71 faces, the face model's likeness to the same face in the real photo, against plain enlarging:
+  at 0.3 between 0.005 and 0.021 better on average (worst face 0.08 worse), at 0.8 up to 0.03 worse (worst 0.21).
+- **Is it worth it?** 20 photos seen at 1440 pixels: LPIPS 0.44 to 0.27 when the photo was 480 pixels long, 0.16 to 0.14
+  at 960, and worse than leaving it alone from 1280. At 1:1 on a large screen or in print larger ones still gain.
+- **Blur** is not offered. NAFNet (GoPro) was worse than leaving the photo alone for lack of focus and light shake,
+  helped only a little with strong shake, and damaged some sharp photos.
+- **Times:** on an Android 14 emulator with 4 cores on a busy Mac, 0.6 s per tile: a 640 x 800 photo in 19 s, 1600 x 1200
+  in 61 s, with about 340 MB for the whole app. Not measured on a phone. The app times the preview and tells how long
+  the whole photo may take.
 
 ## Delete and undo
 

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clearer_title">Make clearer</string>
+    <string name="clearer_hint">Make small photos sharper</string>
+    <string name="clearer_opening">Opening photo</string>
+    <string name="clearer_looking">Making a preview</string>
+    <string name="clearer_photo">Your photo</string>
+
+    <string name="clearer_before">Before</string>
+    <string name="clearer_after">After</string>
+    <string name="clearer_compare">Part of the photo, before and after. Move the line to compare.</string>
+    <string name="clearer_overview">The whole photo. Tap a place to look at it.</string>
+    <string name="clearer_look_top">Look at the top</string>
+    <string name="clearer_look_middle">Look at the middle</string>
+    <string name="clearer_look_bottom">Look at the bottom</string>
+
+    <string name="clearer_offer">Larger and sharper</string>
+    <string name="clearer_size">From %1$d × %2$d to %3$d × %4$d.</string>
+    <string name="clearer_faces">Faces are sharpened only a little, so people still look like themselves. Strong blur stays.</string>
+    <string name="clearer_no_place">Tepal isn\'t allowed to read where photos were taken, so the copy won\'t include a location.</string>
+    <string name="clearer_time_short">Takes less than a minute.</string>
+    <plurals name="clearer_time">
+        <item quantity="one">Takes about %1$d minute. Keep Tepal open.</item>
+        <item quantity="other">Takes about %1$d minutes. Keep Tepal open.</item>
+    </plurals>
+    <string name="clearer_save">Save a copy</string>
+    <string name="clearer_original">Your original photo stays as it is</string>
+
+    <string name="clearer_large_title">This photo is already large</string>
+    <string name="clearer_large_body">It is %1$d × %2$d, enough to fill your screen. Making it larger would not make it clearer.</string>
+
+    <string name="clearer_saving">Making it clearer</string>
+    <string name="clearer_saving_body">This can take a moment.</string>
+    <string name="clearer_left_short">Less than a minute left</string>
+    <plurals name="clearer_left">
+        <item quantity="one">About %1$d minute left</item>
+        <item quantity="other">About %1$d minutes left</item>
+    </plurals>
+    <string name="clearer_resting">Your phone is hot</string>
+    <string name="clearer_resting_body">Waiting for it to cool down. It goes on by itself.</string>
+    <string name="clearer_cancel">Cancel</string>
+    <string name="clearer_saved">Copy saved. The original stays as it is.</string>
+
+    <string name="clearer_look_failed">The preview couldn\'t be made</string>
+    <string name="clearer_error_title">Couldn\'t save the copy</string>
+    <string name="clearer_error_space">There isn\'t enough free space. Free some up and try again.</string>
+    <string name="clearer_error_memory">There isn\'t enough memory right now. Close other apps and try again.</string>
+    <string name="clearer_error_changed">The photo was changed meanwhile. Open it again.</string>
+    <string name="clearer_error_other">Something went wrong. Your original is unchanged.</string>
+    <string name="clearer_ok">OK</string>
+
+    <string name="clearer_problem_gone">This photo is no longer there.</string>
+    <string name="clearer_problem_unreadable">This photo couldn\'t be read.</string>
+    <string name="clearer_problem_kind">Moving pictures, raw photos and videos can\'t be made clearer.</string>
+    <string name="clearer_problem_see_through">Pictures with see-through parts can\'t be made clearer.</string>
+    <string name="clearer_problem_library">Your photos couldn\'t be read.</string>
+    <string name="clearer_retry">Try again</string>
+    <string name="clearer_go_back">Go back</string>
+</resources>

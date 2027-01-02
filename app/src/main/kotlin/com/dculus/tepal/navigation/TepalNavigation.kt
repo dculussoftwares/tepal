@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -58,6 +59,9 @@ import com.dculus.tepal.feature.bin.binDestination
 import com.dculus.tepal.feature.cleanup.CleanUpRoute
 import com.dculus.tepal.feature.cleanup.CleanUpToolRow
 import com.dculus.tepal.feature.cleanup.cleanUpScreen
+import com.dculus.tepal.feature.clearer.ClearerPicture
+import com.dculus.tepal.feature.clearer.ClearerRoute
+import com.dculus.tepal.feature.clearer.clearerScreen
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.editor.editorScreen
 import com.dculus.tepal.feature.memories.HiddenMemoriesRoute
@@ -96,6 +100,7 @@ import com.dculus.tepal.feature.swipe.SwipeHeroCard
 import com.dculus.tepal.feature.swipe.SwipeRoute
 import com.dculus.tepal.feature.swipe.swipeScreen
 import com.dculus.tepal.feature.tools.PickPhotosRoute
+import com.dculus.tepal.feature.tools.ToolCard
 import com.dculus.tepal.feature.tools.Tools
 import com.dculus.tepal.feature.tools.pickPhotos
 import com.dculus.tepal.feature.tools.toolsTab
@@ -119,6 +124,7 @@ internal data object TabsRoute
 /** For [PickPhotosRoute]: which tool photos are being chosen for. */
 private const val PRIVATE_SHARE_TOOL = "private-share"
 private const val TEXT_TOOL = "text"
+private const val CLEARER_TOOL = "clearer"
 
 /** Full screen destinations are beside the tabs, not inside them, so opening one never resizes the grid behind it. */
 @Composable
@@ -139,7 +145,7 @@ fun TepalNavigation(
     }
     // The tabs show the card above their bottom bar, other pages at the bottom. The editor's tools need that room.
     val cardBelow = page != null && !page.destination.hasRoute<TabsRoute>() &&
-        !page.destination.hasRoute<EditorRoute>() && transferCardShown()
+        !page.destination.hasRoute<EditorRoute>() && !page.destination.hasRoute<ClearerRoute>() && transferCardShown()
     val copyMove = rememberCopyMove(navController)
     val saveFrame = rememberSaveFrame()
     val videoActions = VideoActions(
@@ -214,6 +220,15 @@ fun TepalNavigation(
                                     hero = {
                                         SwipeHeroCard { navController.navigate(SwipeRoute(it)) { launchSingleTop = true } }
                                     },
+                                    change = listOf(
+                                        ToolCard(
+                                            stringResource(R.string.clearer_title),
+                                            stringResource(R.string.clearer_hint),
+                                            onOpen = {
+                                                navController.navigate(PickPhotosRoute(CLEARER_TOOL)) { launchSingleTop = true }
+                                            },
+                                        ) { ClearerPicture() },
+                                    ),
                                     more = listOf(
                                         { CleanUpToolRow({ navController.navigate(CleanUpRoute) { launchSingleTop = true } }) },
                                         {
@@ -295,7 +310,17 @@ fun TepalNavigation(
                             PhotoTool(R.drawable.ic_photo_text, R.string.phototext_title) { item ->
                                 navController.navigate(PhotoTextRoute(item.id)) { launchSingleTop = true }
                             },
+                            PhotoTool(R.drawable.ic_clearer, R.string.clearer_title) {
+                                navController.navigate(ClearerRoute(it.id)) { launchSingleTop = true }
+                            },
                         ),
+                    )
+                    clearerScreen(
+                        onClose = { navController.popBackStack<ClearerRoute>(inclusive = true) },
+                        onSaved = {
+                            Stats.log(StatsEvent.FeatureUsed(Feature.MadeClearer))
+                            Toast.makeText(context, R.string.clearer_saved, Toast.LENGTH_SHORT).show()
+                        },
                     )
                     photoTextScreen(
                         onBack = { navController.popBackStack<PhotoTextRoute>(inclusive = true) },
@@ -303,6 +328,9 @@ fun TepalNavigation(
                     )
                     pickPhotos(onBack = { navController.popBackStack<PickPhotosRoute>(inclusive = true) }) { tool, photos ->
                         when (tool) {
+                            CLEARER_TOOL -> navController.navigate(ClearerRoute(photos.first().id)) {
+                                popUpTo<PickPhotosRoute> { inclusive = true }
+                            }
                             TEXT_TOOL -> navController.navigate(PhotoTextRoute(photos.first().id)) {
                                 popUpTo<PickPhotosRoute> { inclusive = true }
                             }

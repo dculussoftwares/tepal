@@ -8,6 +8,7 @@ import com.dculus.tepal.core.media.FailureReason
 import com.dculus.tepal.core.media.MediaChanges
 import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.media.SaveResult
+import com.dculus.tepal.core.media.copyExif
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException

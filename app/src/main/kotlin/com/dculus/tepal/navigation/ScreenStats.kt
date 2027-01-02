@@ -19,6 +19,7 @@ import com.dculus.tepal.feature.albums.AllAlbumsRoute
 import com.dculus.tepal.feature.albums.CopyMoveRoute
 import com.dculus.tepal.feature.bin.BinRoute
 import com.dculus.tepal.feature.cleanup.CleanUpRoute
+import com.dculus.tepal.feature.clearer.ClearerRoute
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.memories.MemoriesRoute
 import com.dculus.tepal.feature.phototext.PhotoTextRoute
@@ -66,6 +67,7 @@ private fun NavDestination.screen(): Screen? = when {
     hasRoute<PrivateShareRoute>() -> Screen.PrivateShare
     hasRoute<MemoriesRoute>() -> Screen.OnThisDay
     hasRoute<PhotoTextRoute>() -> Screen.PhotoText
+    hasRoute<ClearerRoute>() -> Screen.Clearer
     // The People screens are left out on purpose: not even that face groups are used is counted.
     // The same goes for the page about search by description.
     else -> null

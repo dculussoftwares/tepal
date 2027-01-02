@@ -63,5 +63,7 @@
     <string name="licences_auraface_note" translatable="false">Apache License 2.0, converted and stored in 8 bits</string>
     <string name="licences_yunet" translatable="false">YuNet from OpenCV Zoo (face finder)</string>
     <string name="licences_yunet_note" translatable="false">MIT License, converted</string>
+    <string name="licences_realesrgan" translatable="false">Real-ESRGAN by Xintao Wang (Make clearer)</string>
+    <string name="licences_realesrgan_note" translatable="false">BSD 3-Clause License, changed and converted</string>
     <string name="settings_sent">What Tepal may send</string>
 </resources>

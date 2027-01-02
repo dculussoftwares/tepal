@@ -1,4 +1,4 @@
-package com.dculus.tepal.feature.editor.edit
+package com.dculus.tepal.core.media
 
 import androidx.exifinterface.media.ExifInterface
 import androidx.exifinterface.media.ExifInterface as E
@@ -6,7 +6,7 @@ import java.io.File
 import java.io.InputStream
 
 /**
- * Carries the facts about a photo over to its edited copy. Left out on purpose: the orientation and size (the pixels
+ * Carries the facts about a photo over to a changed copy of it. Left out on purpose: the orientation and size (the pixels
  * are already turned), the embedded thumbnail (it would show the old picture), XMP (it can describe a gain map or
  * video that the copy does not have) and maker notes (they hold positions inside the old file).
  */

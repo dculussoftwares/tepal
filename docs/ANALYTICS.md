@@ -18,7 +18,7 @@ Every parameter is a Kotlin enum (`StatsEvent.kt`), so free text cannot be passe
 | Event | Parameter | Values |
 |---|---|---|
 | `screen_opened` | `screen` | `photos`, `albums`, `all_albums`, `album`, `add_photos`, `copy_move`, `viewer`, `details`, `editor`, `bin`, `settings`, `clean_up`, `places`, `search`, `video_editor`, `tools`, `swipe`, `on_this_day`, `recap`, `private_share`, `photo_text`, `clearer` |
-| `feature_used` | `feature` | `copy`, `move`, `new_album`, `edit_saved`, `favourite`, `share`, `delete`, `restore`, `rename`, `remove_location`, `video_trimmed`, `video_made_smaller`, `frame_saved` |
+| `feature_used` | `feature` | `copy`, `move`, `new_album`, `edit_saved`, `favourite`, `share`, `delete`, `restore`, `rename`, `remove_location`, `video_trimmed`, `video_made_smaller`, `frame_saved`, `swipe_cleaned`, `private_shared`, `recap_shared`, `text_copied`, `made_clearer` |
 | `feature_used` | `count` | `1`, `2-9`, `10-99`, `100-999`, `1000+` |
 | `error_seen` | `error` | `no_space`, `no_memory`, `storage_removed`, `source_missing`, `source_changed`, `unreadable`, `could_not_write`, `not_verified`, `location_hidden`, `could_not_bin`, `folder_not_allowed`, `already_there`, `interrupted`, `name_taken`, `other` |
 | `error_seen` | `count` | as above |

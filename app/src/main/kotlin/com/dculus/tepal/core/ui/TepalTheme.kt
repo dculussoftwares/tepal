@@ -898,3 +898,30 @@ object TepalDescribeSizes {
     val IntroTitle = 28.sp
     val IntroTitleLineHeight = 34.sp
 }
+
+/** Make clearer: the photo with its line, and the panel below it. */
+object TepalClearerSizes {
+    val HeaderPadding = PaddingValues(start = 4.dp, top = 12.dp, end = 16.dp, bottom = 4.dp)
+    val CardPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 14.dp)
+    val PanelPadding = PaddingValues(start = 20.dp, top = 18.dp, end = 20.dp, bottom = 16.dp)
+    val SidePanelWidth = 340.dp
+    val TitleText = 18.sp
+    val TitleLineHeight = 24.sp
+    val NoteIcon = 16.dp
+
+    val Line = 3.dp
+    val ChipHeight = 32.dp
+    val ChipText = 13.sp
+
+    val Overview = 72.dp
+    val OverviewRadius = 12.dp
+    val OverviewFrame = 2.dp
+
+    /** The squares the card's picture is drawn with, on each side of its line. */
+    val ArtCoarse = 9.dp
+    val ArtFine = 1.dp
+    val ArtHandle = 20.dp
+
+    const val CHIP_ALPHA = 0.86f
+    const val PANEL_HEIGHT_SHARE = 0.55f
+}
