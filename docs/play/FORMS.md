@@ -13,7 +13,7 @@ Play allows broad access (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`) only when it 
 ## Data safety
 
 `docs/ANALYTICS.md` lists every event and what the Firebase SDKs collect. Statistics and crash reports are two separate
-choices, both off at first.
+choices. Tepal asks once, with both switches on, and nothing is sent until the person has answered.
 
 | Question | Answer |
 |---|---|
