@@ -71,7 +71,7 @@ internal fun yearsSinceSameWeek(date: LocalDate, today: LocalDate): Int? {
 
 /** [items] that may be memories at all: with a real date taken, and not a screenshot. */
 internal fun memoriesOf(items: List<MediaItem>, today: Today, names: Map<Long, PlaceName>): Memories {
-    val dated = items.filter { it.hasDateTaken && !it.isScreenshot() }
+    val dated = items.filter { it.isDateReal && !it.isScreenshot() }
         .map { it to it.dateIn(today.zone) }
     fun grouped(years: (LocalDate) -> Int?): List<Memory> = dated
         .mapNotNull { (item, date) -> years(date)?.let { it to item } }

@@ -28,7 +28,12 @@ data class MediaItem(
     val binExpiresAtSeconds: Long? = null,
     /** False when MediaStore has no date taken, so [takenAtMillis] is a stand-in that may still be improved. */
     val hasDateTaken: Boolean = true,
-)
+    /** True when MediaStore had no date, and [takenAtMillis] is the one Tepal read from the file itself. */
+    val dateFromFile: Boolean = false,
+) {
+    /** True when [takenAtMillis] is when it was really taken, and not when the file was saved on this phone. */
+    val isDateReal get() = hasDateTaken || dateFromFile
+}
 
 /** A folder on one storage volume. The same path on the phone and on an SD card is two albums. */
 @Immutable

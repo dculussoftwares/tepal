@@ -12,11 +12,11 @@ internal fun List<MediaItem>.dated(dates: Map<Long, PhotoDate>): List<MediaItem>
     val result = map { item ->
         val found = if (item.hasDateTaken) null else dates[item.id]
         val taken = found?.takeIf { it.modifiedAtSeconds == item.modifiedAtSeconds }?.takenAtMillis
-        if (taken == null || taken == item.takenAtMillis) {
+        if (taken == null) {
             item
         } else {
             changed = true
-            item.copy(takenAtMillis = taken)
+            item.copy(takenAtMillis = taken, dateFromFile = true)
         }
     }
     return if (changed) result.sortedWith(MediaRows.newestFirst) else this

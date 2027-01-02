@@ -64,6 +64,13 @@ class MemoryRulesTest {
     }
 
     @Test
+    fun `a photo copied from an old phone counts once its date was read from the file`() {
+        val copied = taken(1, "2026-01-02").copy(hasDateTaken = false, dateFromFile = true)
+
+        assertEquals(listOf(listOf(1L)), on("2027-01-02", copied).ids())
+    }
+
+    @Test
     fun `29 February comes on 29 February, and on the 28th of a year without one`() {
         val leap = arrayOf(taken(1, "2024-02-29"))
 
