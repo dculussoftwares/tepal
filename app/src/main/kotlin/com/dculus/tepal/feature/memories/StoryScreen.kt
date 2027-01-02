@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -76,7 +77,6 @@ import com.dculus.tepal.core.ui.LocalTepalPalette
 import com.dculus.tepal.core.ui.MediaThumbnail
 import com.dculus.tepal.core.ui.PillButton
 import com.dculus.tepal.core.ui.PillButtonColors
-import com.dculus.tepal.core.ui.SideBySide
 import com.dculus.tepal.core.ui.SystemBarIcons
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalMediaTheme
@@ -424,8 +424,10 @@ private fun Words(state: StoryState.Showing, compact: Boolean) {
 @Composable
 private fun Buttons(item: MediaItem, actions: StoryActions) {
     val palette = LocalTepalPalette.current
-    SideBySide(
-        Modifier
+    // One line as designed; with large text, one below the other.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(TepalSizes.Space10),
+        modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = TepalMemorySizes.ButtonsSide)
             .padding(top = TepalSizes.Space20, bottom = TepalMemorySizes.ButtonsBottom),
@@ -436,6 +438,7 @@ private fun Buttons(item: MediaItem, actions: StoryActions) {
             icon = R.drawable.ic_people_hide,
             colors = PillButtonColors.of(palette.onMedia),
             border = BorderStroke(TepalViewerSizes.ButtonStroke, palette.onMedia),
+            modifier = Modifier.weight(1f),
         )
         PillButton(
             stringResource(R.string.memories_share),
