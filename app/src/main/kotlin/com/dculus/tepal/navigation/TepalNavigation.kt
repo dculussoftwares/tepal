@@ -72,6 +72,9 @@ import com.dculus.tepal.feature.select.SelectionScaffold
 import com.dculus.tepal.feature.select.SelectionViewModel
 import com.dculus.tepal.feature.settings.openSettings
 import com.dculus.tepal.feature.settings.settingsScreens
+import com.dculus.tepal.feature.swipe.SwipeHeroCard
+import com.dculus.tepal.feature.swipe.SwipeRoute
+import com.dculus.tepal.feature.swipe.swipeScreen
 import com.dculus.tepal.feature.tools.Tools
 import com.dculus.tepal.feature.tools.toolsTab
 import com.dculus.tepal.feature.video.SmallerRoute
@@ -151,6 +154,9 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             onSettings = navController::openSettings,
                             tools = {
                                 Tools(
+                                    hero = {
+                                        SwipeHeroCard { navController.navigate(SwipeRoute(it)) { launchSingleTop = true } }
+                                    },
                                     more = listOf(
                                         { CleanUpToolRow({ navController.navigate(CleanUpRoute) { launchSingleTop = true } }) },
                                     ),
@@ -166,6 +172,10 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             navController.navigate(ViewerRoute.of(ViewerSource.Group(ids), id)) { launchSingleTop = true }
                         },
                         selectable = { check, content -> Selectable(onAddToAlbum = null, check, content = content) },
+                    )
+                    swipeScreen(
+                        onBack = { navController.popBackStack<SwipeRoute>(inclusive = true) },
+                        onView = { navController.view(ViewerSource.Group(listOf(it.id)), it) },
                     )
                     albumsScreens(
                         navController,

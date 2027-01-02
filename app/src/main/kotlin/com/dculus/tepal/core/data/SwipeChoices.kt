@@ -17,6 +17,8 @@ data class SwipeChoice(
     val keep: Boolean,
     /** When it was decided, which is also the order to undo in. */
     val atMillis: Long,
+    /** The storage the item is on. While it is away, the note is kept. */
+    val volume: String,
 )
 
 @Dao

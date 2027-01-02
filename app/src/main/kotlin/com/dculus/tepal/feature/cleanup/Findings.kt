@@ -38,10 +38,6 @@ internal data class Findings(
     val groups get() = exact + lookAlikes
 }
 
-/** Whether a folder path, as MediaStore writes it, is or is inside a screenshots folder. */
-internal fun isScreenshotFolder(relativePath: String): Boolean =
-    relativePath.split('/').any { it.equals("Screenshots", ignoreCase = true) }
-
 /** Favourite first, then most pixels, then largest file, then earliest. */
 internal val bestFirst: Comparator<Shot> = compareByDescending<Shot> { it.isFavourite }
     .thenByDescending { it.width.toLong() * it.height }

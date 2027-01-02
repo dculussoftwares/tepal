@@ -74,7 +74,7 @@ class MigrationTest {
             faces.addNotSame(listOf(NotSame(3, 4)))
             faces.saveLinks(listOf(FaceLink(3, 4, 0.4f)))
             assertEquals(listOf(1L), faces.photosOf(3))
-            val choices = listOf(SwipeChoice(2, true, 10), SwipeChoice(1, false, 20))
+            val choices = listOf(SwipeChoice(2, true, 10, "external_primary"), SwipeChoice(1, false, 20, "1234-abcd"))
             database.swipeChoices().save(choices)
             assertEquals(choices, database.swipeChoices().choices().first())
             val meanings = database.photoMeanings()

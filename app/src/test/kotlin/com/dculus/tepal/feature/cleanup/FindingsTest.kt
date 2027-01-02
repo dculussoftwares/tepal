@@ -1,5 +1,6 @@
 package com.dculus.tepal.feature.cleanup
 
+import com.dculus.tepal.core.media.isScreenshotFolder
 import com.dculus.tepal.core.data.PhotoPrint
 import kotlin.random.Random
 import org.junit.Assert.assertEquals

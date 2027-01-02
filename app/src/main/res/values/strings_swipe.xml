@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swipe_title">Swipe to clean</string>
+
+    <string name="swipe_hero_in">in %1$s</string>
+    <string name="swipe_hero_start">Start</string>
+    <string name="swipe_hero_all_done">All done</string>
+    <string name="swipe_hero_all_done_hint">There is nothing left to go through.</string>
+
+    <string name="swipe_pick_hint">Pick a month. Swipe left to bin a photo, or right to keep it.</string>
+    <string name="swipe_by_month">By month</string>
+    <string name="swipe_whatsapp">WhatsApp</string>
+    <string name="swipe_screenshots">Screenshots</string>
+    <plurals name="swipe_items">
+        <item quantity="one">%,d item, %2$s</item>
+        <item quantity="other">%,d items, %2$s</item>
+    </plurals>
+    <string name="swipe_carry_on">Carry on</string>
+    <string name="swipe_done_word">Done</string>
+    <string name="swipe_pick_promise">You check the list before anything goes to the bin.</string>
+    <string name="swipe_pick_empty">There are no photos here yet.</string>
+
+    <string name="swipe_close">Close</string>
+    <string name="swipe_position">%1$,d of %2$,d</string>
+    <string name="swipe_bin">Bin</string>
+    <string name="swipe_keep">Keep</string>
+    <string name="swipe_undo">Undo</string>
+    <string name="swipe_favourite">Favourite</string>
+    <string name="swipe_bin_label">Bin this one</string>
+    <string name="swipe_keep_label">Keep this one</string>
+    <string name="swipe_favourite_label">Favourite and keep</string>
+    <string name="swipe_open">Open</string>
+    <string name="swipe_info">%1$s, %2$s</string>
+    <string name="swipe_card_photo">Photo, %1$s, %2$s, %3$,d of %4$,d</string>
+    <string name="swipe_card_video">Video, %5$s long, %1$s, %2$s, %3$,d of %4$,d</string>
+    <string name="swipe_card_favourite">Favourite. %1$s</string>
+    <plurals name="swipe_to_bin">
+        <item quantity="one">%,d to bin</item>
+        <item quantity="other">%,d to bin</item>
+    </plurals>
+    <string name="swipe_not_removed">Nothing is removed yet</string>
+    <string name="swipe_check_list">Check list</string>
+    <string name="swipe_through">You have been through all of these.</string>
+    <string name="swipe_back_to_list">Back to the list</string>
+
+    <string name="swipe_review_title">Check before you bin</string>
+    <plurals name="swipe_review_photos">
+        <item quantity="one">%,d photo, %2$s. Tap a photo to keep it.</item>
+        <item quantity="other">%,d photos, %2$s. Tap a photo to keep it.</item>
+    </plurals>
+    <plurals name="swipe_review_items">
+        <item quantity="one">%,d item, %2$s. Tap one to keep it.</item>
+        <item quantity="other">%,d items, %2$s. Tap one to keep it.</item>
+    </plurals>
+    <string name="swipe_review_keep_photo">Keep the photo from %1$s</string>
+    <string name="swipe_review_keep_video">Keep the video from %1$s</string>
+    <string name="swipe_review_none">Nothing is marked for the bin.</string>
+    <string name="swipe_review_restore">You can put them back for 30 days.</string>
+    <string name="swipe_review_move">Move %1$,d to the bin</string>
+
+    <string name="swipe_month_done">%1$s is done</string>
+    <string name="swipe_pile_done">All done</string>
+    <string name="swipe_moved">Moved to the bin</string>
+    <plurals name="swipe_done_photos">
+        <item quantity="one">%,d photo is in the bin. The space is free once the bin is emptied.</item>
+        <item quantity="other">%,d photos are in the bin. The space is free once the bin is emptied.</item>
+    </plurals>
+    <plurals name="swipe_done_items">
+        <item quantity="one">%,d item is in the bin. The space is free once the bin is emptied.</item>
+        <item quantity="other">%,d items are in the bin. The space is free once the bin is emptied.</item>
+    </plurals>
+    <string name="swipe_next_month">Next month</string>
+    <string name="swipe_finish">Finish</string>
+
+    <string name="swipe_rate_title">Would you rate Tepal?</string>
+    <string name="swipe_rate_hint">It helps other people find it</string>
+    <string name="swipe_rate">Rate on Google Play</string>
+    <string name="swipe_rate_not_now">Not now</string>
+
+    <string name="swipe_nothing_changed">Nothing was changed.</string>
+    <string name="swipe_failed">That didn’t work. Please try again.</string>
+</resources>

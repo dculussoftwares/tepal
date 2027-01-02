@@ -170,6 +170,14 @@ on screen, and can be deleted at any time without losing anything. None of it le
 - `swipe_choice` and `photo_meaning` are tables of version 5. The first holds only notes about what to keep or bin; the
   second can be thrown away and read again, and is emptied when search by description is turned off.
 
+## Swipe to clean
+
+- Deciding only writes a row in `swipe_choice` (id, keep or bin, when, storage volume). Nothing is touched until the list
+  at the end is confirmed with its button.
+- A row whose item is gone is ignored. It is removed only with access to all photos, a library and bin that have been
+  still for a moment, and its volume mounted. A "bin" row is also removed once its item is in the bin.
+- The app asks for a rating at most once, with a plain link to the Play page; see `feature/swipe/Rating.kt`.
+
 ## Delete and undo
 
 - A screen may hand `SelectionScaffold` a `beforeDelete` check that holds items back just before Android is asked.
@@ -177,6 +185,7 @@ on screen, and can be deleted at any time without losing anything. None of it le
 
 - Without media management access, Android's own confirmation is the only one shown.
 - With it, we show our confirmation sheet (screen 08), because Android shows none.
+- Swipe to clean is the exception: its list, with "Move N to the bin", is our confirmation, so there is no sheet.
 
 ## Testing
 
