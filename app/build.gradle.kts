@@ -81,12 +81,16 @@ android {
     // -PbundleFaceModel=true does the same for a release APK that is not installed from Play.
     assetPacks += ":facemodel"
     sourceSets.getByName("debug").assets.directories.add("../facemodel/src/main/assets")
+    // The models that read text in photos come the same way, and the same property puts them inside.
+    assetPacks += ":textmodel"
+    sourceSets.getByName("debug").assets.directories.add("../textmodel/src/main/assets")
     if (providers.gradleProperty("bundleFaceModel").orNull == "true") {
         sourceSets.getByName("release").assets.directories.add("../facemodel/src/main/assets")
+        sourceSets.getByName("release").assets.directories.add("../textmodel/src/main/assets")
     }
     androidResources {
         // Read by mapping the file, which a compressed one does not allow.
-        noCompress += "tflite"
+        noCompress += listOf("tflite", "letters")
     }
 
     buildFeatures {
