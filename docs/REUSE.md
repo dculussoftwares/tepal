@@ -39,6 +39,7 @@ In use:
 | Place names (data) | [GeoNames](https://download.geonames.org/export/dump/), downloaded 2026-12-30: `cities5000`, `cities1000`, `admin1CodesASCII`, `countryInfo` | CC BY 4.0 | `app/src/main/assets/places.bin` | Changed by `tools/places/generate.py`: towns of 5,000 people (1,000 in India), no city districts or vanished places; only name, state, country, position and rough size; Indian names without accent marks. Credit shown on the Places page and the licences screen |
 | Face model: AuraFace v1, `glintr100.onnx` only | [fal/AuraFace-v1](https://huggingface.co/fal/AuraFace-v1), commit `af6d057`, SHA-256 `a7933ea5…5c60` | Apache 2.0 | `facemodel/src/main/assets/faces/face_print.tflite` | Changed by `tools/faces/convert.py`: LiteRT format, weights in 8 bits. Its makers say it was trained on commercially and publicly available data; they do not name the data |
 | Face finder: YuNet `face_detection_yunet_2023mar.onnx` | [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), SHA-256 `8f2383e4…2fa4` | MIT | `facemodel/src/main/assets/faces/face_finder.tflite`, and the same file in `app/src/main/assets/share/` for private share (a test checks they match) | Changed by `tools/faces/convert.py`: LiteRT format, one output table |
+| Make clearer: Real-ESRGAN `realesr-general-wdn-x4v3.pth` | [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN), release v0.2.5.0, SHA-256 `1641f8c4…9dca`; code read at commit `a4abfb2` | BSD 3-Clause, code and weights | `app/src/main/assets/clearer/clearer.tflite` | Changed by `tools/clearer/convert.py`: LiteRT format, 16-bit floats, twice instead of four times as large, a correction that keeps colours, and a second input for how much to change at each place |
 
 Looked at and not used:
 
@@ -66,5 +67,7 @@ everyone else's app stays small. It is an ordinary dependency and does nothing b
 | InsightFace models (buffalo, antelope) | Non-commercial research only |
 | OpenCV Zoo SFace | Labelled Apache 2.0, but nobody will say what it was trained on; the [question](https://github.com/opencv/opencv_zoo/issues/313) has had no answer from a maintainer |
 | InsightFace code | No licence detected by GitHub; check its model terms before considering it |
+| GFPGAN, CodeFormer | They draw new faces, and CodeFormer is for non-commercial use only |
+| NAFNet (GoPro, width 32), for blur | MIT, so allowed, but measured worse than leaving the photo alone for most blur, it damaged some sharp photos, and it is 68 MB |
 | Ultralytics YOLO models, offered in ReFra | Believed to be AGPL; check before considering them |
 | LibRaw, used in Lumen Photos | LGPL; only needed for raw photos |

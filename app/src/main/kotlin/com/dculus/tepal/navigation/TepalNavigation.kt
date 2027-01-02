@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -55,6 +56,9 @@ import com.dculus.tepal.feature.bin.binDestination
 import com.dculus.tepal.feature.cleanup.CleanUpRoute
 import com.dculus.tepal.feature.cleanup.CleanUpToolRow
 import com.dculus.tepal.feature.cleanup.cleanUpScreen
+import com.dculus.tepal.feature.clearer.ClearerPicture
+import com.dculus.tepal.feature.clearer.ClearerRoute
+import com.dculus.tepal.feature.clearer.clearerScreen
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.editor.editorScreen
 import com.dculus.tepal.feature.people.PeopleRoute
@@ -72,18 +76,24 @@ import com.dculus.tepal.feature.select.SelectionScaffold
 import com.dculus.tepal.feature.select.SelectionViewModel
 import com.dculus.tepal.feature.settings.openSettings
 import com.dculus.tepal.feature.settings.settingsScreens
+import com.dculus.tepal.feature.tools.PickPhotosRoute
+import com.dculus.tepal.feature.tools.ToolCard
 import com.dculus.tepal.feature.tools.Tools
+import com.dculus.tepal.feature.tools.pickPhotos
 import com.dculus.tepal.feature.tools.toolsTab
 import com.dculus.tepal.feature.video.SmallerRoute
 import com.dculus.tepal.feature.video.TrimRoute
 import com.dculus.tepal.feature.video.rememberSaveFrame
 import com.dculus.tepal.feature.video.videoScreens
+import com.dculus.tepal.feature.viewer.PhotoTool
 import com.dculus.tepal.feature.viewer.VideoActions
 import com.dculus.tepal.feature.viewer.ViewerFacesViewModel
 import com.dculus.tepal.feature.viewer.ViewerRoute
 import com.dculus.tepal.feature.viewer.ViewerSource
 import com.dculus.tepal.feature.viewer.viewerScreen
 import kotlinx.serialization.Serializable
+
+private const val CLEARER_TOOL = "clearer"
 
 @Serializable
 internal data object TabsRoute
@@ -102,7 +112,7 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
     }
     // The tabs show the card above their bottom bar, other pages at the bottom. The editor's tools need that room.
     val cardBelow = page != null && !page.destination.hasRoute<TabsRoute>() &&
-        !page.destination.hasRoute<EditorRoute>() && transferCardShown()
+        !page.destination.hasRoute<EditorRoute>() && !page.destination.hasRoute<ClearerRoute>() && transferCardShown()
     val copyMove = rememberCopyMove(navController)
     val saveFrame = rememberSaveFrame()
     val videoActions = VideoActions(
@@ -151,6 +161,15 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             onSettings = navController::openSettings,
                             tools = {
                                 Tools(
+                                    change = listOf(
+                                        ToolCard(
+                                            stringResource(R.string.clearer_title),
+                                            stringResource(R.string.clearer_hint),
+                                            onOpen = {
+                                                navController.navigate(PickPhotosRoute(CLEARER_TOOL)) { launchSingleTop = true }
+                                            },
+                                        ) { ClearerPicture() },
+                                    ),
                                     more = listOf(
                                         { CleanUpToolRow({ navController.navigate(CleanUpRoute) { launchSingleTop = true } }) },
                                     ),
@@ -203,6 +222,25 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                         video = videoActions,
                         search = search,
                         faces = faces,
+                        photoTools = listOf(
+                            PhotoTool(R.drawable.ic_clearer, R.string.clearer_title) {
+                                navController.navigate(ClearerRoute(it.id)) { launchSingleTop = true }
+                            },
+                        ),
+                    )
+                    pickPhotos(onBack = { navController.popBackStack<PickPhotosRoute>(inclusive = true) }) { tool, photos ->
+                        when (tool) {
+                            CLEARER_TOOL -> navController.navigate(ClearerRoute(photos.first().id)) {
+                                popUpTo<PickPhotosRoute> { inclusive = true }
+                            }
+                        }
+                    }
+                    clearerScreen(
+                        onClose = { navController.popBackStack<ClearerRoute>(inclusive = true) },
+                        onSaved = {
+                            Stats.log(StatsEvent.FeatureUsed(Feature.MadeClearer))
+                            Toast.makeText(context, R.string.clearer_saved, Toast.LENGTH_SHORT).show()
+                        },
                     )
                     videoScreens(onClose = { navController.popBackStack() })
                     settingsScreens(
