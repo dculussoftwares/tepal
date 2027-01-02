@@ -131,9 +131,9 @@ Made on 2026-12-31, on `main`:
 ### Phase 11: Clean up
 - The green card on Albums opens one page with four groups. Nothing runs until the page is opened.
 - Look-alikes must look nearly the same **and** be taken within a few minutes. Exact copies are proven byte for byte.
-- **Nothing is ever selected in advance**, and a favourite is never suggested. The person may select all but the best.
+- **Nothing is ever selected in advance**, and a favourite is never suggested. One photo is marked "Keep", and "Select extra photos" selects the others.
 - Removing always uses the system bin, with the same single confirmation and Undo as everywhere else.
-- **Done when:** a test shows that every group always keeps at least one photo when "all but the best" is used
+- **Done when:** a test shows that every group always keeps at least one photo when "Select extra photos" is used
 - Screenshots are never compared as look-alikes, only as exact copies: pages of text look the same to a hash
 - The number on the card counts extra copies and old screenshots, not videos, and appears only after a first look
 

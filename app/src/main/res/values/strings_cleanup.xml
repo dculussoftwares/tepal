@@ -10,9 +10,9 @@
     <string name="cleanup_empty_body">No copies, look-alikes, old screenshots or large videos were found.</string>
 
     <string name="cleanup_exact">Exact copies</string>
-    <string name="cleanup_exact_body">The same file more than once.</string>
+    <string name="cleanup_exact_body">The same file more than once. We suggest one to keep.</string>
     <string name="cleanup_alike">Look-alikes</string>
-    <string name="cleanup_alike_body">Taken within minutes and nearly the same. Look before you delete.</string>
+    <string name="cleanup_alike_body">Taken within minutes and nearly the same. We suggest one to keep, but look before you delete.</string>
     <string name="cleanup_screenshots">Old screenshots</string>
     <string name="cleanup_screenshots_body">Older than 30 days.</string>
     <string name="cleanup_videos">Large videos</string>
@@ -27,17 +27,17 @@
         <item quantity="other">%,d similar photos</item>
     </plurals>
     <string name="cleanup_group">%1$s · %2$s</string>
-    <string name="cleanup_all_but_best">Select all but the best</string>
-    <string name="cleanup_all_but_best_of">Select all but the best of %1$s, %2$s</string>
+    <string name="cleanup_all_but_best">Select extra photos</string>
+    <string name="cleanup_all_but_best_of">Select extra photos: %1$s, %2$s</string>
     <plurals name="cleanup_no_copy_left">
         <item quantity="one">Every photo in %,d group is selected. No copy of it would remain.</item>
         <item quantity="other">Every photo in %,d groups is selected. No copy of them would remain.</item>
     </plurals>
 
-    <string name="cleanup_best">Best</string>
+    <string name="cleanup_best">Keep</string>
     <string name="cleanup_photo_description">Photo, %1$s, %2$s</string>
     <string name="cleanup_video_description">Video, %1$s, %2$s, %3$s</string>
-    <string name="cleanup_description_best">%1$s, best</string>
+    <string name="cleanup_description_best">%1$s, suggested to keep</string>
     <string name="cleanup_description_favourite">%1$s, favourite</string>
     <string name="cleanup_view">View</string>
     <string name="cleanup_select_item">Select: %1$s</string>
