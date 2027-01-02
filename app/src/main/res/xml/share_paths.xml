@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The only folder another app can be given a file from: copies made for sharing, in the cache. -->
+<paths>
+    <cache-path
+        name="share"
+        path="share/" />
+</paths>

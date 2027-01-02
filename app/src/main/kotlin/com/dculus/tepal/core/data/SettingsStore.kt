@@ -58,6 +58,8 @@ data class Settings(
     val peopleCardOpened: Boolean = false,
     /** Face groups have been turned on at some time, even if off again now. */
     val faceGroupsChosen: Boolean = false,
+    /** The Recap cards say "Made with Tepal". */
+    val recapMadeWith: Boolean = true,
 )
 
 /**
@@ -124,6 +126,9 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
 
     fun setPeopleCardOpened() = change({ it.copy(peopleCardOpened = true) }) { this[PEOPLE_CARD_OPENED] = true }
 
+    fun setRecapMadeWith(shown: Boolean) =
+        change({ it.copy(recapMadeWith = shown) }) { this[RECAP_MADE_WITH] = shown }
+
     private fun change(
         next: (Settings) -> Settings,
         write: androidx.datastore.preferences.core.MutablePreferences.() -> Unit,
@@ -157,6 +162,7 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
             photosSeen = values[PHOTOS_SEEN.name] as? Boolean ?: false,
             peopleCardOpened = values[PEOPLE_CARD_OPENED.name] as? Boolean ?: false,
             faceGroupsChosen = values[FACE_GROUPS.name] != null,
+            recapMadeWith = values[RECAP_MADE_WITH.name] as? Boolean ?: true,
         )
     }
 
@@ -171,5 +177,6 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
         val FACES_CARD_CLOSED = booleanPreferencesKey("faces_card_closed")
         val PHOTOS_SEEN = booleanPreferencesKey("photos_seen")
         val PEOPLE_CARD_OPENED = booleanPreferencesKey("people_card_opened")
+        val RECAP_MADE_WITH = booleanPreferencesKey("recap_made_with")
     }
 }

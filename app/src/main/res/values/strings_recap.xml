@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %1$s is a year or a month. -->
+    <string name="recap_title">Your %1$s</string>
+    <string name="recap_title_none">Your year</string>
+    <string name="recap_tool_hint">Your year as cards</string>
+    <string name="recap_whole_year">Whole year</string>
+    <string name="recap_year">Year: %1$s</string>
+    <string name="recap_part">Month: %1$s</string>
+    <string name="recap_card_of">Card %1$d of %2$d. Swipe the card to see the others.</string>
+
+    <string name="recap_so_far">%1$s so far</string>
+    <string name="recap_card_year">My %1$s</string>
+    <string name="recap_card_places">Places in my %1$s</string>
+    <string name="recap_card_people">People in my %1$s</string>
+    <string name="recap_card_favourites">Favourites of %1$s</string>
+    <string name="recap_card_busiest">Busiest month of %1$s</string>
+    <string name="recap_card_partial">Only photos shared with Tepal</string>
+    <string name="recap_made_with">Made with Tepal</string>
+    <plurals name="recap_items">
+        <item quantity="one">photo or video</item>
+        <item quantity="other">photos and videos</item>
+    </plurals>
+    <plurals name="recap_count_items">
+        <item quantity="one">%1$s photo or video</item>
+        <item quantity="other">%1$s photos and videos</item>
+    </plurals>
+    <plurals name="recap_places">
+        <item quantity="one">place</item>
+        <item quantity="other">places</item>
+    </plurals>
+    <plurals name="recap_days">
+        <item quantity="one">day with photos</item>
+        <item quantity="other">days with photos</item>
+    </plurals>
+    <plurals name="recap_favourites">
+        <item quantity="one">favourite</item>
+        <item quantity="other">favourites</item>
+    </plurals>
+
+    <string name="recap_show_people">Show people</string>
+    <string name="recap_shows_people">This card shows people</string>
+    <string name="recap_show_made_with">Show “Made with Tepal”</string>
+    <string name="recap_save">Save</string>
+    <string name="recap_share">Share card</string>
+    <string name="recap_saved">Card saved in Pictures, Tepal</string>
+    <string name="recap_not_saved">Could not save the card. Check that your phone has free space.</string>
+    <string name="recap_not_shared">Could not share the card. Check that your phone has free space.</string>
+    <string name="recap_partial">This counts only the photos you shared with Tepal.</string>
+    <string name="recap_no_whatsapp">WhatsApp photos are not counted. You can change this in Settings.</string>
+
+    <string name="recap_nothing">Not enough photos yet</string>
+    <string name="recap_nothing_hint">A year needs at least 30 photos.</string>
+    <string name="recap_failed">Could not read your photos</string>
+    <string name="recap_failed_hint">Nothing was changed.</string>
+    <string name="recap_try_again">Try again</string>
+</resources>
