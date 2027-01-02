@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings.ACTION_REQUEST_MANAGE_MEDIA
+import android.text.format.Formatter
 import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,7 @@ import com.dculus.tepal.core.faces.FacesState
 import com.dculus.tepal.core.media.PhotoAccess
 import com.dculus.tepal.core.stats.ConsentChoices
 import com.dculus.tepal.core.stats.PRIVACY_POLICY_URL
+import com.dculus.tepal.core.ui.ConfirmSheet
 import com.dculus.tepal.core.ui.SubPageHeader
 import com.dculus.tepal.core.ui.TepalSizes
 import com.dculus.tepal.core.ui.openAppSettings
@@ -52,6 +54,8 @@ internal data class SettingsUi(
     val version: String,
     val choices: ConsentChoices = ConsentChoices(),
     val faces: FacesLine = FacesLine(),
+    /** The space the download for text in photos takes, 0 without one. */
+    val textBytes: Long = 0,
 )
 
 internal data class SettingsActions(
@@ -68,6 +72,7 @@ internal data class SettingsActions(
     val onLicences: () -> Unit = {},
     val onFaces: () -> Unit = {},
     val onHidden: () -> Unit = {},
+    val onRemoveText: () -> Unit = {},
 )
 
 @Composable
@@ -86,17 +91,19 @@ internal fun SettingsScreen(
     val choices by viewModel.choices.collectAsStateWithLifecycle()
     val access by viewModel.access.collectAsStateWithLifecycle()
     val faces by viewModel.faces.collectAsStateWithLifecycle()
+    val textBytes by viewModel.textBytes.collectAsStateWithLifecycle()
     var managesMedia by remember { mutableStateOf(context.managesMedia()) }
     val request = rememberAccessRequest(viewModel::onAccessMayHaveChanged, context::openAppSettings)
     LifecycleResumeEffect(viewModel) {
         // Both may have been changed in Android's settings while we were away.
         viewModel.onAccessMayHaveChanged()
+        viewModel.lookForTextModels()
         managesMedia = context.managesMedia()
         onPauseOrDispose {}
     }
     val version = remember(context) { context.versionName() }
     SettingsContent(
-        ui = SettingsUi(settings ?: return, access, managesMedia, version, choices, faces),
+        ui = SettingsUi(settings ?: return, access, managesMedia, version, choices, faces, textBytes),
         actions = SettingsActions(
             onBack = onBack,
             // With full access Android's dialog has nothing to offer; only its settings can reduce it.
@@ -112,6 +119,11 @@ internal fun SettingsScreen(
             onLicences = onLicences,
             onFaces = if (faces.state is FacesState.On) onOpenPeopleSettings else onOpenPeople,
             onHidden = onOpenHidden,
+            onRemoveText = {
+                viewModel.removeTextModels {
+                    Toast.makeText(context, R.string.phototext_remove_failed, Toast.LENGTH_SHORT).show()
+                }
+            },
         ),
     )
 }
@@ -122,6 +134,7 @@ internal fun SettingsContent(
     actions: SettingsActions,
     modifier: Modifier = Modifier,
 ) {
+    var removingText by rememberSaveable { mutableStateOf(false) }
     var choosingTheme by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize()) {
         SubPageHeader(stringResource(R.string.settings_title), actions.onBack)
@@ -181,6 +194,17 @@ internal fun SettingsContent(
                     action = stringResource(R.string.settings_open),
                     onClick = actions.onHidden,
                 )
+                if (ui.textBytes > 0) {
+                    RowDivider()
+                    SettingsRow(
+                        stringResource(R.string.phototext_settings),
+                        stringResource(
+                            R.string.phototext_settings_space,
+                            Formatter.formatShortFileSize(LocalContext.current, ui.textBytes),
+                        ),
+                        stringResource(R.string.phototext_remove),
+                    ) { removingText = true }
+                }
             }
             SectionTitle(stringResource(R.string.settings_sent))
             SettingsCard {
@@ -229,6 +253,19 @@ internal fun SettingsContent(
                 )
             }
         }
+    }
+    if (removingText) {
+        ConfirmSheet(
+            title = stringResource(R.string.phototext_remove_title),
+            message = stringResource(R.string.phototext_remove_body),
+            confirm = stringResource(R.string.phototext_remove),
+            cancel = stringResource(R.string.phototext_cancel),
+            onConfirm = {
+                removingText = false
+                actions.onRemoveText()
+            },
+            onDismiss = { removingText = false },
+        )
     }
     if (choosingTheme) {
         ThemeSheet(

@@ -42,7 +42,7 @@ App content, Foreground service permissions.
 | Question | Draft answer |
 |---|---|
 | Type | Data sync |
-| What it is used for | Google's Play Asset Delivery library unpacks the face model that the person asked for by turning on face groups |
+| What it is used for | Google's Play Asset Delivery library unpacks the model files that the person asked for by turning on face groups or reading the text in a photo |
 | What happens if the system defers or stops it | Face groups wait until the model is ready. No photo is changed or lost |
 | Video, if asked for | Albums, People, turn on face groups, then the download and unpacking |
 

@@ -29,3 +29,8 @@ YuNet face detection model (facemodel/src/main/assets/faces/face_finder.tflite)
 Copyright (c) 2020 Shiqi Yu
 From OpenCV Zoo (https://github.com/opencv/opencv_zoo). Licensed under the MIT License.
 Converted to LiteRT by tools/faces/convert.py.
+
+PP-OCR text detection and recognition models (textmodel/src/main/assets/text)
+Copyright (c) PaddlePaddle Authors
+From PaddleOCR (https://github.com/PaddlePaddle/PaddleOCR). Licensed under the Apache License, Version 2.0.
+Converted to LiteRT with 16-bit and 8-bit weights by tools/text/convert.py.

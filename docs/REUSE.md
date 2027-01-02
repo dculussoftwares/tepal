@@ -39,6 +39,8 @@ In use:
 | Place names (data) | [GeoNames](https://download.geonames.org/export/dump/), downloaded 2026-12-30: `cities5000`, `cities1000`, `admin1CodesASCII`, `countryInfo` | CC BY 4.0 | `app/src/main/assets/places.bin` | Changed by `tools/places/generate.py`: towns of 5,000 people (1,000 in India), no city districts or vanished places; only name, state, country, position and rough size; Indian names without accent marks. Credit shown on the Places page and the licences screen |
 | Face model: AuraFace v1, `glintr100.onnx` only | [fal/AuraFace-v1](https://huggingface.co/fal/AuraFace-v1), commit `af6d057`, SHA-256 `a7933ea5…5c60` | Apache 2.0 | `facemodel/src/main/assets/faces/face_print.tflite` | Changed by `tools/faces/convert.py`: LiteRT format, weights in 8 bits. Its makers say it was trained on commercially and publicly available data; they do not name the data |
 | Face finder: YuNet `face_detection_yunet_2023mar.onnx` | [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), SHA-256 `8f2383e4…2fa4` | MIT | `facemodel/src/main/assets/faces/face_finder.tflite`, and the same file in `app/src/main/assets/share/` for private share (a test checks they match) | Changed by `tools/faces/convert.py`: LiteRT format, one output table |
+| Text finder: PP-OCRv6 tiny detection | [PaddlePaddle/PP-OCRv6_tiny_det_onnx](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx), commit `2ba1506c` | Apache 2.0 | `textmodel/src/main/assets/text/text_finder.tflite` | Changed by `tools/text/convert.py`, which has the full commits and checksums: LiteRT format, 16-bit weights. Its makers do not name the training data |
+| Text readers: PP-OCRv5 mobile recognition for Latin letters, Devanagari, Tamil and Telugu | PaddlePaddle on Hugging Face: [Latin](https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx) `89d3a50e`, [Devanagari](https://huggingface.co/PaddlePaddle/devanagari_PP-OCRv5_mobile_rec_onnx) `251aec19`, [Tamil](https://huggingface.co/PaddlePaddle/ta_PP-OCRv5_mobile_rec_onnx) `0db89798`, [Telugu](https://huggingface.co/PaddlePaddle/te_PP-OCRv5_mobile_rec_onnx) `f1197c83` | Apache 2.0 | `textmodel/src/main/assets/text/read_*` | Changed by `tools/text/convert.py`: LiteRT format, 8-bit weights, the lists of letters as plain text. The steps in `core/text` that make boxes and words of the answers are written here, after the settings published with the models |
 
 Looked at and not used:
 
@@ -54,8 +56,8 @@ and they do nothing until the person turns on usage statistics. The licences scr
 Apache 2.0.
 
 **A second exception, agreed 2026-12-31:** Google's Play Asset Delivery library (Play Core Software Development Kit Terms
-of Service, not open source). It downloads the face models from Google Play when someone turns on face groups, so that
-everyone else's app stays small. It is an ordinary dependency and does nothing before that.
+of Service, not open source). It downloads the face models from Google Play when someone turns on face groups, and
+the text models when someone asks for the text in a photo, so that everyone else's app stays small. It is an ordinary dependency and does nothing before that.
 
 ## Do not use
 

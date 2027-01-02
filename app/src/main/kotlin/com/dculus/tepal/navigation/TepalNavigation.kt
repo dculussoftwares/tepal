@@ -70,6 +70,9 @@ import com.dculus.tepal.feature.people.PeopleSettingsRoute
 import com.dculus.tepal.feature.people.PersonRoute
 import com.dculus.tepal.feature.people.peopleScreens
 import com.dculus.tepal.feature.photos.photosDestination
+import com.dculus.tepal.feature.phototext.PhotoTextRoute
+import com.dculus.tepal.feature.phototext.PhotoTextToolRow
+import com.dculus.tepal.feature.phototext.photoTextScreen
 import com.dculus.tepal.feature.places.PlacesRoute
 import com.dculus.tepal.feature.places.PlaceRoute
 import com.dculus.tepal.feature.places.PlacesViewModel
@@ -111,7 +114,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data object TabsRoute
 
+/** For [PickPhotosRoute]: which tool photos are being chosen for. */
 private const val PRIVATE_SHARE_TOOL = "private-share"
+private const val TEXT_TOOL = "text"
 
 /** Full screen destinations are beside the tabs, not inside them, so opening one never resizes the grid behind it. */
 @Composable
@@ -214,6 +219,7 @@ fun TepalNavigation(
                                                 ) { launchSingleTop = true }
                                             }
                                         },
+                                        { PhotoTextToolRow { navController.navigate(PickPhotosRoute(TEXT_TOOL)) { launchSingleTop = true } } },
                                     ),
                                 )
                             },
@@ -281,10 +287,20 @@ fun TepalNavigation(
                             PhotoTool(R.drawable.ic_private_share, R.string.private_share) {
                                 navController.navigate(PrivateShareRoute(listOf(it.id))) { launchSingleTop = true }
                             },
+                            PhotoTool(R.drawable.ic_photo_text, R.string.phototext_title) { item ->
+                                navController.navigate(PhotoTextRoute(item.id)) { launchSingleTop = true }
+                            },
                         ),
+                    )
+                    photoTextScreen(
+                        onBack = { navController.popBackStack<PhotoTextRoute>(inclusive = true) },
+                        onCopied = { Stats.log(StatsEvent.FeatureUsed(Feature.TextCopied)) },
                     )
                     pickPhotos(onBack = { navController.popBackStack<PickPhotosRoute>(inclusive = true) }) { tool, photos ->
                         when (tool) {
+                            TEXT_TOOL -> navController.navigate(PhotoTextRoute(photos.first().id)) {
+                                popUpTo<PickPhotosRoute> { inclusive = true }
+                            }
                             PRIVATE_SHARE_TOOL -> navController.navigate(PrivateShareRoute(photos.map { it.id })) {
                                 popUpTo<PickPhotosRoute> { inclusive = true }
                             }

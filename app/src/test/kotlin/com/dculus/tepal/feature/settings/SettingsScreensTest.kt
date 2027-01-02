@@ -58,10 +58,11 @@ class SettingsScreensTest {
         settings: Settings = Settings(),
         managesMedia: Boolean? = false,
         faces: FacesLine = FacesLine(FacesState.Off, 0),
+        textBytes: Long = 0,
     ) = compose.setContent {
         TepalTheme {
             SettingsContent(
-                SettingsUi(settings, access, managesMedia, "1.2.3", faces = faces),
+                SettingsUi(settings, access, managesMedia, "1.2.3", faces = faces, textBytes = textBytes),
                 SettingsActions(
                     onBack = { done += "back" },
                     onChangeAccess = { done += "access" },
@@ -75,6 +76,7 @@ class SettingsScreensTest {
                     onPrivacy = { done += "privacy" },
                     onLicences = { done += "licences" },
                     onFaces = { done += "faces" },
+                    onRemoveText = { done += "remove text" },
                 ),
             )
         }
@@ -92,6 +94,25 @@ class SettingsScreensTest {
         node(R.string.consent_crashes).performScrollTo().assertIsOff().performClick()
 
         assertEquals(listOf("statistics true", "crashes true"), done)
+    }
+
+    @Test
+    fun `the download for text in photos has a row only when it is there, and is removed after a question`() {
+        show(textBytes = 9_700_000)
+
+        node(R.string.phototext_settings).performScrollTo().performClick()
+        assertEquals(emptyList<String>(), done)
+        compose.onNode(hasText(text(R.string.phototext_remove)) and hasClickAction() and !hasText(text(R.string.phototext_settings)))
+            .performClick()
+
+        assertEquals(listOf("remove text"), done)
+    }
+
+    @Test
+    fun `without that download there is no row for it`() {
+        show()
+
+        compose.onNode(hasText(text(R.string.phototext_settings))).assertDoesNotExist()
     }
 
     @Test
