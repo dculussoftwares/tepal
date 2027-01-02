@@ -494,6 +494,8 @@ object TepalViewerSizes {
     val RowGap = 12.dp
     val RowIconCircle = 44.dp
     val ActionCircle = 52.dp
+    val ToolTileRadius = 24.dp
+    val ToolCircle = 48.dp
     val CardRadius = 22.dp
     val CardPadding = 14.dp
     val HistogramHeight = 44.dp
