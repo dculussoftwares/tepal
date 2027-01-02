@@ -1,0 +1,65 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+---
+
+<GuidePage
+  path="/guides/simple-gallery-alternative"
+  title="Simple Gallery alternatives for Android, compared"
+  description="Simple Gallery was sold in 2023. Fossify Gallery, Aves, Google Gallery and Tepal compared: open source, internet access, bin, faces and app lock."
+  heading="Simple Gallery alternatives for Android"
+  lede="Four free galleries, what each does well, and which one suits you. One of them is ours."
+  published="2027-01-02"
+  updated="2027-01-02"
+  sections={[
+    { id: "short-answer", label: "The short answer" },
+    { id: "what-happened", label: "What happened" },
+    { id: "compared", label: "Side by side" },
+    { id: "fossify", label: "Fossify Gallery" },
+    { id: "aves", label: "Aves" },
+    { id: "google", label: "Gallery by Google" },
+    { id: "tepal", label: "Tepal" },
+    { id: "switching", label: "Switching" },
+  ]}
+>
+<h2 id="short-answer">The short answer</h2>
+  <p>If you want Simple Gallery as it was, use <strong>Fossify Gallery</strong>: it continues the same open-source app. For maps, tags and unusual file types, choose <strong>Aves</strong>. For something small from Google, choose <strong>Gallery</strong>. For checked moves between albums, clean up and optional face groups on the phone, try <strong>Tepal</strong>. We make Tepal, so weigh that part accordingly.</p>
+
+  <h2 id="what-happened">What happened to Simple Gallery?</h2>
+  <p>In December 2023 the Simple Mobile Tools apps, Simple Gallery among them, were <a href="https://www.ghacks.net/2023/12/05/warning-simple-mobile-tools-sold-to-controversial-zipoapps-publisher/">sold to a company called ZipoApps</a>. A long-time contributor then <a href="https://liliputing.com/fossify-apps-pick-up-where-simple-mobile-tools-left-off-free-and-open-source-suite-of-android-apps/">continued the open-source versions under the name Fossify</a>.</p>
+
+  <h2 id="compared">Side by side</h2>
+  <table>
+    <thead><tr><th></th><th>Fossify</th><th>Aves</th><th>Google Gallery</th><th>Tepal</th></tr></thead>
+    <tbody>
+      <tr><td>Open source</td><td>Yes</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Asks for internet access</td><td>No</td><td>Yes, for maps and place names</td><td>Not checked</td><td>Yes, for statistics and crash reports, only if you agree</td></tr>
+      <tr><td>Asks for access to all files</td><td>Yes</td><td>No</td><td>Not checked</td><td>No</td></tr>
+      <tr><td>Bin for deleted photos</td><td>Yes</td><td>Yes</td><td>Yes, 30 days</td><td>Yes, 30 days</td></tr>
+      <tr><td>Groups faces</td><td>Not listed</td><td>Not listed</td><td>Yes, in some countries</td><td>Yes, on the phone, if you turn it on</td></tr>
+      <tr><td>Lock with PIN or fingerprint</td><td>Yes</td><td>Yes, for vaults</td><td>Not listed</td><td>No</td></tr>
+      <tr><td>Map</td><td>Not listed</td><td>Yes</td><td>Not listed</td><td>No, place names only</td></tr>
+      <tr><td>Where to get it</td><td>Google Play, F-Droid</td><td>Google Play, F-Droid</td><td>Google Play</td><td>Google Play</td></tr>
+    </tbody>
+  </table>
+  <p>From each project’s own pages and public code: <a href="https://github.com/FossifyOrg/Gallery">Fossify Gallery</a>, <a href="https://github.com/deckerst/aves">Aves</a>, <a href="https://support.google.com/android/answer/9361143">Gallery by Google</a> and <a href="https://github.com/dculussoftwares/tepal">Tepal</a>. “Not listed” means we did not find it there, not that it is missing.</p>
+
+  <h2 id="fossify">Fossify Gallery: the closest match</h2>
+  <p>It looks and works like the app you know, can lock photos or the whole app, and removes hidden details such as location. It does not ask for internet access at all, while Aves and Tepal do. It does ask for access to all files.</p>
+
+  <h2 id="aves">Aves: for maps, tags and details</h2>
+  <p>Aves reads more kinds of files than most, including panoramas and multi-page TIFFs, and lets you explore by tag and map. It has many options, so it takes longer to learn.</p>
+
+  <h2 id="google">Gallery by Google: small and simple</h2>
+  <p>Google describes it as an offline gallery that also works with SD cards. It sorts photos into groups by itself. Its code is not public.</p>
+
+  <h2 id="tepal">Tepal: careful with your files</h2>
+  <p>Tepal checks every copy before the original goes to the bin, and always saves edits as a copy. It finds exact copies and look-alikes, searches offline in plain words, and can group faces without uploading them. It is new, it has no app lock, map or tags, and it needs Android 11 or newer.</p>
+
+  <h2 id="switching">Switching without losing anything</h2>
+  <ol>
+    <li>Install the new gallery and give it access to your photos. All of these show the files already on the phone, so there is nothing to import.</li>
+    <li>In the old app, check its recycle bin and any hidden or locked folders. Bring back what you want to keep.</li>
+    <li>Check that those photos show in the new app, and only then remove the old one.</li>
+  </ol>
+  <p>Not sure what to look for? See <a href="/guides/offline-photo-gallery-android">how to choose an offline gallery</a>.</p>
+</GuidePage>

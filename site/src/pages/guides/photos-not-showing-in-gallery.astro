@@ -1,0 +1,55 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+---
+
+<GuidePage
+  path="/guides/photos-not-showing-in-gallery"
+  title="Photos not showing in gallery on Android: what to check"
+  description="Photos missing from your Android gallery are often still on the phone. Check access, hidden albums, .nomedia files, the SD card and the bin, in order."
+  heading="Photos not showing in your gallery: what to check"
+  lede="The photo is often still on the phone. Check these in order, and don’t delete anything yet."
+  published="2027-01-02"
+  updated="2027-01-02"
+  sections={[
+    { id: "short-answer", label: "The short answer" },
+    { id: "find-file", label: "Find the file first" },
+    { id: "access", label: "Check photo access" },
+    { id: "hidden", label: "Hidden albums" },
+    { id: "nomedia", label: "A .nomedia file" },
+    { id: "card", label: "The SD card" },
+    { id: "bin", label: "The bin and the cloud" },
+  ]}
+>
+<h2 id="short-answer">The short answer</h2>
+  <p>Look for the photo in your file manager. If it is there, the gallery just can’t see it: give the gallery access to <strong>all photos</strong>, show hidden albums, and look for a file called <strong>.nomedia</strong> in the folder. If it isn’t there, check the bin.</p>
+
+  <h2 id="find-file">1. Find the file first</h2>
+  <p>Open Files by Google, or My Files on a Samsung phone. Look in <strong>DCIM › Camera</strong>, <strong>Pictures</strong> and <strong>Download</strong>. This tells you whether the photo is hidden or gone, and the two need different fixes.</p>
+
+  <h2 id="access">2. Check that the gallery may see all photos</h2>
+  <p>On Android 14 and newer, an app can be given only some photos. New ones then don’t show up by themselves.</p>
+  <ol>
+    <li>Open Android’s <strong>Settings › Apps</strong> and choose your gallery.</li>
+    <li>Tap <strong>Permissions</strong>, then <strong>Photos and videos</strong>.</li>
+    <li>Choose <strong>Always allow all</strong>.</li>
+  </ol>
+  <p>In Tepal, the same choice is under <strong>Settings › Photo access</strong>.</p>
+
+  <h2 id="hidden">3. Look for hidden albums</h2>
+  <p>Many galleries can hide an album, and it is easy to forget that you did. Look for “hide albums” in the gallery’s menu or settings. WhatsApp photos have a setting of their own, and some galleries keep them apart: see <a href="/guides/whatsapp-photos-in-gallery">WhatsApp photos in your gallery</a>.</p>
+
+  <h2 id="nomedia">4. Look for a .nomedia file</h2>
+  <p>An empty file called <strong>.nomedia</strong> tells galleries to skip a folder and everything inside it. Some apps add one on purpose.</p>
+  <ol>
+    <li>In your file manager’s settings, turn on hidden files.</li>
+    <li>Open the folder with the photos, then the folders above it, and look for <strong>.nomedia</strong>.</li>
+    <li>Delete that one file, or copy the photos to <strong>Pictures</strong>. Then close the gallery and open it again.</li>
+  </ol>
+  <p>Samsung explains the same steps in its help on <a href="https://www.samsung.com/us/support/troubleshoot/TSG10001341/">pictures that don’t display in Gallery</a>. Leave the file alone in folders where you don’t want the pictures, such as an app’s own images.</p>
+
+  <h2 id="card">5. Check the SD card</h2>
+  <p>If the photos were on a card, look for it in the file manager. If it isn’t listed, turn off the phone, take the card out and put it back. If the phone offers to format the card, say no: that erases it. Try the card in a computer first.</p>
+
+  <h2 id="bin">6. Check the bin and the cloud</h2>
+  <p>If the file is not on the phone, it may have been deleted, or it may only be in a cloud service. Look in the gallery’s bin soon, as it usually keeps photos for 30 days: <a href="/guides/recover-deleted-photos-android">how to recover deleted photos</a>.</p>
+</GuidePage>
