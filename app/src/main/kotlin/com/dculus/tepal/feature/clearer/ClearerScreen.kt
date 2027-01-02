@@ -96,7 +96,12 @@ fun ClearerScreen(viewModel: ClearerViewModel, onClose: () -> Unit, onSaved: (Ur
                 }
                 if (maxWidth > maxHeight) {
                     Row(Modifier.fillMaxSize()) {
-                        card(Modifier.weight(1f).fillMaxHeight())
+                        card(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
+                        )
                         Panel(state, viewModel, onClose, Modifier.width(TepalClearerSizes.SidePanelWidth).fillMaxHeight())
                     }
                 } else {
