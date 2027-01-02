@@ -201,7 +201,7 @@ Approved and built 2027-01-02. What each does is in [IDEAS.md](IDEAS.md), how it
 - **Checked:** unit tests, all device tests on an Android 14 emulator, and each feature by hand on Android 11 or 14,
   the AI ones also in a shrunk release build.
 - **Not yet checked:** speed, heat and battery on a real phone; the downloads of the text and description models from
-  Play; the album widget on a home screen; TalkBack by ear; text and search quality on the owner's own photos.
+  Play; TalkBack by ear; text and search quality on the owner's own photos.
 
 ## Biggest risks
 
