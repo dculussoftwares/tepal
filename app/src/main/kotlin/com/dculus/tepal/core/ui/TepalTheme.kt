@@ -744,7 +744,6 @@ object TepalRecapSizes {
     const val TOOL_PICTURE_PIXELS = 512
 }
 
-
 /** Swipe to clean: its card on Tools and its pages. */
 object TepalSwipeSizes {
     val HeroHeight = 190.dp
@@ -797,4 +796,19 @@ object TepalSwipeSizes {
     val DoneTextWidth = 300.dp
     val DoneButtonStroke = 1.5.dp
     val RatingCircle = 44.dp
+}
+
+/** Private share: the photos over the sheet of switches. */
+object TepalShareSizes {
+    val PreviewRadius = 26.dp
+    val PreviewGap = 8.dp
+    val MinPreview = 220.dp
+    val SidePanelWidth = 360.dp
+    val RowHeight = 64.dp
+    val RowCircle = 44.dp
+    val RowIcon = 20.dp
+    val Outline = 2.dp
+    val OutlineDash = 6.dp
+    /** The most of the screen's height the sheet takes. */
+    const val PANEL_SHARE = 0.66f
 }

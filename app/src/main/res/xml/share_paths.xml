@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The only folder another app can be given a file from: copies made for sharing, in the cache. -->
+<!-- Only files made for sharing. Never add another path here. -->
 <paths>
-    <cache-path
-        name="share"
-        path="share/" />
+    <cache-path name="share" path="share/" />
 </paths>

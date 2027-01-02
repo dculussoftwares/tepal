@@ -69,6 +69,10 @@ import com.dculus.tepal.feature.places.placesScreens
 import com.dculus.tepal.feature.recap.RecapRoute
 import com.dculus.tepal.feature.recap.recapScreen
 import com.dculus.tepal.feature.recap.recapToolCard
+import com.dculus.tepal.feature.privateshare.PRIVATE_SHARE_MOST
+import com.dculus.tepal.feature.privateshare.PrivateShareRoute
+import com.dculus.tepal.feature.privateshare.PrivateShareToolRow
+import com.dculus.tepal.feature.privateshare.privateShareScreen
 import com.dculus.tepal.feature.search.SearchViewModel
 import com.dculus.tepal.feature.search.searchDestination
 import com.dculus.tepal.feature.select.SelectionScaffold
@@ -78,12 +82,15 @@ import com.dculus.tepal.feature.settings.settingsScreens
 import com.dculus.tepal.feature.swipe.SwipeHeroCard
 import com.dculus.tepal.feature.swipe.SwipeRoute
 import com.dculus.tepal.feature.swipe.swipeScreen
+import com.dculus.tepal.feature.tools.PickPhotosRoute
 import com.dculus.tepal.feature.tools.Tools
+import com.dculus.tepal.feature.tools.pickPhotos
 import com.dculus.tepal.feature.tools.toolsTab
 import com.dculus.tepal.feature.video.SmallerRoute
 import com.dculus.tepal.feature.video.TrimRoute
 import com.dculus.tepal.feature.video.rememberSaveFrame
 import com.dculus.tepal.feature.video.videoScreens
+import com.dculus.tepal.feature.viewer.PhotoTool
 import com.dculus.tepal.feature.viewer.VideoActions
 import com.dculus.tepal.feature.viewer.ViewerFacesViewModel
 import com.dculus.tepal.feature.viewer.ViewerRoute
@@ -93,6 +100,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 internal data object TabsRoute
+
+private const val PRIVATE_SHARE_TOOL = "private-share"
 
 /** Full screen destinations are beside the tabs, not inside them, so opening one never resizes the grid behind it. */
 @Composable
@@ -164,6 +173,13 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                                     },
                                     more = listOf(
                                         { CleanUpToolRow({ navController.navigate(CleanUpRoute) { launchSingleTop = true } }) },
+                                        {
+                                            PrivateShareToolRow {
+                                                navController.navigate(
+                                                    PickPhotosRoute(PRIVATE_SHARE_TOOL, PRIVATE_SHARE_MOST),
+                                                ) { launchSingleTop = true }
+                                            }
+                                        },
                                     ),
                                 )
                             },
@@ -219,7 +235,20 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                         video = videoActions,
                         search = search,
                         faces = faces,
+                        photoTools = listOf(
+                            PhotoTool(R.drawable.ic_private_share, R.string.private_share) {
+                                navController.navigate(PrivateShareRoute(listOf(it.id))) { launchSingleTop = true }
+                            },
+                        ),
                     )
+                    pickPhotos(onBack = { navController.popBackStack<PickPhotosRoute>(inclusive = true) }) { tool, photos ->
+                        when (tool) {
+                            PRIVATE_SHARE_TOOL -> navController.navigate(PrivateShareRoute(photos.map { it.id })) {
+                                popUpTo<PickPhotosRoute> { inclusive = true }
+                            }
+                        }
+                    }
+                    privateShareScreen(onBack = { navController.popBackStack<PrivateShareRoute>(inclusive = true) })
                     videoScreens(onClose = { navController.popBackStack() })
                     settingsScreens(
                         navController,

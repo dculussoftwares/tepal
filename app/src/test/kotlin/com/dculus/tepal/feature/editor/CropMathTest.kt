@@ -11,7 +11,7 @@ import com.dculus.tepal.feature.editor.edit.CropShape
 import com.dculus.tepal.feature.editor.edit.EditCodec
 import com.dculus.tepal.feature.editor.edit.EditParams
 import com.dculus.tepal.feature.editor.edit.Orientation
-import com.dculus.tepal.feature.editor.edit.maxOutputPixels
+import com.dculus.tepal.core.media.maxOutputPixels
 import kotlin.math.abs
 import kotlin.random.Random
 import org.junit.Assert.assertEquals

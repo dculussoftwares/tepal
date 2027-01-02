@@ -15,6 +15,7 @@ import com.dculus.tepal.core.ui.FaceKeyer
 import com.dculus.tepal.core.ui.ThumbnailFetcher
 import com.dculus.tepal.core.ui.ThumbnailKeyer
 import com.dculus.tepal.feature.recap.clearRecapShares
+import com.dculus.tepal.feature.privateshare.clearOldShares
 import com.dculus.tepal.feature.video.clearVideoLeftovers
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -39,6 +40,7 @@ class TepalApp :
         startFileRecovery(this)
         clearVideoLeftovers(cacheDir)
         clearRecapShares(cacheDir)
+        clearOldShares(cacheDir)
         faces.start()
     }
 

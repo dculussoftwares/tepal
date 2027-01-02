@@ -22,6 +22,7 @@ import com.dculus.tepal.feature.cleanup.CleanUpRoute
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.places.PlacesRoute
 import com.dculus.tepal.feature.recap.RecapRoute
+import com.dculus.tepal.feature.privateshare.PrivateShareRoute
 import com.dculus.tepal.feature.settings.SettingsRoute
 import com.dculus.tepal.feature.swipe.SwipeRoute
 import com.dculus.tepal.feature.video.SmallerRoute
@@ -60,6 +61,7 @@ private fun NavDestination.screen(): Screen? = when {
     hasRoute<CleanUpRoute>() -> Screen.CleanUp
     hasRoute<RecapRoute>() -> Screen.Recap
     hasRoute<SwipeRoute>() -> Screen.Swipe
+    hasRoute<PrivateShareRoute>() -> Screen.PrivateShare
     // The People screens are left out on purpose: not even that face groups are used is counted.
     else -> null
 }

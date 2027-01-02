@@ -177,6 +177,17 @@ on screen, and can be deleted at any time without losing anything. None of it le
 - A row whose item is gone is ignored. It is removed only with access to all photos, a library and bin that have been
   still for a moment, and its volume mounted. A "bin" row is also removed once its item is in the bin.
 - The app asks for a rating at most once, with a plain link to the Play page; see `feature/swipe/Rating.kt`.
+## Private share
+
+- `feature/privateshare` writes clean copies into `cache/share/private/`. `ShareProvider` can give other apps only what is in `cache/share/`.
+  Nothing is added to the library. Copies are deleted when the next share starts, and at app start once an hour old,
+  because the app that got them may still be reading.
+- A copy is decoded and written anew; only the details the person chose to keep are put back, from a list of tags. It is
+  read back before sharing. A photo that fails is left out and named; the original is never used in its place. The file
+  itself is shared only when every switch that removes something is off and Android lets Tepal read the place.
+- Videos, moving pictures and RAW are left out. HDR gain maps are dropped.
+- Face blur uses `core/faces` `openFaceFinder`: only the finder, built into the app at `assets/share/`. It does not
+  touch face groups.
 
 ## Delete and undo
 
