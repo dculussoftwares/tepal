@@ -20,16 +20,17 @@ internal interface TileModel : Closeable {
 
 private const val MODEL = "clearer/clearer.tflite"
 
-/** The model file, mapped and not copied. Every [LiteRtTileModel] can use the same one. */
+/** The model file, mapped and not copied. */
 internal fun mapModel(context: Context): ByteBuffer = context.assets.openFd(MODEL).use { part ->
     // The stream only borrows the file, which [part] closes.
     FileInputStream(part.fileDescriptor).channel.map(FileChannel.MapMode.READ_ONLY, part.startOffset, part.declaredLength)
 }
 
 /** Made by tools/clearer/convert.py. */
-internal class LiteRtTileModel(file: ByteBuffer) : TileModel {
-    // LiteRT 2.5.0 runs XNNPACK on one thread whatever it is told, so several tiles are done beside each other instead.
-    private val interpreter = Interpreter(file, Interpreter.Options().setNumThreads(1))
+internal class LiteRtTileModel(file: ByteBuffer, threads: Int) : TileModel {
+    // LiteRT 2.5.0 runs XNNPACK on one thread whatever it is told. Without it, several threads share one model and its
+    // memory (about 190 MB), and are faster from two threads up.
+    private val interpreter = Interpreter(file, Interpreter.Options().setNumThreads(threads).setUseXNNPACK(false))
     private val pictureIn = floats(TILE * TILE * 3)
     private val strengthIn = floats(TILE * TILE)
     private val out = floats(TILE * TILE * 3 * TIMES * TIMES)

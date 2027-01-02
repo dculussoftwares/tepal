@@ -44,7 +44,7 @@ class DefaultClearerTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val threads = Executors.newFixedThreadPool(2)
+    private val thread = Executors.newSingleThreadExecutor()
     private val bytes = FakeBytes()
     private val changes = FakeChanges()
     private var finder: () -> FaceFinder = { Finder(emptyList()) }
@@ -54,7 +54,7 @@ class DefaultClearerTest {
     private val clearer by lazy {
         DefaultClearer(
             folder.root, bytes::open, changes,
-            Enlarger(FakeModel::open, 2, threads.asCoroutineDispatcher(), System::currentTimeMillis),
+            Enlarger(FakeModel::open, thread.asCoroutineDispatcher(), System::currentTimeMillis),
             { finder() },
             { onRest -> if (hot > 0) { hot--; onRest() } },
             { maxPixels }, Dispatchers.Unconfined,
@@ -70,7 +70,7 @@ class DefaultClearerTest {
     fun reset() = FakeModel.reset()
 
     @After
-    fun stop() = threads.shutdown()
+    fun stop() = thread.shutdown()
 
     private fun put(content: ByteArray, mimeType: String = "image/jpeg") =
         item(mimeType = mimeType).also { bytes.files[it.uri] = content }
@@ -221,7 +221,7 @@ class DefaultClearerTest {
     fun `the preview shows the same place before and after, and how long all of it takes`() {
         val photo = ready(scene(900, 700).encode())
         val preview = runBlocking { clearer.preview(photo, 0.9f, 0.5f, 0.8f) }!!
-        assertEquals(CORE to 260, preview.area.width() to preview.area.height())
+        assertEquals(250 to 312, preview.area.width() to preview.area.height())
         assertEquals(900, preview.area.right)
         assertEquals(preview.before.width * 2, preview.after.width)
         assertEquals(preview.before.height * 2, preview.after.height)

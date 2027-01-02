@@ -8,8 +8,8 @@ https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-genera
 
 With photos it also compares the result with the original network, and prints the PSNR between the two.
 
-clearer.tflite   In: "picture" 1x256x256x3, RGB, 0..1, and "strength" 1x256x256x1, 0..1.
-                 Out: 1x512x512x3, the same picture with twice the width and height.
+clearer.tflite   In: "picture" 1x192x192x3, RGB, 0..1, and "strength" 1x192x192x1, 0..1.
+                 Out: 1x384x384x3, the same picture with twice the width and height.
 
 What is inside, all measured in docs/ARCHITECTURE.md ("Make clearer"):
 - The original makes a picture four times as wide and high. Tepal wants twice, which is best made by averaging each 2x2
@@ -31,7 +31,7 @@ import torch
 
 SOURCE = "realesr-general-wdn-x4v3.pth"
 SHA256 = "1641f8c4464b9f097c9fdda5589273713f67cf59f3d909e0bd688f0cee269dca"
-TILE = 256
+TILE = 192
 LAYERS = 34
 
 
@@ -84,7 +84,7 @@ def network(w):
             if not last:
                 slope = w[f"body.{2 * i + 1}.weight"]
                 # Written the way the converter knows as one PReLU step.
-                y = tf.nn.relu(y) + (-slope) * tf.nn.relu(-y)
+                y = tf.nn.relu(y) + (-slope.reshape(1, 1, -1)) * tf.nn.relu(-y)
         # From here the four pixels made from one still lie behind each other, three colours each. Each starts as a
         # copy of the pixel it came from.
         y = y + tf.tile(x, [1, 1, 1, 4])

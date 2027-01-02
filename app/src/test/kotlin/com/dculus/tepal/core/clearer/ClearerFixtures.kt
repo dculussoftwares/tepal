@@ -12,21 +12,19 @@ import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * In place of the model: copies each pixel four times and mixes in what lies up to 20 pixels to its left and above, so
+ * In place of the model: copies each pixel four times and mixes in what lies up to 14 pixels to its left and above, so
  * that a tile cut wrongly, or used right up to its edge, shows.
  */
 internal class FakeModel : TileModel {
     override fun run(picture: FloatArray, strength: FloatArray, into: FloatArray) {
-        running.incrementAndGet().let { now -> most.updateAndGet { maxOf(it, now) } }
         runs.incrementAndGet()
         onRun()
         val side = TILE * TIMES
         for (y in 0 until side) for (x in 0 until side) for (colour in 0..2) {
             fun value(px: Int, py: Int) = if (px < 0 || py < 0) 5f else picture[(py * TILE + px) * 3 + colour]
             into[(y * side + x) * 3 + colour] =
-                value(x / 2, y / 2) * 0.5f + value(x / 2 - 20, y / 2) * 0.25f + value(x / 2, y / 2 - 20) * 0.25f
+                value(x / 2, y / 2) * 0.5f + value(x / 2 - 14, y / 2) * 0.25f + value(x / 2, y / 2 - 14) * 0.25f
         }
-        running.decrementAndGet()
     }
 
     override fun close() {
@@ -35,8 +33,6 @@ internal class FakeModel : TileModel {
 
     companion object {
         val runs = AtomicInteger()
-        val running = AtomicInteger()
-        val most = AtomicInteger()
         val opened = AtomicInteger()
         val closed = AtomicInteger()
         var onRun: () -> Unit = {}
@@ -44,7 +40,7 @@ internal class FakeModel : TileModel {
         fun open(): TileModel = FakeModel().also { opened.incrementAndGet() }
 
         fun reset() {
-            listOf(runs, running, most, opened, closed).forEach { it.set(0) }
+            listOf(runs, opened, closed).forEach { it.set(0) }
             onRun = {}
             // Robolectric's native code looks up classes at the first use, and aborts when that is on a pool thread.
             createBitmap(1, 1).copyPixelsToBuffer(ByteBuffer.allocate(4))

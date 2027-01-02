@@ -7,7 +7,7 @@ import org.junit.Test
 class TilesTest {
     @Test
     fun `tiles cover every pixel, and no tile is wasted`() {
-        for (width in listOf(1, 100, CORE, CORE + 1, 408, 409, 640, 1920)) for (height in listOf(1, 208, 800)) {
+        for (width in listOf(1, 100, CORE, CORE + 1, 2 * CORE - FADE, 2 * CORE - FADE + 1, 640, 1920)) for (height in listOf(1, 208, 800)) {
             val tiles = tilesFor(width, height)
             assertEquals(0, tiles.first().left)
             assertTrue("$width", tiles.maxOf { it.left } + CORE >= width && tiles.maxOf { it.top } + CORE >= height)
@@ -63,8 +63,7 @@ class TilesTest {
     }
 
     @Test
-    fun `half the cores work, and one on a phone with little memory`() {
-        assertEquals(listOf(1, 1, 2, 4, 4), listOf(1, 2, 4, 8, 12).map { atOnce(it, false) })
-        assertEquals(1, atOnce(8, true))
+    fun `half the cores work`() {
+        assertEquals(listOf(1, 1, 2, 4, 4), listOf(1, 2, 4, 8, 12).map(::threads))
     }
 }

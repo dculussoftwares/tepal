@@ -5,16 +5,17 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /** Side of the square the model takes, in pixels of the photo. */
-internal const val TILE = 256
+internal const val TILE = 192
 
 /** How many times as wide and high the result is. */
 internal const val TIMES = 2
 
 /**
  * What is thrown away around each tile. The model cannot know what lies beyond the edge, and that reaches this far
- * inwards: with 24 pixels the difference to a photo done in one piece is at most 0.4 of 255.
+ * inwards: with 16 pixels the difference to a photo done in one piece is 0.2 of 255 on average where the kept part ends,
+ * and [FADE] hides the rest.
  */
-internal const val MARGIN = 24
+internal const val MARGIN = 16
 
 /** What is kept of each tile. */
 internal const val CORE = TILE - 2 * MARGIN

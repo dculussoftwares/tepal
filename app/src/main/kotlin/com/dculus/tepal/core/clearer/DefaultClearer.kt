@@ -83,7 +83,7 @@ internal class DefaultClearer(
                         tileMillis = it.tileMillis
                     }
                     val before = Bitmap.createBitmap(photo.picture, area.left, area.top, area.width(), area.height())
-                    ClearerPreview(area, before, after, tileMillis * rounds(tilesFor(photo.width, photo.height).size))
+                    ClearerPreview(area, before, after, tileMillis * tilesFor(photo.width, photo.height).size)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -93,9 +93,6 @@ internal class DefaultClearer(
                 null
             }
         }
-
-    /** How many times [Enlarger.atOnce] tiles have to be done for [tiles] of them. */
-    private fun rounds(tiles: Int) = (tiles + enlarger.atOnce - 1) / enlarger.atOnce
 
     override suspend fun saveCopy(
         item: MediaItem,
@@ -154,7 +151,7 @@ internal class DefaultClearer(
             faces,
             cool = { cool { onProgress(progress.copy(isResting = true)) } },
         ) {
-            val left = it.tileMillis * rounds(it.total - it.done)
+            val left = it.tileMillis * (it.total - it.done)
             progress = ClearerProgress(TILES_SHARE * it.done / it.total, left, false)
             onProgress(progress)
         }
@@ -317,17 +314,12 @@ internal class DefaultClearer(
     }
 }
 
-/**
- * Around [x], [y] and inside the photo. One tile along its shorter side and up to two along the other, so that a look is
- * quick.
- */
+/** Around [x], [y] and inside the photo. Four tiles at most, so that a look is quick. */
 internal fun previewArea(width: Int, height: Int, x: Float, y: Float, aspect: Float): Rect {
-    val short = CORE
     val long = 2 * CORE - FADE
-    val wide = if (aspect >= 1) min(long, (short * aspect).roundToInt()) else short
-    val high = if (aspect >= 1) short else min(long, (short / aspect).roundToInt())
-    val w = min(wide, width)
-    val h = min(high, height)
+    val shape = aspect.coerceIn(0.5f, 2f)
+    val w = min((long * min(1f, shape)).roundToInt(), width)
+    val h = min((long / max(1f, shape)).roundToInt(), height)
     val left = (x * width - w / 2f).roundToInt().coerceIn(0, width - w)
     val top = (y * height - h / 2f).roundToInt().coerceIn(0, height - h)
     return Rect(left, top, left + w, top + h)

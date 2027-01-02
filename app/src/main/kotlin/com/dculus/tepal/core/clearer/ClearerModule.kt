@@ -36,7 +36,7 @@ internal object ClearerModule {
         val resolver = context.contentResolver
         val memory = context.getSystemService(ActivityManager::class.java)
         val power = context.getSystemService(PowerManager::class.java)
-        val atOnce = atOnce(Runtime.getRuntime().availableProcessors(), memory.isLowRamDevice)
+        val threads = threads(Runtime.getRuntime().availableProcessors())
         val model by lazy { mapModel(context) }
         return DefaultClearer(
             cacheDir = context.cacheDir,
@@ -45,7 +45,7 @@ internal object ClearerModule {
                 resolver.openInputStream(target) ?: throw FileNotFoundException("no stream")
             },
             changes = changes,
-            enlarger = Enlarger({ LiteRtTileModel(model) }, atOnce, threads(atOnce), SystemClock::elapsedRealtime),
+            enlarger = Enlarger({ LiteRtTileModel(model, threads) }, quietThread(), SystemClock::elapsedRealtime),
             findFaces = { openFaceFinder(context) },
             cool = { onRest ->
                 // Somebody is waiting, so a warm phone only gets a breath. A hot one gets a real rest.
@@ -64,11 +64,14 @@ internal object ClearerModule {
     }
 }
 
-/** Half the cores: the others keep the phone quick. Each tile needs memory of its own. */
-internal fun atOnce(cores: Int, littleMemory: Boolean) = if (littleMemory) 1 else (cores / 2).coerceIn(1, 4)
+/** Half the cores: the others keep the phone quick. */
+internal fun threads(cores: Int) = (cores / 2).coerceIn(1, 4)
 
-/** Threads that give way to everything on screen, but stay above Android's background level and its slowest cores. */
-private fun threads(count: Int) = Executors.newFixedThreadPool(count) { task ->
+/**
+ * Gives way to everything on screen, but stays above Android's background level and its slowest cores. The threads the
+ * model starts from it are the same.
+ */
+private fun quietThread() = Executors.newSingleThreadExecutor { task ->
     Thread({
         Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND + Process.THREAD_PRIORITY_MORE_FAVORABLE)
         task.run()

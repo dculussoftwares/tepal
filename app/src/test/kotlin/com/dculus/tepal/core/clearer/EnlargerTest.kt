@@ -24,14 +24,14 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class EnlargerTest {
-    private val threads = Executors.newFixedThreadPool(3)
-    private val enlarger = Enlarger(FakeModel::open, 3, threads.asCoroutineDispatcher(), { 0 })
+    private val thread = Executors.newSingleThreadExecutor()
+    private val enlarger = Enlarger(FakeModel::open, thread.asCoroutineDispatcher(), { 0 })
 
     @Before
     fun reset() = FakeModel.reset()
 
     @After
-    fun stop() = threads.shutdown()
+    fun stop() = thread.shutdown()
 
     private fun Bitmap.whole() = Rect(0, 0, width, height)
 
@@ -43,7 +43,7 @@ class EnlargerTest {
         fun value(x: Int, y: Int, colour: Int) =
             (raw[(y.coerceIn(0, photo.height - 1) * photo.width + x.coerceIn(0, photo.width - 1)) * 4 + colour].toInt() and 0xFF)
         return { x, y, c ->
-            value(x / 2, y / 2, c) * 0.5f + value(x / 2 - 20, y / 2, c) * 0.25f + value(x / 2, y / 2 - 20, c) * 0.25f
+            value(x / 2, y / 2, c) * 0.5f + value(x / 2 - 14, y / 2, c) * 0.25f + value(x / 2, y / 2 - 14, c) * 0.25f
         }
     }
 
@@ -87,17 +87,16 @@ class EnlargerTest {
     fun `the result is solid everywhere`() = runBlocking {
         val photo = scene(420, 420)
         val made = enlarger.enlarge(photo, photo.whole(), emptyList())
-        assertTrue((0 until made.width).all { Color.alpha(made.getPixel(it, 407)) == 255 })
+        assertTrue((0 until made.width).all { Color.alpha(made.getPixel(it, 2 * (CORE - FADE) + 3)) == 255 })
     }
 
     @Test
-    fun `tiles are counted in order, and no more than allowed run at once`() = runBlocking {
+    fun `tiles are counted in order`() = runBlocking {
         val photo = scene(1000, 640)
         val counted = ArrayList<Int>()
-        enlarger.enlarge(photo, photo.whole(), emptyList()) { counted += it.done; assertEquals(20, it.total) }
-        assertEquals((1..20).toList(), counted)
-        assertEquals(20, FakeModel.runs.get())
-        assertTrue(FakeModel.most.get() <= 3)
+        enlarger.enlarge(photo, photo.whole(), emptyList()) { counted += it.done; assertEquals(35, it.total) }
+        assertEquals((1..35).toList(), counted)
+        assertEquals(35, FakeModel.runs.get())
     }
 
     @Test
@@ -108,13 +107,13 @@ class EnlargerTest {
                 enlarger.enlarge(photo, photo.whole(), emptyList()) { if (it.done == 2) cancel() }
             }
         }
-        assertTrue("${FakeModel.runs.get()}", FakeModel.runs.get() < 8)
-        assertEquals(3, FakeModel.opened.get())
-        assertEquals(3, FakeModel.closed.get())
+        assertEquals(2, FakeModel.runs.get())
+        assertEquals(1, FakeModel.opened.get())
+        assertEquals(1, FakeModel.closed.get())
     }
 
     @Test
-    fun `a model that fails does not leave others open`() {
+    fun `a model that fails is closed`() {
         FakeModel.onRun = { if (FakeModel.runs.get() == 4) throw OutOfMemoryError() }
         val photo = scene(1000, 640)
         assertThrows(OutOfMemoryError::class.java) {
