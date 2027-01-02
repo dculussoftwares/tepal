@@ -83,10 +83,14 @@ android {
     sourceSets.getByName("debug").assets.directories.add("../facemodel/src/main/assets")
     if (providers.gradleProperty("bundleFaceModel").orNull == "true") {
         sourceSets.getByName("release").assets.directories.add("../facemodel/src/main/assets")
+        sourceSets.getByName("release").assets.directories.add("../describemodel/src/main/assets")
     }
+    // The model for search by description goes the same way, with the same property.
+    assetPacks += ":describemodel"
+    sourceSets.getByName("debug").assets.directories.add("../describemodel/src/main/assets")
     androidResources {
         // Read by mapping the file, which a compressed one does not allow.
-        noCompress += "tflite"
+        noCompress += listOf("tflite", "describe/pieces.txt", "describe/limits.bin")
     }
 
     buildFeatures {
