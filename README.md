@@ -12,16 +12,17 @@ Website: <https://tepal.dculus.com>
 <img src="docs/play/graphics/6-dark.png" width="180" alt="Photos in the dark theme">
 </p>
 
-**Status: version 1 is built and not released yet.** It has been tested on emulators with Android 11 to 17, and still
-needs testing on real phones.
+**[Get Tepal on Google Play](https://play.google.com/store/apps/details?id=com.dculus.tepal).** It runs on Android 11 and
+newer, and has been tested on emulators with Android 11 to 17.
 
 The [plan](docs/PLAN.md) lists what comes first and what may come later. Stability comes before features: the app must never lose a photo.
 
 ## Privacy
 
 - Your photos never leave your phone.
-- The internet is only used for the two choices below. Before you turn one on, nothing is sent.
-- Usage statistics and crash reports are optional and off until you turn them on. [What they contain](docs/ANALYTICS.md).
+- The internet is only used for the two choices below. Before you answer, nothing is sent.
+- Usage statistics and crash reports are optional. Tepal asks once, with both switches on, and you can turn
+  off either or choose Not now. [What they contain](docs/ANALYTICS.md).
 
 ## Build
 

@@ -11,6 +11,19 @@
   Cache-Control: public, max-age=604800
 /photos/*
   Cache-Control: public, max-age=604800
+/og.png
+  Cache-Control: public, max-age=604800
+/icon-512.png
+  Cache-Control: public, max-age=604800
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800
+/favicon.ico
+  Cache-Control: public, max-age=604800
+/favicon.svg
+  Cache-Control: public, max-age=604800
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
 
 /*
   X-Content-Type-Options: nosniff

@@ -5,10 +5,11 @@ import GuidePage from "../../components/GuidePage.astro";
 <GuidePage
   path="/guides/offline-photo-gallery-android"
   title="Offline photo gallery for Android: how to choose one"
-  description="What makes a photo gallery offline, how it differs from Google Photos, and five checks that show whether your photos stay on your phone."
+  description="What makes a photo gallery offline, how it differs from a cloud gallery, and five checks that help show whether your photos stay on your phone."
   heading="How to choose an offline photo gallery for Android"
   lede="An offline gallery shows the photos on your phone and does not send them anywhere."
-  updated="2026-12-31"
+  published="2026-12-31"
+  updated="2027-01-02"
   sections={[
     { id: "short-answer", label: "The short answer" },
     { id: "difference", label: "Offline or cloud" },
@@ -37,7 +38,7 @@ import GuidePage from "../../components/GuidePage.astro";
   <h2 id="checks">Five checks before you install one</h2>
   <ol>
     <li><strong>Try flight mode.</strong> Photos, albums and search should all still work.</li>
-    <li><strong>Read Data safety on Google Play.</strong> Look for “Photos and videos” under data collected or shared.</li>
+    <li><strong>Read Data safety on Google Play.</strong> Look for “Photos and videos” under data collected or shared. Developers fill this section in themselves, so treat it as their promise, not as a test.</li>
     <li><strong>Ask why it uses the internet.</strong> Many apps need it for ads. An app that says it is offline should name every use.</li>
     <li><strong>Look at how it deletes.</strong> A good gallery uses a bin, so that one wrong tap is not final.</li>
     <li><strong>See if the code is public.</strong> With open source, others can check what the app claims.</li>
@@ -50,5 +51,5 @@ import GuidePage from "../../components/GuidePage.astro";
   <p>With an offline gallery, nobody else holds a copy. Every month or so, connect the phone to a computer and copy the <strong>DCIM</strong> and <strong>Pictures</strong> folders, or use a backup service you trust.</p>
 
   <h2 id="tepal">Where Tepal fits</h2>
-  <p>We make Tepal, so weigh this accordingly. It is an offline gallery with no account and no ads, and its <a href="https://github.com/dculussoftwares/tepal">code is public</a>. It has internet permission for two things you can turn on: usage statistics and crash reports. Both are off at first and never include photos, file names or places. Google Play downloads one extra file if you turn on face groups. The <a href="/privacy">privacy policy</a> has the full list.</p>
+  <p>We make Tepal, so weigh this accordingly. It is an offline gallery with no account and no ads, and its <a href="https://github.com/dculussoftwares/tepal">code is public</a>. It has internet permission for two things: usage statistics and crash reports. Nothing is sent unless you agree when Tepal asks, and they never include photos, file names or the places in your photos. Google Play downloads one extra file if you turn on face groups. The <a href="/privacy">privacy policy</a> has the full list.</p>
 </GuidePage>

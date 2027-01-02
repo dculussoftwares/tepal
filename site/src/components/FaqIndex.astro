@@ -36,7 +36,7 @@ const { id, title, items } = Astro.props;
       ))
     }
   </ul>
-  <p class="faq-pane" aria-live="polite">{items[0]?.a}</p>
+  <p class="faq-pane" id={`${id}-pane`} aria-live="polite">{items[0]?.a}</p>
 </div>
 
 <script>
@@ -47,6 +47,11 @@ const { id, title, items } = Astro.props;
     const answers = buttons.map((b) => document.getElementById(b.getAttribute("aria-controls") ?? ""));
     const pane = faq.querySelector<HTMLElement>(".faq-pane");
     let selected = 0;
+    // On a wide screen the answer shows in the pane, on a phone under its question.
+    const controls = () =>
+      buttons.forEach((button, i) => button.setAttribute("aria-controls", (wide.matches ? pane?.id : answers[i]?.id) ?? ""));
+    controls();
+    wide.addEventListener("change", controls);
 
     const select = (index: number, toggle = false) => {
       const closing = toggle && !wide.matches && index === selected && !answers[index]?.hidden;

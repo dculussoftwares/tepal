@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import PlayButton from "../components/PlayButton.astro";
-import { CONTACT_EMAIL, ISSUES, LUMEN, MAKER, MIN_ANDROID, SITE, SOURCE, VESPER } from "../lib/site";
+import { AUTHOR, CONTACT_EMAIL, ISSUES, LUMEN, MAKER, MIN_ANDROID, SITE, SOURCE, VESPER } from "../lib/site";
 
 const jsonLd = [
   {
@@ -23,10 +23,13 @@ const jsonLd = [
 >
   <section class="wrap about" aria-labelledby="about-title">
     <h1 id="about-title">About Tepal</h1>
-    <p class="lede">A photo gallery for Android, made by <a href={MAKER.url}>{MAKER.name}</a>.</p>
+    <p class="lede">A photo gallery for Android, made by {AUTHOR.name} at <a href={MAKER.url}>{MAKER.name}</a>.</p>
 
     <h2>What it is</h2>
     <p>Tepal shows the photos and videos already on your phone, by day, month and year and in albums. You can search, edit, tidy up and undo a delete for 30 days. It runs on {MIN_ANDROID} or newer.</p>
+
+    <h2>Who makes it</h2>
+    <p>Tepal is made by {AUTHOR.name} and published under the name {MAKER.name}. On Google Play the developer is shown as {AUTHOR.playName}. It is the same person. {MAKER.name} also makes an open-source form builder and two other free Android apps, listed below.</p>
 
     <h2>Why it stays on your phone</h2>
     <p>Looking at your own photos shouldn’t need an account or a copy on someone else’s computer. Tepal has no server for photos. That also means it is not a backup, so keep one somewhere else.</p>
@@ -38,7 +41,7 @@ const jsonLd = [
     <p>A tepal is a part of a flower that is both petal and sepal, as in tulips and lilies. There are six in our icon.</p>
 
     <h2>Free and open source</h2>
-    <p>Tepal has no ads and nothing to buy. The code is published under the Apache 2.0 licence, so anyone can <a href={SOURCE}>read it</a>. The <a href="/privacy">privacy policy</a> says what is sent if you turn statistics or crash reports on.</p>
+    <p>Tepal has no ads and nothing to buy. The code is published under the Apache 2.0 licence, so anyone can <a href={SOURCE}>read it</a>. The <a href="/privacy">privacy policy</a> says what is sent if you agree to statistics or crash reports.</p>
 
     <h2>Get in touch</h2>
     <p>Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or <a href={ISSUES}>report a problem on GitHub</a>. We also make <a href={VESPER}>Vesper, an app blocker</a>, and <a href={LUMEN}>Lumen, a status saver</a>.</p>

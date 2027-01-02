@@ -4,19 +4,25 @@ interface Props {
   name: string;
   alt: string;
   eager?: boolean;
+  /** The one image that is the largest thing on the first screen. At most one per page. */
+  priority?: boolean;
+  /** How wide the phone is shown, for choosing between the 360 and 600 pixel files. */
+  sizes?: string;
 }
 
-const { name, alt, eager = false } = Astro.props;
+const { name, alt, eager = false, priority = false, sizes = "(max-width: 520px) 300px, (max-width: 900px) 45vw, 23vw" } = Astro.props;
 ---
 
 <div class="screen">
   <img
     src={`/screens/${name}.webp`}
+    srcset={`/screens/small/${name}.webp 360w, /screens/${name}.webp 600w`}
+    sizes={sizes}
     alt={alt}
     width="600"
     height="1300"
     loading={eager ? "eager" : "lazy"}
-    fetchpriority={eager ? "high" : undefined}
+    fetchpriority={priority ? "high" : undefined}
     decoding="async"
   />
 </div>
