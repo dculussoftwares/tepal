@@ -153,9 +153,51 @@ on screen, and can be deleted at any time without losing anything. None of it le
   `SearchRepository.index` is collected, and held in memory only. It never waits for faces.
 - The viewer gets the words (`ViewerSource.Search`), not the ids, and searches again, so it survives the app being
   killed. The words are never stored elsewhere, logged or counted.
+- Photos found by description open with `ViewerSource.Described`, which carries the ids in the order shown (at most 400).
+  Searching again could give other photos, because more are checked all the time.
+- What is sure comes first: places, albums, people, dates and types. `SearchRepository.mayDescribe` says whether words
+  are worth describing at all; "last week" or a person's name alone are not.
 - Search finds everything the app may see, whatever the WhatsApp-in-Photos setting says.
 - Month and weekday names are the phone language's and English. "today", "yesterday", "last week" and the type words
   are English, like the rest of the app. "Last week" is the calendar week before this one.
+
+## Search by description
+
+- `core/describe` does everything, photos only. Off until turned on, no network, statistics or useful logs, not even that
+  it is on; `DescribeStaysHereTest` reads the sources to keep it so. The words are never stored by it.
+- **Model:** PE-Core-S16-384 by Meta (Apache 2.0, English) in the on-demand pack `:describemodel`: `see.tflite` turns a
+  photo into 512 numbers, `read.tflite` does the same with words, and alike numbers mean alike content. `pieces.txt` cuts
+  words up, `limits.bin` sets the limits. 90 MB on the phone, about 72 MB to download. `tools/describe/convert.py` makes
+  the files, `measure.py` the limits and the numbers below. `-PbundleFaceModel=true` puts this pack in an APK too.
+- `photo_meaning` keeps 512 bytes a photo, about 10 MB for 20,000. Its rows follow the same rules as faces: read again
+  when the file changed, removed only when the photo is really gone, and a file that will not open is not tried forever.
+- **One at a time:** `core/models/ScanTurn`. Face groups run in `first {}`; describing runs in `after {}` and gives way
+  between two photos. Anything new that goes through all photos with a model must take its turn there.
+- **Limits:** likeness scores are small and differ with the words, so a fixed limit does not work. `Limits` foretells from
+  the words what a fitting photo is likely to score, and `Table.find` also compares with the best photo found. The
+  constants in `Meanings.kt` and `measure.py` must stay the same.
+- The example words on the Search page never concern people's looks, origin, religion, health or nudity, and are shown only
+  when they find something.
+- **Measured** on 5,000 COCO val2017 photos with 25,000 captions, on a Mac:
+
+  | | Original | As shipped (8 bits) |
+  |---|---|---|
+  | Right photo first, in the first 5, in the first 10 | 41.4, 67.7, 77.2% | 41.2, 67.4, 77.2% |
+  | Likeness to the original, photos | | mean 0.994, lowest 0.967 |
+  | Likeness to the original, captions | | mean 0.995, lowest 0.956 |
+
+  | Limits | Best that fit | Maybes that fit | A best match although nothing fits |
+  |---|---|---|---|
+  | 80 things ("cat") | 99% | 85% | 12% of searches |
+  | 22 descriptions ("cat at the window") | 95% | 73% | 45%, usually 1 photo |
+  | Nonsense words | | | 12% |
+
+  The limits were learnt from 10,000 train2017 photos. With the test words kept out of the learning the first two rows are
+  99, 80, 21% and 93, 66, 55%. The constants were chosen while looking at these same test searches, so expect a little less
+  on other photos. Whether a photo fits was read from COCO's captions and marked things.
+- **Speed:** a photo took 173 ms and words 8 ms on an emulator on that Mac, and comparing 20,000 photos 3 ms on the Mac
+  itself. Not measured on a real phone. LiteRT must keep XNNPACK: without it a photo takes over a second. 346 photos read
+  on the emulator were 0.993 alike (lowest 0.978) to the unshrunk model on the Mac.
 
 ## Tools
 

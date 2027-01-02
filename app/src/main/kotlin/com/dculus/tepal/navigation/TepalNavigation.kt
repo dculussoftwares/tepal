@@ -84,7 +84,9 @@ import com.dculus.tepal.feature.privateshare.PRIVATE_SHARE_MOST
 import com.dculus.tepal.feature.privateshare.PrivateShareRoute
 import com.dculus.tepal.feature.privateshare.PrivateShareToolRow
 import com.dculus.tepal.feature.privateshare.privateShareScreen
+import com.dculus.tepal.feature.search.DescribeRoute
 import com.dculus.tepal.feature.search.SearchViewModel
+import com.dculus.tepal.feature.search.describeScreen
 import com.dculus.tepal.feature.search.searchDestination
 import com.dculus.tepal.feature.select.SelectionScaffold
 import com.dculus.tepal.feature.select.SelectionViewModel
@@ -199,6 +201,8 @@ fun TepalNavigation(
                             onOpenPlaces = { navController.navigate(PlacesRoute) { launchSingleTop = true } },
                             hasPlaces = { placeIndex.value.places.isNotEmpty() },
                             onOpenFound = { item, query -> navController.view(ViewerSource.Search(query), item) },
+                            onOpenDescribed = { item, ids -> navController.view(ViewerSource.Described(ids), item) },
+                            onDescribe = { navController.navigate(DescribeRoute) { launchSingleTop = true } },
                             onOpenPlace = { navController.navigate(PlaceRoute(it)) { launchSingleTop = true } },
                             onAddToAlbum = { copyMove(it, null) },
                             onSettings = navController::openSettings,
@@ -236,6 +240,7 @@ fun TepalNavigation(
                         },
                         onBackFromHidden = { navController.popBackStack<HiddenMemoriesRoute>(inclusive = true) },
                     )
+                    describeScreen(onBack = { navController.popBackStack<DescribeRoute>(inclusive = true) })
                     cleanUpScreen(
                         onBack = { navController.popBackStack<CleanUpRoute>(inclusive = true) },
                         onView = { ids, id ->
@@ -316,6 +321,7 @@ fun TepalNavigation(
                         onOpenPeopleSettings = {
                             navController.navigate(PeopleSettingsRoute) { launchSingleTop = true }
                         },
+                        onDescribe = { navController.navigate(DescribeRoute) { launchSingleTop = true } },
                     )
                     editorScreen(
                         onClose = { navController.popBackStack<EditorRoute>(inclusive = true) },
@@ -362,6 +368,8 @@ private fun Tabs(
     onOpenPlaces: () -> Unit,
     hasPlaces: () -> Boolean,
     onOpenFound: (MediaItem, String) -> Unit,
+    onOpenDescribed: (MediaItem, List<Long>) -> Unit,
+    onDescribe: () -> Unit,
     onOpenPlace: (Int) -> Unit,
     onAddToAlbum: (List<MediaItem>) -> Unit,
     onSettings: () -> Unit,
@@ -413,6 +421,8 @@ private fun Tabs(
                 onSettings,
                 onOpenPerson,
                 onOpenPeople,
+                onOpenDescribed,
+                onDescribe,
             )
             toolsTab(onSettings, tools)
         }

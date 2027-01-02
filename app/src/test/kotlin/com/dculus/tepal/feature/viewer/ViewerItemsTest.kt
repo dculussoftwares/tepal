@@ -37,6 +37,14 @@ class ViewerItemsTest {
     }
 
     @Test
+    fun `what a description found is carried as it was shown`() {
+        val source = ViewerSource.Described(listOf(3, 1, 99))
+
+        assertEquals(source, ViewerRoute.of(source, startId = 1).source)
+        assertEquals(listOf(3L, 1L), old.forSource(source, keepId = 2).map { it.id })
+    }
+
+    @Test
     fun `a search is carried as its words, and keeps the photo being looked at`() {
         val source = ViewerSource.Search("kerala 28 dec & more/?")
 

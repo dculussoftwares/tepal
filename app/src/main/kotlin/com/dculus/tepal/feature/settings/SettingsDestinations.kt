@@ -27,6 +27,7 @@ fun NavGraphBuilder.settingsScreens(
     onOpenPeople: () -> Unit,
     onOpenPeopleSettings: () -> Unit,
     onOpenHidden: () -> Unit,
+    onDescribe: () -> Unit,
 ) {
     composable<SettingsRoute> {
         Page {
@@ -37,6 +38,7 @@ fun NavGraphBuilder.settingsScreens(
                 onOpenPeople = onOpenPeople,
                 onOpenPeopleSettings = onOpenPeopleSettings,
                 onOpenHidden = onOpenHidden,
+                onDescribe = onDescribe,
             )
         }
     }

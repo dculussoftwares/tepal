@@ -66,3 +66,8 @@ Console and Bing Webmaster Tools.
   Console. The draft is in `docs/play/FORMS.md`.
 - Publish the updated privacy policy (`site/src/pages/privacy.astro`) before submitting, and check the Data safety answers in
   `docs/play/FORMS.md`.
+
+## The first release with search by description
+
+- One more on-demand asset pack, `describemodel`. `-PbundleFaceModel=true` puts both packs into an APK for outside Play.
+- Check what Play says the download is. The app says "about 72 MB", which is the pack compressed with gzip on a computer.

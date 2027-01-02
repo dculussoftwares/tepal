@@ -54,6 +54,24 @@ internal fun Context.readLicences(): List<Licence> {
             getString(R.string.licences_paddleocr_note),
             R.raw.licence_apache_2_0,
         ),
+        Licence(
+            "pe-core",
+            getString(R.string.licences_pe_core),
+            getString(R.string.licences_pe_core_note),
+            R.raw.licence_apache_2_0,
+        ),
+        Licence(
+            "clip",
+            getString(R.string.licences_clip),
+            getString(R.string.licences_clip_note),
+            R.raw.licence_mit_clip,
+        ),
+        Licence(
+            "coco",
+            getString(R.string.licences_coco),
+            getString(R.string.licences_coco_note),
+            R.raw.licence_cc_by_coco,
+        ),
     )
     val json = resources.openRawResource(R.raw.aboutlibraries).bufferedReader().use { it.readText() }
     return borrowed + librariesIn(json)

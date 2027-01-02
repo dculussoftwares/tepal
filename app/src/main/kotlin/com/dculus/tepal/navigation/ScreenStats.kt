@@ -67,5 +67,6 @@ private fun NavDestination.screen(): Screen? = when {
     hasRoute<MemoriesRoute>() -> Screen.OnThisDay
     hasRoute<PhotoTextRoute>() -> Screen.PhotoText
     // The People screens are left out on purpose: not even that face groups are used is counted.
+    // The same goes for the page about search by description.
     else -> null
 }

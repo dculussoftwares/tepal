@@ -72,6 +72,18 @@ class AccessibilityTest {
     }
 
     @Test
+    fun searchByDescriptionPasses() {
+        if (compose.onAllNodes(hasText(text(R.string.consent_not_now))).fetchSemanticsNodes().isNotEmpty()) {
+            press(R.string.consent_not_now)
+        }
+        press(R.string.tab_search)
+        compose.waitForIdle()
+        press(R.string.describe_card_see)
+        compose.waitForIdle()
+        check()
+    }
+
+    @Test
     fun consentPhotosAlbumsSearchSettingsAndLicencesPass() {
         // Asked once per installation, so not again when the test is repeated.
         if (compose.onAllNodes(hasText(text(R.string.consent_not_now))).fetchSemanticsNodes().isNotEmpty()) {

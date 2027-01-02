@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dculus.tepal.core.data.SettingsStore
 import com.dculus.tepal.core.data.ThemeChoice
+import com.dculus.tepal.core.describe.DescribeRepository
+import com.dculus.tepal.core.describe.DescribeState
 import com.dculus.tepal.core.faces.FaceRepository
 import com.dculus.tepal.core.faces.FacesState
 import com.dculus.tepal.core.media.MediaRepository
@@ -31,6 +33,7 @@ class SettingsViewModel @Inject constructor(
     private val consent: StatsConsent,
     faceGroups: FaceRepository,
     private val text: TextInPhotos,
+    search: DescribeRepository,
 ) : ViewModel() {
     val settings = store.settings
     val access = repository.access
@@ -38,6 +41,8 @@ class SettingsViewModel @Inject constructor(
     internal val faces: StateFlow<FacesLine> = combine(faceGroups.state, faceGroups.index) { state, index ->
         FacesLine(state, index.named.size.takeIf { index.ready })
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FacesLine(faceGroups.state.value))
+
+    internal val describe: StateFlow<DescribeState> = search.state
 
     private val mutableTextBytes = MutableStateFlow(0L)
 

@@ -41,6 +41,9 @@ In use:
 | Face finder: YuNet `face_detection_yunet_2023mar.onnx` | [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), SHA-256 `8f2383e4…2fa4` | MIT | `facemodel/src/main/assets/faces/face_finder.tflite`, and the same file in `app/src/main/assets/share/` for private share (a test checks they match) | Changed by `tools/faces/convert.py`: LiteRT format, one output table |
 | Text finder: PP-OCRv6 tiny detection | [PaddlePaddle/PP-OCRv6_tiny_det_onnx](https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx), commit `2ba1506c` | Apache 2.0 | `textmodel/src/main/assets/text/text_finder.tflite` | Changed by `tools/text/convert.py`, which has the full commits and checksums: LiteRT format, 16-bit weights. Its makers do not name the training data |
 | Text readers: PP-OCRv5 mobile recognition for Latin letters, Devanagari, Tamil and Telugu | PaddlePaddle on Hugging Face: [Latin](https://huggingface.co/PaddlePaddle/latin_PP-OCRv5_mobile_rec_onnx) `89d3a50e`, [Devanagari](https://huggingface.co/PaddlePaddle/devanagari_PP-OCRv5_mobile_rec_onnx) `251aec19`, [Tamil](https://huggingface.co/PaddlePaddle/ta_PP-OCRv5_mobile_rec_onnx) `0db89798`, [Telugu](https://huggingface.co/PaddlePaddle/te_PP-OCRv5_mobile_rec_onnx) `f1197c83` | Apache 2.0 | `textmodel/src/main/assets/text/read_*` | Changed by `tools/text/convert.py`: LiteRT format, 8-bit weights, the lists of letters as plain text. The steps in `core/text` that make boxes and words of the answers are written here, after the settings published with the models |
+| Search by description: Perception Encoder PE-Core-S16-384 (Daniel Bolya and others, Meta FAIR, 2025) | [facebook/PE-Core-S16-384](https://huggingface.co/facebook/PE-Core-S16-384), commit `aabf3b9`, SHA-256 `ccc8340a…5ffb`; code read at [perception_models](https://github.com/facebookresearch/perception_models) | Apache 2.0, code and weights (only the PLM models there are for research) | `describemodel/src/main/assets/describe/see.tflite`, `read.tflite` | Changed by `tools/describe/convert.py`: LiteRT format, one file for photos and one for words, weights in 8 bits |
+| Word pieces of OpenAI's CLIP, which the model above uses | `merges.txt` from [timm/PE-Core-S-16-384](https://huggingface.co/timm/PE-Core-S-16-384), commit `3249a38`, SHA-256 `9fd691f7…051a`; the same list as in [openai/CLIP](https://github.com/openai/CLIP) | MIT, Copyright (c) 2021 OpenAI | `describemodel/src/main/assets/describe/pieces.txt` | The list without its first line. `core/describe/Pieces.kt` does what CLIP's `simple_tokenizer.py` does, written anew |
+| COCO captions (data) | [cocodataset.org](https://cocodataset.org), captions of 2017 | CC BY 4.0 | `describemodel/src/main/assets/describe/limits.bin` | 513 numbers learnt by `tools/describe/measure.py` from the captions of 10,000 photos under open licences. No caption or photo is in the repository or the app |
 
 Looked at and not used:
 
@@ -56,8 +59,9 @@ and they do nothing until the person turns on usage statistics. The licences scr
 Apache 2.0.
 
 **A second exception, agreed 2026-12-31:** Google's Play Asset Delivery library (Play Core Software Development Kit Terms
-of Service, not open source). It downloads the face models from Google Play when someone turns on face groups, and
-the text models when someone asks for the text in a photo, so that everyone else's app stays small. It is an ordinary dependency and does nothing before that.
+of Service, not open source). It downloads models from Google Play when someone turns on face groups or search by
+description, or asks for the text in a photo, so that everyone else's app stays small. It is an ordinary dependency and
+does nothing before that.
 
 ## Do not use
 

@@ -53,11 +53,18 @@ sealed interface ViewerSource {
     /** The photos that show all of these people. */
     @Serializable
     data class People(val ids: List<Long>) : ViewerSource
+
+    /**
+     * What a description found, in the order it was shown. Carried as ids, because asking the model again may give
+     * other photos, and not the words, which are kept nowhere. There are at most a few hundred.
+     */
+    @Serializable
+    data class Described(val ids: List<Long>) : ViewerSource
 }
 
 @Keep
 @Serializable
-enum class ViewerSourceKind { Library, Favourites, Album, Place, Group, Search, People }
+enum class ViewerSourceKind { Library, Favourites, Album, Place, Group, Search, People, Described }
 
 /** Flat, because type-safe navigation only takes simple values. Build it with [ViewerRoute.of]. */
 @Serializable
@@ -79,6 +86,7 @@ data class ViewerRoute(
             ViewerSourceKind.Group -> ViewerSource.Group(ids)
             ViewerSourceKind.Search -> ViewerSource.Search(query)
             ViewerSourceKind.People -> ViewerSource.People(ids)
+            ViewerSourceKind.Described -> ViewerSource.Described(ids)
         }
 
     companion object {
@@ -91,6 +99,7 @@ data class ViewerRoute(
             is ViewerSource.Group -> ViewerRoute(startId, ViewerSourceKind.Group, ids = source.ids)
             is ViewerSource.Search -> ViewerRoute(startId, ViewerSourceKind.Search, query = source.query)
             is ViewerSource.People -> ViewerRoute(startId, ViewerSourceKind.People, ids = source.ids)
+            is ViewerSource.Described -> ViewerRoute(startId, ViewerSourceKind.Described, ids = source.ids)
         }
     }
 }

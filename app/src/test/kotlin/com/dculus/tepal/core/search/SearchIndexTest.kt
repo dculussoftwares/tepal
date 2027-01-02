@@ -151,11 +151,10 @@ class SearchIndexTest {
     @Test
     fun `suggestions are things the library has`() {
         val suggested = index.suggestions
-        assertEquals(listOf("Munnar", "Galle"), suggested.places)
+        assertEquals(listOf("Munnar", "Galle"), suggested.places.map { it.name.place.town })
         assertEquals(listOf(2026, 2025), suggested.years)
         assertTrue(suggested.videos && suggested.favourites && suggested.screenshots)
-        assertTrue("Screenshots" !in suggested.albums)
-        (suggested.places + suggested.albums + suggested.years.map { "$it" })
+        (suggested.places.map { it.name.place.town } + suggested.years.map { "$it" })
             .forEach { assertTrue(it, find(it).isNotEmpty()) }
         assertEquals(Suggestions(), SearchIndex(emptyList()).suggestions)
     }
@@ -179,6 +178,16 @@ class SearchIndexTest {
         assertEquals(emptyList<Any>(), index.suggestions.people)
         val signs = SearchIndex(items, places, Locale.US, zone, listOf(person(1, "\u2764", items[0])))
         assertEquals(emptyList<Any>(), signs.suggestions.people)
+    }
+
+    @Test
+    fun `dates, types and names of people are not descriptions`() {
+        for (words in listOf("2026", "may", "12 may 2026", "videos", "screenshots 2025", "amma", "Amma 2026", "sunday", "", "?!")) {
+            assertEquals(words, false, known.mayDescribe(words, today))
+        }
+        for (words in listOf("cat", "cat 2026", "sun", "munnar", "cat at the window")) {
+            assertEquals(words, true, known.mayDescribe(words, today))
+        }
     }
 
     @Test

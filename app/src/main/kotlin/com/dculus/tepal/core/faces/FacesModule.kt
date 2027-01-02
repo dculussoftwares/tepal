@@ -16,6 +16,7 @@ import com.dculus.tepal.core.data.SettingsStore
 import com.dculus.tepal.core.data.TepalDatabase
 import com.dculus.tepal.core.media.AppVisibility
 import com.dculus.tepal.core.media.MediaRepository
+import com.dculus.tepal.core.models.ScanTurn
 import dagger.Binds
 import dagger.Lazy
 import dagger.Module
@@ -54,6 +55,7 @@ internal interface FacesModule {
             media: MediaRepository,
             visibility: AppVisibility,
             database: TepalDatabase,
+            turn: ScanTurn,
         ): DefaultFaceRepository {
             val power = context.getSystemService(PowerManager::class.java)
             return DefaultFaceRepository(
@@ -72,6 +74,7 @@ internal interface FacesModule {
                 compute = Dispatchers.Default,
                 scan = scanThread(),
                 now = SystemClock::elapsedRealtime,
+                turn = turn,
             )
         }
 
@@ -80,7 +83,7 @@ internal interface FacesModule {
 }
 
 /** The battery as it is now and every time it changes. */
-private fun powerState(context: Context): Flow<PowerState> = callbackFlow {
+internal fun powerState(context: Context): Flow<PowerState> = callbackFlow {
     val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             trySend(powerOf(intent))
@@ -105,11 +108,11 @@ private fun threads() = (Runtime.getRuntime().availableProcessors() / 2).coerceI
  * One thread that gives way to everything on screen. The threads LiteRT starts from it are the same. It stays just
  * above Android's background level, where a phone may use only its slowest cores.
  */
-private fun scanThread() = Executors.newSingleThreadExecutor { task ->
+internal fun scanThread(name: String = "faces") = Executors.newSingleThreadExecutor { task ->
     Thread({
         Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND + Process.THREAD_PRIORITY_MORE_FAVORABLE)
         task.run()
-    }, "faces")
+    }, name)
 }.asCoroutineDispatcher()
 
 /** Goes on with face groups when the app starts, if they are on. Otherwise nothing about them is even made. */
@@ -126,7 +129,7 @@ class FaceStarter @Inject constructor(
     }
 }
 
-private class MediaStoreFaceStorage(private val context: Context) : FaceStorage {
+internal class MediaStoreFaceStorage(private val context: Context) : FaceStorage {
     override fun mounted(): Set<String> = try {
         MediaStore.getExternalVolumeNames(context)
     } catch (_: Exception) {

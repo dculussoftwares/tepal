@@ -1,4 +1,4 @@
-package com.dculus.tepal.feature.people
+package com.dculus.tepal.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,10 +24,6 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import com.dculus.tepal.core.ui.LocalTepalPalette
-import com.dculus.tepal.core.ui.TepalPeopleSizes
-import com.dculus.tepal.core.ui.TepalRadii
-import com.dculus.tepal.core.ui.TepalSizes
 
 /**
  * The hero card with a big number and a bar, for the download and for looking at photos. A null [fraction] is a bar
