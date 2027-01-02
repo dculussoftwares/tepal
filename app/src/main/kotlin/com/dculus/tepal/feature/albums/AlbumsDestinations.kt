@@ -67,7 +67,6 @@ fun NavGraphBuilder.albumsTab(
     onSettings: () -> Unit,
     onOpenPlaces: () -> Unit = {},
     hasPlaces: () -> Boolean = { false },
-    cleanUp: @Composable () -> Unit = {},
     onOpenPeople: () -> Unit = {},
 ) {
     composable<AlbumsRoute> {
@@ -77,7 +76,6 @@ fun NavGraphBuilder.albumsTab(
             onOpenBin,
             onSettings,
             onOpenPlaces = onOpenPlaces.takeIf { hasPlaces() },
-            cleanUp = cleanUp,
             onOpenPeople = onOpenPeople,
         )
     }

@@ -74,7 +74,6 @@ fun AlbumsScreen(
     modifier: Modifier = Modifier,
     /** Null until a place is known. */
     onOpenPlaces: (() -> Unit)? = null,
-    cleanUp: @Composable () -> Unit = {},
     /** Always offered: with face groups off it leads to what they are. */
     onOpenPeople: () -> Unit = {},
     viewModel: AlbumsViewModel = hiltViewModel(),
@@ -93,7 +92,6 @@ fun AlbumsScreen(
         onSettings = onSettings,
         modifier = modifier,
         onOpenPlaces = onOpenPlaces,
-        cleanUp = cleanUp,
         onOpenPeople = onOpenPeople,
     )
     if (creating) {
@@ -119,7 +117,6 @@ internal fun AlbumsContent(
     modifier: Modifier = Modifier,
     onSettings: () -> Unit = {},
     onOpenPlaces: (() -> Unit)? = null,
-    cleanUp: @Composable () -> Unit = {},
     onOpenPeople: () -> Unit = {},
 ) {
     Column(modifier.fillMaxSize()) {
@@ -156,7 +153,7 @@ internal fun AlbumsContent(
                 }
             }
             is AlbumsUiState.Content ->
-                Library(state, onOpenAlbum, onSeeAll, onOpenPeople, onOpenBin, onOpenPlaces, cleanUp)
+                Library(state, onOpenAlbum, onSeeAll, onOpenPeople, onOpenBin, onOpenPlaces)
         }
     }
 }
@@ -169,15 +166,12 @@ private fun Library(
     onOpenPeople: () -> Unit,
     onOpenBin: () -> Unit,
     onOpenPlaces: (() -> Unit)?,
-    cleanUp: @Composable () -> Unit,
 ) {
     val margin = Modifier.padding(horizontal = TepalSizes.ScreenPadding)
     val open: (AlbumEntry) -> Unit = { onOpenAlbum(it.key) }
     LazyColumn(Modifier.fillMaxSize()) {
-        // One item: the card comes a moment late, and as an item of its own would arrive scrolled out of view.
         item(key = "top") {
             Column {
-                cleanUp()
                 Pills(
                     listOfNotNull(
                         PillSpec(R.drawable.ic_people, R.string.albums_people, onOpenPeople),

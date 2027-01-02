@@ -585,10 +585,6 @@ object TepalAlbumSizes {
 
 /** Clean up and its card on Albums (design 14). */
 object TepalCleanUpSizes {
-    val CardPaddingStart = 24.dp
-    val CardPadding = 18.dp
-    /** Bold text this large may be white on the hero green; the design's 15 is too small to read there. */
-    val CardTitle = 19.sp
     val Heart = 16.dp
     val Badge = 24.dp
 }
@@ -701,4 +697,13 @@ object TepalPeopleSizes {
     val IntroSideIcon = 38.dp
     val IntroTitle = 28.sp
     val IntroTitleLineHeight = 34.sp
+}
+
+object TepalToolSizes {
+    val CardRadius = 26.dp
+    val PictureRadius = 19.dp
+    val PictureHeight = 104.dp
+    val RowHeight = 64.dp
+    val RowCircle = 44.dp
+    val RowIcon = 20.dp
 }

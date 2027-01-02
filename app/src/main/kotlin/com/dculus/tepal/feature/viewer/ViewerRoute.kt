@@ -1,5 +1,7 @@
 package com.dculus.tepal.feature.viewer
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.annotation.Keep
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -105,6 +107,9 @@ class VideoActions(
     val onMakeSmaller: (MediaItem) -> Unit,
 )
 
+/** Something another feature can do with an open photo, offered under "Tools for this photo". */
+class PhotoTool(@param:DrawableRes val icon: Int, @param:StringRes val label: Int, val onOpen: (MediaItem) -> Unit)
+
 private const val CLOSE_SCALE = 0.9f
 
 /**
@@ -123,6 +128,7 @@ fun NavGraphBuilder.viewerScreen(
     video: VideoActions? = null,
     search: SearchRepository? = null,
     faces: FaceRepository? = null,
+    photoTools: List<PhotoTool> = emptyList(),
 ) {
     composable<ViewerRoute>(
         enterTransition = { fadeIn() },
@@ -150,6 +156,6 @@ fun NavGraphBuilder.viewerScreen(
                 }
             },
         )
-        ViewerScreen(model, onBack, onEdit, onAddToAlbum, video)
+        ViewerScreen(model, onBack, onEdit, onAddToAlbum, video, photoTools)
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_change">Change a photo</string>
+    <string name="tools_look_back">Look back</string>
+    <string name="tools_more">More tools</string>
+    <string name="tools_promise">Everything here works on this phone. Your originals never change.</string>
+
+    <string name="tools_pick_one">Choose a photo</string>
+    <string name="tools_pick_many">Choose photos</string>
+    <string name="tools_pick_most">Up to %1$d</string>
+    <string name="tools_pick_none">There are no photos here yet.</string>
+    <plurals name="tools_pick_use">
+        <item quantity="one">Use %1$d photo</item>
+        <item quantity="other">Use %1$d photos</item>
+    </plurals>
+</resources>

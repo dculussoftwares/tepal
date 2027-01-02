@@ -9,7 +9,13 @@ import com.dculus.tepal.core.media.MediaItem
 import com.dculus.tepal.core.ui.ConfirmSheet
 
 @Composable
-fun ViewerSheets(model: ViewerViewModel, state: ViewerState, onAddToAlbum: ((MediaItem) -> Unit)?, video: VideoActions? = null) {
+fun ViewerSheets(
+    model: ViewerViewModel,
+    state: ViewerState,
+    onAddToAlbum: ((MediaItem) -> Unit)?,
+    video: VideoActions? = null,
+    photoTools: List<PhotoTool> = emptyList(),
+) {
     val context = LocalContext.current
     when (val sheet = state.sheet) {
         is ViewerSheet.Details -> DetailsSheet(model, sheet.item, state.saving)
@@ -33,6 +39,11 @@ fun ViewerSheets(model: ViewerViewModel, state: ViewerState, onAddToAlbum: ((Med
                     if (!context.tryStart(useAsIntent(item))) model.showMessage(ViewerMessage.NoApp)
                 },
                 onRename = model::showRename,
+                tools = if (item.isVideo) emptyList() else photoTools,
+                onTool = {
+                    model.dismissSheet()
+                    it.onOpen(item)
+                },
                 onMakeSmaller = video?.takeIf { item.isVideo }?.let { actions ->
                     {
                         model.dismissSheet()

@@ -157,6 +157,19 @@ on screen, and can be deleted at any time without losing anything. None of it le
 - Month and weekday names are the phone language's and English. "today", "yesterday", "last week" and the type words
   are English, like the rest of the app. "Last week" is the calendar week before this one.
 
+## Tools
+
+- The Tools tab (`feature/tools`) only lays out what the app's navigation hands it in `Tools`: one large card, picture
+  cards, "Look back" cards and `ToolRow` lines. Each belongs to its own feature. What is not built is left out.
+- `PickPhotosRoute` chooses photos for a tool opened from the tab. An open photo offers the same tools through
+  `PhotoTool`, under "Tools for this photo" in the viewer's More sheet.
+- **Model packs** (`core/models`): `ModelPack` is a set of model files that Google Play downloads after the person agreed.
+  Debug builds carry them as ordinary assets. Face groups have an older version of the same, `PlayFaceModels`.
+- Every AI feature runs on the phone, has no network, statistics or useful logs of its own, and a test that reads its
+  sources to keep it so. What is counted is at most that a tool was used, never on what or with what result.
+- `swipe_choice` and `photo_meaning` are tables of version 5. The first holds only notes about what to keep or bin; the
+  second can be thrown away and read again, and is emptied when search by description is turned off.
+
 ## Delete and undo
 
 - A screen may hand `SelectionScaffold` a `beforeDelete` check that holds items back just before Android is asked.

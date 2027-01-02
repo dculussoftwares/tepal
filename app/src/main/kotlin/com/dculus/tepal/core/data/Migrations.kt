@@ -62,3 +62,17 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         )
     }
 }
+
+/** Adds the choices of Swipe to clean, and what search by description knows about each photo. */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `swipe_choice` (`id` INTEGER NOT NULL, `keep` INTEGER NOT NULL, " +
+                "`atMillis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `photo_meaning` (`id` INTEGER NOT NULL, `modifiedAtSeconds` INTEGER " +
+                "NOT NULL, `model` INTEGER NOT NULL, `meaning` BLOB, PRIMARY KEY(`id`))",
+        )
+    }
+}

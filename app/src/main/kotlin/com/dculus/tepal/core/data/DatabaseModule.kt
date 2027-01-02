@@ -18,7 +18,7 @@ object DatabaseModule {
     @Singleton
     fun database(@ApplicationContext context: Context): TepalDatabase =
         Room.databaseBuilder(context, TepalDatabase::class.java, "tepal.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .addCallback(OverwriteDeleted)
             .build()
 
@@ -39,6 +39,12 @@ object DatabaseModule {
 
     @Provides
     fun faces(database: TepalDatabase): FaceDao = database.faces()
+
+    @Provides
+    fun swipeChoices(database: TepalDatabase): SwipeChoiceDao = database.swipeChoices()
+
+    @Provides
+    fun photoMeanings(database: TepalDatabase): PhotoMeaningDao = database.photoMeanings()
 }
 
 /** Deleted rows are overwritten, not only marked as free: faces and places must really be gone. */

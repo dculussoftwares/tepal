@@ -52,8 +52,8 @@ import com.dculus.tepal.feature.albums.openAllAlbums
 import com.dculus.tepal.feature.albums.rememberCopyMove
 import com.dculus.tepal.feature.bin.BinRoute
 import com.dculus.tepal.feature.bin.binDestination
-import com.dculus.tepal.feature.cleanup.CleanUpCard
 import com.dculus.tepal.feature.cleanup.CleanUpRoute
+import com.dculus.tepal.feature.cleanup.CleanUpToolRow
 import com.dculus.tepal.feature.cleanup.cleanUpScreen
 import com.dculus.tepal.feature.editor.EditorRoute
 import com.dculus.tepal.feature.editor.editorScreen
@@ -72,6 +72,8 @@ import com.dculus.tepal.feature.select.SelectionScaffold
 import com.dculus.tepal.feature.select.SelectionViewModel
 import com.dculus.tepal.feature.settings.openSettings
 import com.dculus.tepal.feature.settings.settingsScreens
+import com.dculus.tepal.feature.tools.Tools
+import com.dculus.tepal.feature.tools.toolsTab
 import com.dculus.tepal.feature.video.SmallerRoute
 import com.dculus.tepal.feature.video.TrimRoute
 import com.dculus.tepal.feature.video.rememberSaveFrame
@@ -147,7 +149,13 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                             onOpenPlace = { navController.navigate(PlaceRoute(it)) { launchSingleTop = true } },
                             onAddToAlbum = { copyMove(it, null) },
                             onSettings = navController::openSettings,
-                            onCleanUp = { navController.navigate(CleanUpRoute) { launchSingleTop = true } },
+                            tools = {
+                                Tools(
+                                    more = listOf(
+                                        { CleanUpToolRow({ navController.navigate(CleanUpRoute) { launchSingleTop = true } }) },
+                                    ),
+                                )
+                            },
                             onOpenPeople = openPeople,
                             onOpenPerson = { navController.navigate(PersonRoute(it)) { launchSingleTop = true } },
                         )
@@ -253,7 +261,7 @@ private fun Tabs(
     onOpenPlace: (Int) -> Unit,
     onAddToAlbum: (List<MediaItem>) -> Unit,
     onSettings: () -> Unit,
-    onCleanUp: () -> Unit,
+    tools: @Composable () -> Tools,
     onOpenPeople: () -> Unit,
     onOpenPerson: (Long) -> Unit,
 ) {
@@ -287,7 +295,6 @@ private fun Tabs(
                 onSettings,
                 onOpenPlaces,
                 hasPlaces,
-                cleanUp = { CleanUpCard(onCleanUp) },
                 onOpenPeople = onOpenPeople,
             )
             searchDestination(
@@ -299,6 +306,7 @@ private fun Tabs(
                 onOpenPerson,
                 onOpenPeople,
             )
+            toolsTab(onSettings, tools)
         }
     }
 }

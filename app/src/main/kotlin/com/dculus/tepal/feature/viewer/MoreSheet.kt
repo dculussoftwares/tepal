@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -45,9 +46,11 @@ fun MoreSheet(
     onUseAs: () -> Unit,
     onRename: () -> Unit,
     onMakeSmaller: (() -> Unit)? = null,
+    tools: List<PhotoTool> = emptyList(),
+    onTool: (PhotoTool) -> Unit = {},
 ) {
     TepalSheet(onDismiss, scrim = Color.Transparent, overMedia = true) {
-        MoreActions(item, onDismiss, onAlbum, onPrint, onUseAs, onRename, onMakeSmaller)
+        MoreActions(item, onDismiss, onAlbum, onPrint, onUseAs, onRename, onMakeSmaller, tools, onTool)
     }
 }
 
@@ -60,6 +63,8 @@ fun ColumnScope.MoreActions(
     onUseAs: () -> Unit,
     onRename: () -> Unit,
     onMakeSmaller: (() -> Unit)? = null,
+    tools: List<PhotoTool> = emptyList(),
+    onTool: (PhotoTool) -> Unit = {},
 ) {
     Text(
         text = stringResource(R.string.viewer_what_next),
@@ -71,6 +76,7 @@ fun ColumnScope.MoreActions(
             .padding(bottom = TepalViewerSizes.CardPadding)
             .semantics { heading() },
     )
+    if (tools.isNotEmpty()) PhotoTools(tools, onTool)
     val canPrint = !item.isVideo
     if (onAlbum != null || canPrint) {
         Row(Modifier.fillMaxWidth().padding(bottom = TepalViewerSizes.PillIconGap)) {
@@ -113,6 +119,27 @@ fun ColumnScope.MoreActions(
         modifier = Modifier.fillMaxWidth().padding(top = TepalViewerSizes.RowGap),
     )
 }
+
+/** What other features can do with this photo, three in a row. */
+@Composable
+private fun PhotoTools(tools: List<PhotoTool>, onTool: (PhotoTool) -> Unit) {
+    Text(
+        stringResource(R.string.viewer_tools),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier
+            .padding(bottom = TepalViewerSizes.PillIconGap)
+            .semantics { heading() },
+    )
+    tools.chunked(TOOLS_ACROSS).forEach { row ->
+        Row(Modifier.fillMaxWidth().padding(bottom = TepalViewerSizes.CardPadding)) {
+            row.forEach { CircleAction(it.icon, it.label, { onTool(it) }, Modifier.weight(1f)) }
+            repeat(TOOLS_ACROSS - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+    HorizontalDivider(Modifier.padding(bottom = TepalViewerSizes.CardPadding))
+}
+
+private const val TOOLS_ACROSS = 3
 
 @Composable
 private fun CircleAction(@DrawableRes icon: Int, label: Int, onClick: () -> Unit, modifier: Modifier) {

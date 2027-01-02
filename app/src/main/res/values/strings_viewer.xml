@@ -62,6 +62,7 @@
     <string name="viewer_saving">Saving a copy…</string>
     <string name="viewer_copy_saved">Saved a copy without the location</string>
 
+    <string name="viewer_tools">Tools for this photo</string>
     <string name="viewer_what_next">What next?</string>
     <string name="viewer_album">Album</string>
     <string name="viewer_print">Print</string>

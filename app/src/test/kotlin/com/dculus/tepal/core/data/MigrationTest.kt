@@ -45,7 +45,7 @@ class MigrationTest {
 
         // Room checks every table against the entities when it opens a migrated database.
         val database = Room.databaseBuilder(context, TepalDatabase::class.java, NAME)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .allowMainThreadQueries()
             .build()
         try {
@@ -74,6 +74,12 @@ class MigrationTest {
             faces.addNotSame(listOf(NotSame(3, 4)))
             faces.saveLinks(listOf(FaceLink(3, 4, 0.4f)))
             assertEquals(listOf(1L), faces.photosOf(3))
+            val choices = listOf(SwipeChoice(2, true, 10), SwipeChoice(1, false, 20))
+            database.swipeChoices().save(choices)
+            assertEquals(choices, database.swipeChoices().choices().first())
+            val meanings = database.photoMeanings()
+            meanings.save(listOf(PhotoMeaning(1, 10, 1, ByteArray(4)), PhotoMeaning(2, 20, 1, null), PhotoMeaning(3, 30, 2, null)))
+            assertEquals(listOf(1L, 2L), meanings.all(model = 1).map { it.id }.sorted())
         } finally {
             database.close()
         }
