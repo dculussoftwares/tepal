@@ -155,7 +155,7 @@ internal fun Findings.suggested(): List<Shot> {
 }
 
 /**
- * [selected] after "Select all but the best" on [group]: the best and favourites are let go and the rest selected.
+ * [selected] after "Select extra photos" on [group]: the best and favourites are let go and the rest selected.
  * A file that is the last one unselected in another group is passed over, so no group is ever emptied this way.
  */
 internal fun selectAllButBest(group: List<Shot>, groups: List<List<Shot>>, selected: Set<Long>): Set<Long> {

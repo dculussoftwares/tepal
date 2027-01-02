@@ -73,7 +73,7 @@ class CleanUpScreenTest {
     }
 
     @Test
-    fun `select all but the best selects the others`() {
+    fun `select extra photos selects all but the one to keep`() {
         show(copies)
         compose.onNodeWithText(text(R.string.cleanup_all_but_best)).performClick()
         assertEquals(setOf(2L, 3L), selection.ids)
