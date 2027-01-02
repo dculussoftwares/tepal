@@ -62,6 +62,9 @@ import com.dculus.tepal.feature.people.PeopleSettingsRoute
 import com.dculus.tepal.feature.people.PersonRoute
 import com.dculus.tepal.feature.people.peopleScreens
 import com.dculus.tepal.feature.photos.photosDestination
+import com.dculus.tepal.feature.phototext.PhotoTextRoute
+import com.dculus.tepal.feature.phototext.PhotoTextToolRow
+import com.dculus.tepal.feature.phototext.photoTextScreen
 import com.dculus.tepal.feature.places.PlacesRoute
 import com.dculus.tepal.feature.places.PlaceRoute
 import com.dculus.tepal.feature.places.PlacesViewModel
@@ -72,12 +75,15 @@ import com.dculus.tepal.feature.select.SelectionScaffold
 import com.dculus.tepal.feature.select.SelectionViewModel
 import com.dculus.tepal.feature.settings.openSettings
 import com.dculus.tepal.feature.settings.settingsScreens
+import com.dculus.tepal.feature.tools.PickPhotosRoute
 import com.dculus.tepal.feature.tools.Tools
+import com.dculus.tepal.feature.tools.pickPhotos
 import com.dculus.tepal.feature.tools.toolsTab
 import com.dculus.tepal.feature.video.SmallerRoute
 import com.dculus.tepal.feature.video.TrimRoute
 import com.dculus.tepal.feature.video.rememberSaveFrame
 import com.dculus.tepal.feature.video.videoScreens
+import com.dculus.tepal.feature.viewer.PhotoTool
 import com.dculus.tepal.feature.viewer.VideoActions
 import com.dculus.tepal.feature.viewer.ViewerFacesViewModel
 import com.dculus.tepal.feature.viewer.ViewerRoute
@@ -87,6 +93,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 internal data object TabsRoute
+
+/** For [PickPhotosRoute]: which tool a photo is being chosen for. */
+private const val TEXT_TOOL = "text"
 
 /** Full screen destinations are beside the tabs, not inside them, so opening one never resizes the grid behind it. */
 @Composable
@@ -153,6 +162,7 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                                 Tools(
                                     more = listOf(
                                         { CleanUpToolRow({ navController.navigate(CleanUpRoute) { launchSingleTop = true } }) },
+                                        { PhotoTextToolRow { navController.navigate(PickPhotosRoute(TEXT_TOOL)) { launchSingleTop = true } } },
                                     ),
                                 )
                             },
@@ -203,6 +213,22 @@ fun TepalNavigation(repository: MediaRepository, changes: MediaChanges, settings
                         video = videoActions,
                         search = search,
                         faces = faces,
+                        photoTools = listOf(
+                            PhotoTool(R.drawable.ic_photo_text, R.string.phototext_title) { item ->
+                                navController.navigate(PhotoTextRoute(item.id)) { launchSingleTop = true }
+                            },
+                        ),
+                    )
+                    pickPhotos(onBack = { navController.popBackStack<PickPhotosRoute>(inclusive = true) }) { tool, photos ->
+                        when (tool) {
+                            TEXT_TOOL -> navController.navigate(PhotoTextRoute(photos.first().id)) {
+                                popUpTo<PickPhotosRoute> { inclusive = true }
+                            }
+                        }
+                    }
+                    photoTextScreen(
+                        onBack = { navController.popBackStack<PhotoTextRoute>(inclusive = true) },
+                        onCopied = { Stats.log(StatsEvent.FeatureUsed(Feature.TextCopied)) },
                     )
                     videoScreens(onClose = { navController.popBackStack() })
                     settingsScreens(

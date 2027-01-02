@@ -707,3 +707,21 @@ object TepalToolSizes {
     val RowCircle = 44.dp
     val RowIcon = 20.dp
 }
+
+/** Copying the text in a photo. */
+object TepalPhotoTextSizes {
+    val PreviewPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 14.dp)
+    val PanelPadding = PaddingValues(start = 20.dp, top = 18.dp, end = 20.dp, bottom = 14.dp)
+    val Title = 18.sp
+    val TitleLineHeight = 24.sp
+    val Label = 14.sp
+    val LineRadius = 3.dp
+    val LineEdge = 2.dp
+    val ProgressHeight = 6.dp
+
+    /** The most of the screen's height that the panel takes. */
+    const val PANEL_SHARE = 0.52f
+    const val MARKED_ALPHA = 0.45f
+    const val CHOSEN_ALPHA = 0.6f
+    const val LEFT_ALPHA = 0.22f
+}

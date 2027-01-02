@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phototext_tool">Text in photos</string>
+    <string name="phototext_tool_hint">Copy a number, bill or address</string>
+    <string name="phototext_title">Copy text</string>
+    <string name="phototext_photo">The photo. Lines with text are marked.</string>
+
+    <string name="phototext_ask_title">Read the text in this photo?</string>
+    <string name="phototext_ask_body">Tepal needs one download for this. Google Play gets it once.</string>
+    <string name="phototext_ask_size">One download, %1$s</string>
+    <string name="phototext_ask_size_hint">You can remove it later in Settings</string>
+    <string name="phototext_ask_stays">Stays on this phone</string>
+    <string name="phototext_ask_stays_hint">Your photo and its text are never uploaded</string>
+    <string name="phototext_ask_languages">What it can read</string>
+    <string name="phototext_languages">Printed English and other Latin letters, Hindi, Marathi, Tamil and Telugu</string>
+    <string name="phototext_download">Download</string>
+    <string name="phototext_not_now">Not now</string>
+
+    <string name="phototext_getting">Getting the download</string>
+    <string name="phototext_getting_of">%1$s of %2$s</string>
+    <string name="phototext_wait_wifi">Waiting for Wi-Fi</string>
+    <string name="phototext_wait_wifi_body">The download goes on by itself when your phone is on Wi-Fi.</string>
+    <string name="phototext_wait_confirm">Google Play needs your answer</string>
+    <string name="phototext_wait_confirm_body">It wants to ask you before it downloads without Wi-Fi.</string>
+    <string name="phototext_confirm">Answer Google Play</string>
+
+    <string name="phototext_failed_space_title">Not enough space</string>
+    <string name="phototext_failed_space_body">Free some space on your phone, then try again.</string>
+    <string name="phototext_failed_network_title">No connection</string>
+    <string name="phototext_failed_network_body">Check your internet connection, then try again.</string>
+    <string name="phototext_failed_play_title">Only with Google Play</string>
+    <string name="phototext_failed_play_body">This download comes from Google Play, and this copy of Tepal was not installed from there.</string>
+    <string name="phototext_failed_other_title">The download did not work</string>
+    <string name="phototext_failed_other_body">Try again in a moment.</string>
+    <string name="phototext_try_again">Try again</string>
+
+    <string name="phototext_reading">Reading the text…</string>
+    <string name="phototext_none_title">No text found</string>
+    <string name="phototext_none_body">Tepal reads printed English and other Latin letters, Hindi, Marathi, Tamil and Telugu. Handwriting and very small text may not work.</string>
+    <string name="phototext_gone_title">This photo is gone</string>
+    <string name="phototext_gone_body">It was deleted or moved, or Tepal may no longer see it.</string>
+    <string name="phototext_video_title">This is a video</string>
+    <string name="phototext_video_body">Tepal can only read the text in photos.</string>
+    <string name="phototext_unreadable_title">This photo can’t be opened</string>
+    <string name="phototext_unreadable_body">The file may be damaged, or of a kind Android does not know.</string>
+    <string name="phototext_memory_title">Not enough memory</string>
+    <string name="phototext_memory_body">Close some other apps, then try again.</string>
+
+    <string name="phototext_found">Text in this photo</string>
+    <string name="phototext_whole">All the text</string>
+    <string name="phototext_check">Read on this phone. Check numbers before you use them.</string>
+    <string name="phototext_total">Total</string>
+    <string name="phototext_amount">Amount</string>
+    <string name="phototext_phone">Phone</string>
+    <string name="phototext_date">Date</string>
+    <string name="phototext_email">Email</string>
+    <string name="phototext_web">Website</string>
+    <string name="phototext_copy_this">Copy %1$s</string>
+    <string name="phototext_dial">Open in the phone app</string>
+    <string name="phototext_write">Write an email</string>
+    <string name="phototext_open">Open in the browser</string>
+    <string name="phototext_no_app">There is no app for this on your phone</string>
+    <string name="phototext_select">Select text</string>
+    <string name="phototext_copy_all">Copy all</string>
+    <string name="phototext_choose">Choose lines</string>
+    <string name="phototext_choose_hint">Tap lines here or in the photo</string>
+    <string name="phototext_cancel">Cancel</string>
+    <string name="phototext_copy_none">Copy lines</string>
+    <plurals name="phototext_copy_lines">
+        <item quantity="one">Copy %1$d line</item>
+        <item quantity="other">Copy %1$d lines</item>
+    </plurals>
+    <string name="phototext_copied">Copied</string>
+
+    <string name="phototext_settings">Text in photos</string>
+    <string name="phototext_settings_space">The download takes %1$s</string>
+    <string name="phototext_remove">Remove</string>
+    <string name="phototext_remove_title">Remove the download?</string>
+    <string name="phototext_remove_body">Tepal can’t read text in photos without it. You can get it again at any time.</string>
+    <string name="phototext_remove_failed">The download could not be removed. Try again in a moment.</string>
+
+    <string name="licences_paddleocr" translatable="false">PP-OCR by PaddlePaddle (text in photos)</string>
+    <string name="licences_paddleocr_note" translatable="false">Apache License 2.0, converted and stored in 8 and 16 bits</string>
+</resources>
