@@ -14,7 +14,7 @@ Play may not promote an app whose title or short description talks about price o
 
 ## Full description (4,000)
 
-Tepal is a calm gallery for the photos and videos already on your phone. It has no account and no server, so your photos are never uploaded.
+Tepal is a calm gallery for the photos and videos already on your phone. It needs no account, and your photos are never uploaded.
 
 See your photos
 • By day, month or year, with fast scrolling through large libraries
@@ -41,7 +41,7 @@ Change your mind
 
 Private by design
 • No ads, no account, no advertising ID
-• Usage statistics and crash reports are off until you turn them on, and never include photos, file names, album names or places
+• Usage statistics and crash reports are sent only if you agree. Tepal asks once, with both switches on: turn off what you do not want, or choose Not now. They never include photos, file names, album names or the places in your photos
 • You can give access to all your photos or only to some
 
 Free and open source under the Apache 2.0 licence. Read the code or report a problem at github.com/dculussoftwares/tepal.
