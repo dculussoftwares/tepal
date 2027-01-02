@@ -25,6 +25,7 @@ choices. Tepal asks once, with both switches on, and nothing is sent until the p
 | Device or other IDs (Firebase installation ID, app instance ID) | Collected, optional, for analytics |
 | Approximate location (country and city, from the IP address) | Collected, optional, for analytics |
 | Photos and videos, files, precise location | Not collected: they never leave the phone |
+| What photos show (search by description), text in photos | Not collected: worked out on the phone and never uploaded. Search by description keeps numbers for each photo on the phone until it is turned off; text is not kept |
 | Face data and people's names (face groups) | Not collected: worked out and kept only on the phone, never uploaded or backed up, deleted when face groups are turned off. Data processed only on the device does not count as collected |
 
 ## Face groups
@@ -42,8 +43,8 @@ App content, Foreground service permissions.
 | Question | Draft answer |
 |---|---|
 | Type | Data sync |
-| What it is used for | Google's Play Asset Delivery library unpacks the model files that the person asked for by turning on face groups or reading the text in a photo |
-| What happens if the system defers or stops it | Face groups wait until the model is ready. No photo is changed or lost |
+| What it is used for | Google's Play Asset Delivery library unpacks the model files that the person asked for by turning on face groups or search by description, or by reading the text in a photo |
+| What happens if the system defers or stops it | The feature waits until the model is ready. No photo is changed or lost |
 | Video, if asked for | Albums, People, turn on face groups, then the download and unpacking |
 
 `RECEIVE_BOOT_COMPLETED` (WorkManager, so that checking photos carries on after a restart) needs no declaration.
