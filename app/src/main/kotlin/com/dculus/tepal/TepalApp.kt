@@ -7,6 +7,7 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.memory.MemoryCache
+import com.dculus.tepal.core.describe.DescribeStarter
 import com.dculus.tepal.core.faces.FaceStarter
 import com.dculus.tepal.core.media.changes.startFileRecovery
 import com.dculus.tepal.core.stats.ConsentController
@@ -27,7 +28,9 @@ class TepalApp :
 
     @Inject lateinit var faces: FaceStarter
 
-    /** WorkManager is started by its first use, not with the app: only face groups need it. */
+    @Inject lateinit var describe: DescribeStarter
+
+    /** WorkManager is started by its first use, not with the app: only face groups and search by description need it. */
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setMinimumLoggingLevel(Log.ERROR).build()
 
@@ -38,6 +41,7 @@ class TepalApp :
         startFileRecovery(this)
         clearVideoLeftovers(cacheDir)
         faces.start()
+        describe.start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

@@ -72,7 +72,7 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         )
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `photo_meaning` (`id` INTEGER NOT NULL, `modifiedAtSeconds` INTEGER " +
-                "NOT NULL, `model` INTEGER NOT NULL, `meaning` BLOB, PRIMARY KEY(`id`))",
+                "NOT NULL, `volume` TEXT NOT NULL, `model` INTEGER NOT NULL, `meaning` BLOB, PRIMARY KEY(`id`))",
         )
     }
 }

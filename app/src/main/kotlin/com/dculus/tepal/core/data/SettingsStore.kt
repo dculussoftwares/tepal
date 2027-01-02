@@ -58,6 +58,13 @@ data class Settings(
     val peopleCardOpened: Boolean = false,
     /** Face groups have been turned on at some time, even if off again now. */
     val faceGroupsChosen: Boolean = false,
+    /** Search photos by description. Off until the person turns it on. */
+    val describe: Boolean = false,
+    val describeOnlyWhileCharging: Boolean = true,
+    /** As [facesToClear], for search by description. */
+    val describeToClear: Boolean = false,
+    /** The person closed the card about it on the Search page. */
+    val describeCardClosed: Boolean = false,
 )
 
 /**
@@ -124,6 +131,18 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
 
     fun setPeopleCardOpened() = change({ it.copy(peopleCardOpened = true) }) { this[PEOPLE_CARD_OPENED] = true }
 
+    fun setDescribe(on: Boolean) = change({ it.copy(describe = on, describeToClear = on || it.describeToClear) }) {
+        this[DESCRIBE] = on
+        if (on) this[DESCRIBE_TO_CLEAR] = true
+    }
+
+    fun setDescribeCleared() = change({ it.copy(describeToClear = false) }) { this[DESCRIBE_TO_CLEAR] = false }
+
+    fun setDescribeOnlyWhileCharging(only: Boolean) =
+        change({ it.copy(describeOnlyWhileCharging = only) }) { this[DESCRIBE_CHARGING] = only }
+
+    fun closeDescribeCard() = change({ it.copy(describeCardClosed = true) }) { this[DESCRIBE_CARD_CLOSED] = true }
+
     private fun change(
         next: (Settings) -> Settings,
         write: androidx.datastore.preferences.core.MutablePreferences.() -> Unit,
@@ -157,6 +176,10 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
             photosSeen = values[PHOTOS_SEEN.name] as? Boolean ?: false,
             peopleCardOpened = values[PEOPLE_CARD_OPENED.name] as? Boolean ?: false,
             faceGroupsChosen = values[FACE_GROUPS.name] != null,
+            describe = values[DESCRIBE.name] as? Boolean ?: false,
+            describeOnlyWhileCharging = values[DESCRIBE_CHARGING.name] as? Boolean ?: true,
+            describeToClear = values[DESCRIBE_TO_CLEAR.name] as? Boolean ?: false,
+            describeCardClosed = values[DESCRIBE_CARD_CLOSED.name] as? Boolean ?: false,
         )
     }
 
@@ -171,5 +194,9 @@ class SettingsStore(file: () -> File, private val scope: CoroutineScope) {
         val FACES_CARD_CLOSED = booleanPreferencesKey("faces_card_closed")
         val PHOTOS_SEEN = booleanPreferencesKey("photos_seen")
         val PEOPLE_CARD_OPENED = booleanPreferencesKey("people_card_opened")
+        val DESCRIBE = booleanPreferencesKey("describe")
+        val DESCRIBE_CHARGING = booleanPreferencesKey("describe_only_while_charging")
+        val DESCRIBE_TO_CLEAR = booleanPreferencesKey("describe_to_clear")
+        val DESCRIBE_CARD_CLOSED = booleanPreferencesKey("describe_card_closed")
     }
 }

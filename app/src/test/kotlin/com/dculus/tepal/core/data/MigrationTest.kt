@@ -78,8 +78,8 @@ class MigrationTest {
             database.swipeChoices().save(choices)
             assertEquals(choices, database.swipeChoices().choices().first())
             val meanings = database.photoMeanings()
-            meanings.save(listOf(PhotoMeaning(1, 10, 1, ByteArray(4)), PhotoMeaning(2, 20, 1, null), PhotoMeaning(3, 30, 2, null)))
-            assertEquals(listOf(1L, 2L), meanings.all(model = 1).map { it.id }.sorted())
+            meanings.save(listOf(PhotoMeaning(1, 10, "sd", 1, ByteArray(4)), PhotoMeaning(2, 20, "sd", 1, null), PhotoMeaning(3, 30, "sd", 2, null)))
+            assertEquals(listOf(1L, 2L), meanings.some(listOf(1, 2, 3), model = 1).map { it.id }.sorted())
         } finally {
             database.close()
         }

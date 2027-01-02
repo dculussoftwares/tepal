@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 5,
-    "identityHash": "1ff64718346cfc203774135564f67bb0",
+    "identityHash": "8e0dce8e424cae58fe449beb6063d618",
     "entities": [
       {
         "tableName": "transfer",
@@ -578,7 +578,7 @@
       },
       {
         "tableName": "photo_meaning",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `modifiedAtSeconds` INTEGER NOT NULL, `model` INTEGER NOT NULL, `meaning` BLOB, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `modifiedAtSeconds` INTEGER NOT NULL, `volume` TEXT NOT NULL, `model` INTEGER NOT NULL, `meaning` BLOB, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -590,6 +590,12 @@
             "fieldPath": "modifiedAtSeconds",
             "columnName": "modifiedAtSeconds",
             "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "volume",
+            "columnName": "volume",
+            "affinity": "TEXT",
             "notNull": true
           },
           {
@@ -614,7 +620,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1ff64718346cfc203774135564f67bb0')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8e0dce8e424cae58fe449beb6063d618')"
     ]
   }
 }
