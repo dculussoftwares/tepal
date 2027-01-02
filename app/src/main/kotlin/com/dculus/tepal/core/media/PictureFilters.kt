@@ -1,4 +1,4 @@
-package com.dculus.tepal.feature.viewer
+package com.dculus.tepal.core.media
 
 import java.io.DataInputStream
 import java.io.EOFException
@@ -7,13 +7,12 @@ import java.io.InputStream
 import java.io.OutputStream
 
 /*
- * Location can hide in more places than the EXIF GPS tags: XMP packets, IPTC fields, maker data, text chunks and
- * whole files appended after the picture (motion photos). These filters keep only the parts needed to show the
- * picture, so none of that can survive. The EXIF block is kept here and cleaned afterwards with ExifInterface.
+ * Rewrites a picture file keeping only the parts asked for, without decoding it. Used to take out a location
+ * (feature/viewer) and to make and check clean copies for sharing (feature/privateshare).
  */
 
 /** Throws [IOException] for a file that isn't a well formed JPEG, rather than passing anything through unchecked. */
-fun filterJpeg(source: InputStream, out: OutputStream) {
+fun filterJpeg(source: InputStream, out: OutputStream, keepExif: Boolean = true) {
     val input = DataInputStream(source.buffered())
     if (input.readUnsignedByte() != 0xFF || input.readUnsignedByte() != 0xD8) throw IOException("Not a JPEG")
     out.write(0xFF)
@@ -28,7 +27,7 @@ fun filterJpeg(source: InputStream, out: OutputStream) {
         val length = input.readUnsignedShort()
         if (length < 2) throw IOException("Bad segment")
         val data = ByteArray(length - 2).also(input::readFully)
-        if (keepSegment(marker, data)) {
+        if (keepSegment(marker, data) && (keepExif || marker != 0xE1)) {
             writeMarker(out, marker)
             out.write(length shr 8)
             out.write(length and 0xFF)
@@ -87,7 +86,8 @@ private fun keepSegment(marker: Int, data: ByteArray): Boolean = when (marker) {
 private const val PNG_SIGNATURE = 8
 private val PNG_DROPPED = setOf("tEXt", "zTXt", "iTXt")
 
-fun filterPng(source: InputStream, out: OutputStream) {
+/** [keep] is asked about every chunk by name. */
+fun filterPng(source: InputStream, out: OutputStream, keep: (String) -> Boolean = { it !in PNG_DROPPED }) {
     val input = DataInputStream(source.buffered())
     val signature = ByteArray(PNG_SIGNATURE).also(input::readFully)
     if (signature[1].toInt().toChar() != 'P' || signature[2].toInt().toChar() != 'N') throw IOException("Not a PNG")
@@ -97,13 +97,13 @@ fun filterPng(source: InputStream, out: OutputStream) {
         val type = ByteArray(4).also(input::readFully)
         if (length < 0) throw IOException("Bad chunk")
         val name = String(type, Charsets.US_ASCII)
-        val keep = name !in PNG_DROPPED
-        if (keep) {
+        val kept = keep(name)
+        if (kept) {
             out.writeInt(length)
             out.write(type)
         }
         // Data and checksum.
-        input.pass(length + 4L, if (keep) out else null)
+        input.pass(length + 4L, if (kept) out else null)
     } while (name != "IEND")
 }
 

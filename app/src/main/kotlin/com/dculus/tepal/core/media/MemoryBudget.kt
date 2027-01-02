@@ -1,4 +1,4 @@
-package com.dculus.tepal.feature.editor.edit
+package com.dculus.tepal.core.media
 
 private const val LEAST_BYTES = 48L * 1024 * 1024
 private const val MOST_BYTES = 1_900L * 1024 * 1024
