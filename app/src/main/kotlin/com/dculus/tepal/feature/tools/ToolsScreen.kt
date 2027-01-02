@@ -120,7 +120,10 @@ internal fun ToolsContent(tools: Tools, hasAccess: Boolean, onSettings: () -> Un
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = TepalSizes.Space14),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = TepalSizes.Space8)
+                    .padding(top = TepalSizes.Space14),
             )
         }
     }
@@ -132,7 +135,7 @@ private fun Title(text: String) {
         text,
         style = MaterialTheme.typography.titleMedium,
         modifier = Modifier
-            .padding(top = TepalSizes.Space16, bottom = TepalSizes.Space8)
+            .padding(top = TepalToolSizes.TitleTop, bottom = TepalSizes.Space8)
             .semantics { heading() },
     )
 }
@@ -176,14 +179,18 @@ private fun ToolPicture(card: ToolCard) {
             ) { card.picture() }
             Text(
                 card.title,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(start = TepalSizes.Space4, end = TepalSizes.Space4, top = TepalSizes.Space8),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier
+                    .padding(horizontal = TepalToolSizes.CardTextInset)
+                    .padding(top = TepalSizes.Space8),
             )
             Text(
                 card.hint,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = TepalSizes.Space4).padding(bottom = TepalSizes.Space4),
+                modifier = Modifier
+                    .padding(horizontal = TepalToolSizes.CardTextInset)
+                    .padding(bottom = TepalSizes.Space4),
             )
         }
     }
@@ -197,7 +204,7 @@ private fun MoreTools(rows: List<@Composable () -> Unit>) {
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(horizontal = TepalSizes.Space16, vertical = TepalSizes.Space4)) {
+        Column(Modifier.padding(horizontal = TepalToolSizes.ListPadding, vertical = TepalSizes.Space4)) {
             rows.forEachIndexed { i, row ->
                 row()
                 if (i != rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

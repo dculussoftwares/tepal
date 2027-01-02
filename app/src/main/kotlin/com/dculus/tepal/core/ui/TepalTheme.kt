@@ -700,6 +700,9 @@ object TepalPeopleSizes {
 
 object TepalToolSizes {
     val CardRadius = 26.dp
+    val CardTextInset = 6.dp
+    val TitleTop = 14.dp
+    val ListPadding = 18.dp
     val PictureRadius = 19.dp
     val PictureHeight = 104.dp
     val RowHeight = 64.dp
