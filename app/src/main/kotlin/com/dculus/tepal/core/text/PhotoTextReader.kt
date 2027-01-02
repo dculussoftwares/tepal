@@ -38,8 +38,7 @@ internal class PhotoTextReader(
     private val models: TextModels,
     private val threads: Int,
 ) : Closeable {
-    // XNNPACK stays on one thread in LiteRT 2.5.0, so the plain kernels are the faster choice for this one.
-    private val finder = Interpreter(models.finder, Interpreter.Options().setNumThreads(threads).setUseXNNPACK(false))
+    private val finder = Interpreter(models.finder, Interpreter.Options().setNumThreads(threads))
     private val readers = HashMap<Script, LineReader>()
 
     /** Null when the photo cannot be opened. May throw what [check] throws, and [OutOfMemoryError]. */

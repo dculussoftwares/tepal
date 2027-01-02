@@ -50,7 +50,7 @@ internal class PageReader(private val page: Page, private val check: () -> Unit 
             if (best.reading.confidence >= FAIR) good++ else poor++
             best
         }
-        val lines = withSecondScript(first)
+        val lines = withSecondScript(theSameWayUp(first)).map(::withRupees)
             .map { ReadLine(it.quad, it.reading.text, it.reading.confidence) }
             .filter { worthShowing(it.text, it.confidence) }
         return inReadingOrder(withoutKannada(lines), ReadLine::quad)
@@ -84,6 +84,23 @@ internal class PageReader(private val page: Page, private val check: () -> Unit 
     }
 
     /**
+     * Letters such as o, s and n can make a line look well read from the wrong end. The other lines of the page know
+     * better: one that runs against them is read again the other way.
+     */
+    private fun theSameWayUp(lines: List<Try>): List<Try> {
+        val sure = lines.filter { it.reading.confidence >= CERTAIN }
+        val x = sure.map { it.quad.topRight.x - it.quad.topLeft.x }.sum()
+        val y = sure.map { it.quad.topRight.y - it.quad.topLeft.y }.sum()
+        return lines.map { line ->
+            val against = with(line.quad) { (topRight.x - topLeft.x) * x + (topRight.y - topLeft.y) * y } < 0
+            if (!against) return@map line
+            check()
+            val other = page.read(line.quad.turned(), line.script)
+            if (other.confidence > line.reading.confidence) Try(line.quad.turned(), line.script, other) else line
+        }
+    }
+
+    /**
      * A line in two scripts can look fine to the Latin reader, which leaves out what it does not know. So where a page
      * has Indian letters, the reader that knows them gets a say on every line.
      */
@@ -99,6 +116,19 @@ internal class PageReader(private val page: Page, private val check: () -> Unit 
             val other = page.read(line.quad, script)
             if (script.own(other.text) >= 2 && other.confidence >= line.reading.confidence - 0.1f) Try(line.quad, script, other) else line
         }
+    }
+
+    /** Only the Telugu reader knows the sign ₹: the others leave it out, or take it for a digit and make ₹80 into 780. */
+    private fun withRupees(line: Try): Try {
+        // Between Tamil words the Tamil reader means the rupee by it.
+        val text = if (line.script.own(line.reading.text) > 0) line.reading.text.replace('¥', '₹') else line.reading.text
+        val asked = line.script != Script.Telugu && line.reading.confidence >= FAIR && text.any { it in '0'..'9' }
+        if (!asked || text.any { it in "₹$€£" }) return Try(line.quad, line.script, Reading(text, line.reading.confidence))
+        check()
+        val other = page.read(line.quad, Script.Telugu)
+        // The words may be in letters that it gets wrong, so only the amounts are taken, and they must agree.
+        if (other.confidence < 0.7f) return line
+        return Try(line.quad, line.script, Reading(withRupees(text, other.text), line.reading.confidence))
     }
 
     private fun find(): List<Quad> {
@@ -192,3 +222,13 @@ internal fun withoutKannada(lines: List<ReadLine>): List<ReadLine> {
     val usual = telugu.map { it.confidence }.sorted()[telugu.size / 2]
     return if (usual >= 0.89f) lines else lines - telugu.toSet()
 }
+
+private const val AMOUNT = """\d(?:[\d,.]*\d)?"""
+private val RUPEES = Regex("₹ ?($AMOUNT)")
+
+/** [text] with a ₹ before each amount that has one in [other], in place of what was read instead of the sign. */
+internal fun withRupees(text: String, other: String): String =
+    RUPEES.findAll(other).map { it.groupValues[1] }.fold(text) { now, amount ->
+        val misread = Regex("""(?<![^\s:(\-])(?:[\d¥{]|[रऱ¥{] )?[रऱ]?""" + Regex.escape(amount) + """(?!\d)""")
+        misread.replaceFirst(now, Regex.escapeReplacement("₹$amount"))
+    }

@@ -84,11 +84,30 @@ class PageReaderTest {
 
     @Test
     fun `an upside down page is read, and the next lines are tried that way first`() {
-        val lines = List(5) { Real(box(50, 50 + it * 80, 500, 90 + it * 80), mapOf(Script.Latin to Reading("line $it", 0.97f)), upsideDown = true) }
+        val words = listOf("one", "two", "three", "four", "five")
+        val lines = words.mapIndexed { i, word ->
+            Real(box(50, 50 + i * 80, 500, 90 + i * 80), mapOf(Script.Latin to Reading(word, 0.97f)), upsideDown = true)
+        }
         val page = FakePage(900, 700, lines)
-        assertEquals(listOf("line 4", "line 3", "line 2", "line 1", "line 0"), page.text().flatten())
+        assertEquals(words.reversed(), page.text().flatten())
         // All four readers for the first line, then only what worked.
         assertEquals(4 + 1 + 4, page.reads.size)
+    }
+
+    @Test
+    fun `a line that looks fine from the wrong end follows the rest of the page`() {
+        val lines = listOf("House of tea and cakes" to 700, "tea" to 300, "cake" to 300).mapIndexed { i, (word, right) ->
+            Real(box(50, 50 + i * 80, right, 90 + i * 80), mapOf(Script.Latin to Reading(word, 0.97f)), upsideDown = true)
+        }
+        // The longest line is read first and is taken for good; the next ones are less lucky.
+        val page = object : Page by FakePage(900, 700, lines) {
+            val real = FakePage(900, 700, lines)
+            override fun read(line: Quad, script: Script): Reading {
+                val reading = real.read(line, script)
+                return if (reading.text == "x" && line.length > 500) Reading("sesnoH", 0.84f) else reading
+            }
+        }
+        assertEquals(listOf("cake", "tea", "House of tea and cakes"), PageReader(page).read().flatten().map { it.text })
     }
 
     @Test
@@ -159,5 +178,28 @@ class PageReaderTest {
         val telugu = listOf(line("తెలుగు", 0.95f), line("తెలు", 0.82f), line("తె", 0.94f), name)
         assertEquals(telugu, withoutKannada(telugu))
         assertEquals(listOf(name), withoutKannada(listOf(name)))
+    }
+
+    @Test
+    fun `the rupee sign is put back where the Telugu reader sees it`() {
+        assertEquals("Tea ₹80.00", withRupees("Tea 80.00", "Tea ₹80.00"))
+        assertEquals("₹80.00", withRupees("780.00", "₹80.00"))
+        assertEquals("कुल ₹1,240.00", withRupees("कुल र1,240.00", "PT ₹1,240.00"))
+        assertEquals("₹ stays away from", "2 450", withRupees("2 450", "2 450"))
+        // Amounts that do not agree stay as they were.
+        assertEquals("1,234.00", withRupees("1,234.00", "₹1,284.00"))
+        assertEquals("No. 1800", withRupees("No. 1800", "₹80"))
+        assertEquals("Rice 5 ₹10 ₹50", withRupees("Rice 5 10 50", "Rice 5 ₹10 ₹50"))
+    }
+
+    @Test
+    fun `only lines with a number and no sign are read again for it`() {
+        fun real(text: String, telugu: String, row: Int) = Real(
+            box(50, 50 + row * 80, 500, 90 + row * 80),
+            mapOf(Script.Latin to Reading(text, 0.97f), Script.Telugu to Reading(telugu, 0.97f)),
+        )
+        val page = FakePage(900, 700, listOf(real("Tea", "Tea", 0), real("780.00", "₹80.00", 1), real("$5", "₹5", 2)))
+        assertEquals(listOf("Tea", "₹80.00", "$5"), page.text().flatten())
+        assertEquals(1, page.reads.count { it == Script.Telugu })
     }
 }
