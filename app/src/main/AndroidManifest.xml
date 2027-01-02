@@ -56,6 +56,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Private share: other apps get one clean copy at a time from cache/share/, and only while allowed to. -->
+        <provider
+            android:name=".feature.privateshare.ShareProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
         <!-- Firebase must not start by itself: core/stats starts it, after consent. -->
         <provider
             android:name="com.google.firebase.provider.FirebaseInitProvider"
