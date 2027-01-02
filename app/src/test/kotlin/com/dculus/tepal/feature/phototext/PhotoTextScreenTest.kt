@@ -195,10 +195,10 @@ class PhotoTextScreenTest {
         val photo = Rect(Offset(-300f, -400f), Offset(300f, 400f))
         val lines = bill.lines
         // Line 2 is at 20 to 25 percent of the height, on the left.
-        assertEquals(2, lineAt(lines, photo, Offset(-300f + 0.2f * 600, -400f + 0.22f * 800)))
-        assertEquals(3, lineAt(lines, photo, Offset(-300f + 0.7f * 600, -400f + 0.265f * 800)))
-        assertNull(lineAt(lines, photo, Offset(0f, 300f)))
-        assertNull(lineAt(lines, Rect.Zero, Offset.Zero))
+        assertEquals(2, lineAt(lines, photo, Offset(-300f + 0.2f * 600, -400f + 0.22f * 800), 24f))
+        assertEquals(3, lineAt(lines, photo, Offset(-300f + 0.7f * 600, -400f + 0.265f * 800), 24f))
+        assertNull(lineAt(lines, photo, Offset(0f, 300f), 24f))
+        assertNull(lineAt(lines, Rect.Zero, Offset.Zero, 24f))
     }
 
     @Test

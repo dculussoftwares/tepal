@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -17,6 +19,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import coil3.request.ImageRequest
 import com.dculus.tepal.R
@@ -26,6 +29,7 @@ import com.dculus.tepal.core.text.TextLine
 import com.dculus.tepal.core.ui.TepalColors
 import com.dculus.tepal.core.ui.TepalPhotoTextSizes
 import com.dculus.tepal.core.ui.TepalRadii
+import com.dculus.tepal.core.ui.TepalSizes
 import me.saket.telephoto.ExperimentalTelephotoApi
 import me.saket.telephoto.zoomable.Viewport
 import me.saket.telephoto.zoomable.ZoomableState
@@ -46,6 +50,12 @@ internal fun MarkedPhoto(
 ) {
     val context = LocalContext.current
     val zoomable = rememberZoomableState()
+    val near = with(LocalDensity.current) { TepalSizes.MinTouchTarget.toPx() / 2 }
+    // The photo keeps the first tap handler it is given, from before there were lines.
+    val onTap by rememberUpdatedState { at: Offset ->
+        lineAt(lines, zoomable.photoBounds(), at, near)?.let(onLine)
+        Unit
+    }
     Box(modifier, contentAlignment = Alignment.Center) {
         Box(Modifier.shapeOf(item).clip(RoundedCornerShape(TepalRadii.LargePhoto))) {
             ZoomableAsyncImage(
@@ -56,7 +66,7 @@ internal fun MarkedPhoto(
                 },
                 contentDescription = stringResource(R.string.phototext_photo),
                 state = rememberZoomableImageState(zoomable),
-                onClick = { at -> lineAt(lines, zoomable.photoBounds(), at)?.let(onLine) },
+                onClick = { onTap(it) },
                 modifier = Modifier.fillMaxSize(),
             )
             val marks = MaterialTheme.colorScheme.tertiary
@@ -105,8 +115,8 @@ private fun Quad.pathIn(photo: Rect) = Path().apply {
     close()
 }
 
-/** The line under a finger at [at], or the nearest one a little beside it: a line can be much thinner than a finger. */
-internal fun lineAt(lines: List<TextLine>, photo: Rect, at: Offset): Int? {
+/** The line under a finger at [at], or the closest one within [near]: a line can be much thinner than a finger. */
+internal fun lineAt(lines: List<TextLine>, photo: Rect, at: Offset, near: Float): Int? {
     if (photo.isEmpty || photo.isInfinite) return null
     // In pixels of the screen, so that near means the same in both directions.
     val places = lines.map { line ->
@@ -115,7 +125,7 @@ internal fun lineAt(lines: List<TextLine>, photo: Rect, at: Offset): Int? {
     val x = (at.x - photo.left) / photo.width
     val y = (at.y - photo.top) / photo.height
     lines.indexOfFirst { it.place.contains(x, y) }.takeIf { it >= 0 }?.let { return it }
-    return places.indices.minByOrNull { distance(places[it], at) }?.takeIf { distance(places[it], at) <= photo.width * NEAR }
+    return places.indices.minByOrNull { distance(places[it], at) }?.takeIf { distance(places[it], at) <= near }
 }
 
 private fun distance(corners: List<Offset>, at: Offset): Float = corners.indices.minOf { i ->
@@ -125,6 +135,3 @@ private fun distance(corners: List<Offset>, at: Offset): Float = corners.indices
     val part = if (length == 0f) 0f else (((at - from).x * along.x + (at - from).y * along.y) / length).coerceIn(0f, 1f)
     (at - (from + along * part)).getDistance()
 }
-
-/** A share of the photo's width as shown. */
-private const val NEAR = 0.04f
